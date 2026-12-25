@@ -95,12 +95,11 @@ struct MacCatalogEditor: View {
                 }
             }
             Picker("Icon", selection: fields.icon) {
-                ForEach(CategoryIcon.allCases, id: \.self) { icon in
-                    Label {
-                        Text(LocalizedStringKey(icon.nativeTitle))
-                    } icon: {
-                        Image(icon.rawValue, bundle: .presentation)
-                    }.tag(icon)
+                iconRow(.tag)
+                ForEach(CategoryIconGroup.all) { group in
+                    Section(LocalizedStringKey(group.title)) {
+                        ForEach(group.icons, id: \.self, content: iconRow)
+                    }
                 }
             }
             Picker("Color", selection: fields.color) {
@@ -114,6 +113,14 @@ struct MacCatalogEditor: View {
                 }
             }
         }
+    }
+
+    private func iconRow(_ icon: CategoryIcon) -> some View {
+        Label {
+            Text(LocalizedStringKey(icon.nativeTitle))
+        } icon: {
+            Image(icon.rawValue, bundle: .presentation)
+        }.tag(icon)
     }
 
     @ViewBuilder private func template(_ fields: Binding<NativeTemplateEditorValues>) -> some View {

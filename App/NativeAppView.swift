@@ -11,14 +11,15 @@ import VeyrandiUI
 struct NativeAppView: View {
     private static let unitRingShaderAvailable = MTLCreateSystemDefaultDevice() != nil
     let configurationOverride: NativeStoreConfiguration?
-    let demoAction: (() async throws -> Void)?
+    let demoAction, prepare: (() async throws -> Void)?
     let resetExample: (() async -> Void)?
     private let openingPreference: NativeOpeningPreference
     init(
         configuration: NativeStoreConfiguration? = nil, demoAction: (() async throws -> Void)? = nil,
-        resetExample: (() async -> Void)? = nil
+        resetExample: (() async -> Void)? = nil, prepare: (() async throws -> Void)? = nil
     ) {
-        configurationOverride = configuration; self.demoAction = demoAction; self.resetExample = resetExample
+        configurationOverride = configuration; self.demoAction = demoAction
+        self.resetExample = resetExample; self.prepare = prepare
         _lock = State(initialValue: NativeLockComposition.session(namespace: configuration?.isolatedNamespace))
         openingPreference = NativeOpeningPreference.stored(namespace: configuration?.isolatedNamespace)
         let locale = openingPreference.interface?.displayLocale(overriding: .current) ?? .current
@@ -60,8 +61,7 @@ struct NativeAppView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.nativeOverviewReferenceDate) private var inheritedReferenceDate
     @Environment(\.nativeOverviewValuationInstant) private var inheritedValuationInstant
-    @State var failed = false
-    @State var opening = false
+    @State var failed = false; @State var opening = false
     @State var lock: AppLockSession
     @State var protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
     @Environment(\.nativeLongevity) private var longevity

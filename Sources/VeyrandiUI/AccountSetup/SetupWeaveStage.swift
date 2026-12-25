@@ -126,7 +126,7 @@
                     ForEach(0..<Self.groups, id: \.self) { group in
                         WeaveLayer(
                             values: WeaveValues(weave, group: group), group: group, paint: paint,
-                            dyes: NativePalette.allCases.map { ShellTint.color(for: $0) }
+                            dyes: NativePalette.allCases.map { Lumen.tint($0) }
                         )
                         .animation(motion(group), value: key)
                     }

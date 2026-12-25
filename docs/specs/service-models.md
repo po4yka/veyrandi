@@ -731,6 +731,11 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 - **WHEN** a person reorders categories and restarts
 - **THEN** Settings and the entry picker retain the same accepted order
 
+#### Scenario: Category icon
+- **WHEN** a person opens the icon page of the category editor on iPhone or iPad
+- **THEN** the tag is first, the other icons are in groups by subject, and the page opens at the selected icon
+- **AND** a choice closes the page, and the editor shows the new icon and its name
+
 #### Scenario: Read the use of categories
 - **WHEN** the book has records in some categories and the person opens Categories and tags
 - **THEN** each category row shows its icon in its color and the number of its records, and a strip shows the share of records of each used category in the order of the list

@@ -62,12 +62,14 @@
                 } label: {
                     Text.shell("Use the whole image")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 Button {
                     photo = nil; item = nil; session.clearFailure()
                 } label: {
                     Text.shell("Choose another image")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.capture.image.retake")
             } header: {
@@ -265,6 +267,7 @@
         let image: UIImage
         @Binding var crop: CGRect
         @State private var origin: CGRect?
+        @Environment(\.nativePalette) private var palette
 
         var body: some View {
             Image(uiImage: image).resizable().scaledToFit()
@@ -283,11 +286,11 @@
                                     }
                                     .compositingGroup()
                                 }
-                            Rectangle().strokeBorder(.tint, lineWidth: 2)
+                            Rectangle().strokeBorder(ShellTint.solid(for: palette), lineWidth: 2)
                                 .frame(width: rect.width, height: rect.height)
                                 .position(x: rect.midX, y: rect.midY)
                             ForEach(Corner.allCases, id: \.self) { corner in
-                                Circle().fill(.tint).frame(width: 22, height: 22)
+                                Circle().fill(ShellTint.solid(for: palette)).frame(width: 22, height: 22)
                                     .frame(width: 44, height: 44).contentShape(Rectangle())
                                     .position(corner.point(in: rect))
                                     .gesture(drag(corner, size: size))

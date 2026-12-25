@@ -41,6 +41,7 @@
                         } label: {
                             Text.shell(income ? "New payer" : "New payee")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.entry.payee.new")
                     }
                 }

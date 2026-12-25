@@ -24,7 +24,7 @@ backgrounds (Surfaces, glass, and light, below).
 | Layer | Tokens | Source | Changes with palette |
 | --- | --- | --- | --- |
 | System | `--bg`, `--label`, `--label2`, `--label3`, `--cap`, `--sep`, `--fill`, `--fill2`, `--seg-thumb` and `--seg-on` (the selected segment), the retired lead surfaces | Apple semantic colors; `--label2` and `--cap` have tuned alphas | No |
-| Palette | `--tint`, `--on-tint`, `--ink`, `--neutral`, `--track`, `--cv-deep`, `--cv-mid`, `--cv-pale` | The palette and cover tables | Yes |
+| Palette | `--tint`, `--on-tint`, `--mark`, `--solid`, `--ink`, `--neutral`, `--track`, `--cv-deep`, `--cv-mid`, `--cv-pale` | The palette and cover tables | Yes |
 | Status | `--pos`, `--warn`, `--neg` | The status table | No |
 | Identity | `--c-housing` to `--c-health`, `--c-uncat`, `--on-identity`, `--tile-mix` | The category table | No |
 
@@ -44,9 +44,11 @@ stable. The roles are:
 | Secondary label | `--label2` | Connective words, captions, secondary row lines, and placeholders |
 | Caption | `--cap` | The currency symbol of a hero figure and other small financial text |
 | Tertiary label | `--label3` | Disabled controls and decorative text only |
-| Tint | `--tint` | Interactive controls and the current period of a trend line (list below) |
+| Tint | `--tint` | Interactive controls (list below) |
 | On-tint | `--on-tint` | Text and symbols on a tint fill |
-| Ink | `--ink` | Chart marks without a category, a total budget bar, and progress rings |
+| Mark | `--mark` | The one lit part of a thread mark or a chart: the current period, the spent share, the selected day. The fill of a bar that shows one share of a whole and has no category: a total budget, a goal, a share of assets. On a cover this bar keeps the label ink |
+| Solid | `--solid` | A fill below the white that the system draws: the track of a switch, a swipe action, the Add control, and a prominent button of the Mac app |
+| Ink | `--ink` | Chart marks without a category that are not the lit part, and progress rings |
 | Neutral | `--neutral` | Earlier periods of a trend line and other quiet chart marks |
 | Track | `--track` | The empty track of a bar, a ring, or a strip |
 | Cover | `--cv-deep`, `--cv-mid`, `--cv-pale` | Context covers and artwork |
@@ -80,31 +82,43 @@ at 0.65 in dark. The fill is `#787880` at 0.16 and 0.32. The secondary fill is
 
 **Palettes.** Settings offers four muted palettes from one recipe, with a preview
 of each. Slate is the default. The owner's reference palettes of 2026-10-13 set
-the direction: low chroma, slate and sage hues, off-black and off-white, and even
-tonal scales. Character comes from material and light, not from hue. Slate is a
-blue slate, Sage a grey-green, Stone a warm grey, and Graphite a monochrome grey
+the direction: low chroma, off-black and off-white, and even tonal scales.
+Character comes from material and light, not from hue.
+**Owner decision (2026-12-25), ink and clay:** new values for Slate, the
+categories, and the light. Slate has the
+label ink for controls and one ink blue for data. The category set has two
+families of pigments: warm clay, ochre, and rose, and cold ink blue and teal.
+Sage is a grey-green, Stone a warm grey, and Graphite a monochrome grey
 with no hue. **Owner decision (2026-10-14):** the palette names are product
 names and stay in English in every interface language. A palette changes only the
-palette layer: the tint, a slight hue in
+palette layer: the tint, the mark, the solid, a slight hue in
 the ink and the neutral, the track, and the cover colors. Earlier palette names
 have no alias; an unknown palette id selects Slate.
 
 | Palette | Role | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- | --- |
-| Slate (default) | `--tint` | `#3D5E7A` | `#92B6D5` | `#213E56` | `#D4EBFF` |
-|  | `--on-tint` | `#FFFFFF` | `#0A1723` | `#FFFFFF` | `#030E19` |
-|  | `--ink` | `#1B2025` | `#E8F0F6` | `#0D1217` | `#F3F9FF` |
-|  | `--neutral` | `#777D83` | `#80878D` | `#636A70` | `#989FA6` |
+| Slate (default) | `--tint` | `#1C1C1E` | `#F2F2F7` | `#000000` | `#FFFFFF` |
+|  | `--on-tint` | `#FFFFFF` | `#0B0B0D` | `#FFFFFF` | `#000000` |
+|  | `--mark` | `#1D4A8F` | `#A9C6EE` | `#12336A` | `#DBE9FF` |
+|  | `--solid` | `#1D4A8F` | `#4673CC` | `#12336A` | `#4673CC` |
+|  | `--ink` | `#1C1C1E` | `#F2F2F7` | `#0D0D0F` | `#FFFFFF` |
+|  | `--neutral` | `#7B7B80` | `#85858A` | `#68686D` | `#9D9DA3` |
 | Sage | `--tint` | `#3C635E` | `#92BBB5` | `#20433E` | `#CFEEEA` |
 |  | `--on-tint` | `#FFFFFF` | `#041A18` | `#FFFFFF` | `#00110F` |
+|  | `--mark` | `#3C635E` | `#92BBB5` | `#20433E` | `#CFEEEA` |
+|  | `--solid` | `#3C635E` | `#4E7D76` | `#20433E` | `#4E7D76` |
 |  | `--ink` | `#192120` | `#E7F1EF` | `#0C1312` | `#F1FBF9` |
 |  | `--neutral` | `#767E7D` | `#7F8887` | `#626B6A` | `#97A19F` |
 | Stone | `--tint` | `#675849` | `#BFAE9E` | `#46392D` | `#F3E6DB` |
 |  | `--on-tint` | `#FFFFFF` | `#1F1307` | `#FFFFFF` | `#160A02` |
+|  | `--mark` | `#675849` | `#BFAE9E` | `#46392D` | `#F3E6DB` |
+|  | `--solid` | `#675849` | `#88715F` | `#46392D` | `#88715F` |
 |  | `--ink` | `#221F1C` | `#F2EDE9` | `#14110E` | `#FCF7F3` |
 |  | `--neutral` | `#7F7B78` | `#898581` | `#6C6864` | `#A29D9A` |
 | Graphite | `--tint` | `#4D4D4D` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
 |  | `--on-tint` | `#FFFFFF` | `#161616` | `#FFFFFF` | `#0D0D0D` |
+|  | `--mark` | `#4D4D4D` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
+|  | `--solid` | `#4D4D4D` | `#757575` | `#3B3B3B` | `#757575` |
 |  | `--ink` | `#1F1F1F` | `#EEEEEE` | `#121212` | `#F8F8F8` |
 |  | `--neutral` | `#7C7C7C` | `#868686` | `#696969` | `#9E9E9E` |
 
@@ -112,14 +126,28 @@ Each palette has one tint per mode, and the tint keeps one hue in both appearanc
 The tint meets 4.5:1 as text on every surface and fill of its mode, and 7:1 in IC.
 The same token therefore serves as text and as fill. There is no separate text
 tint and no darkened tint.
+
+**Mark and solid.** The mark is separate from the tint because the Slate tint is
+the label ink: a lit part in the tint would look the same as the ink around it. The
+mark meets the text floor on each surface and fill of its mode. In Sage, Stone, and
+Graphite the mark is equal to the tint. The system draws a white knob on a switch
+and a white symbol on a swipe action, and an app cannot change that white. The dark
+appearance tint is light, so these fills use the solid, on which white has 4.5:1 or
+more. `lumenPage()` gives the solid to each switch of a page. The Mac app uses the
+solid also for its prominent buttons, checkboxes, and today, because macOS draws
+their white label or check mark. The Add control of the widgets uses the solid too.
+A swipe action that deletes also takes the tint of its page, not red. Each one sets
+`ShellTint.destructive`, the system red, on which white has 3:1 or more; the error
+color of the dark appearance is too light for a white symbol.
+
 The native tab bar draws a light tint lighter than its token value (Graphite
 `#4D4D4D` shows as about `#626264` on the selection lens, iOS 27.0). Measure a new
 light tint on the selected tab label in the Simulator; it needs 4.5:1 on the lens.
 
 **On-tint rule.** A fill in the tint uses `--on-tint` for its text and symbols.
 On-tint is white in light appearance, at 6.6:1 or more on the tint. In dark
-appearance it is a dark ink, because white on the dark-appearance tint is about
-2.1:1. Every prominent control sets its on-tint color explicitly; the native color
+appearance it is a dark ink, because white on the dark-appearance tint has almost no
+contrast: 1.1:1 in the default Slate palette. Every prominent control sets its on-tint color explicitly; the native color
 is `ShellTintInk`. Where a system-drawn control draws white on the tint in dark
 appearance or in IC, set the on-tint color explicitly.
 
@@ -130,7 +158,7 @@ text. Financial text sits on a surface with reliable contrast, not on artwork.
 
 | Palette | Deep (`--cv-deep`) | Mid (`--cv-mid`) | Pale (`--cv-pale`) |
 | --- | --- | --- | --- |
-| Slate | `#173044` | `#537693` | `#C8DAEA` |
+| Slate | `#1D2C4E` | `#5F7AA3` | `#E3D8C8` |
 | Sage | `#163430` | `#537A75` | `#C8DDD9` |
 | Stone | `#362B21` | `#7E6E60` | `#DFD6CD` |
 | Graphite | `#2E2E2E` | `#717171` | `#D7D7D7` |
@@ -151,11 +179,12 @@ Add uses the dark-appearance tint and on-tint ink too. It sits over the dark she
 | --- | --- | --- | --- | --- | --- |
 | Positive, income | `--pos` | `#057032` | `#64CF80` | `#035D28` | `#7CE695` |
 | Warning | `--warn` | `#8E5300` | `#F59E3B` | `#6F4000` | `#FFBB77` |
-| Negative, error, Over | `--neg` | `#B71824` | `#FE9088` | `#940015` | `#FEB5AE` |
+| Negative, error, Over | `--neg` | `#B71824` | `#FE938B` | `#940015` | `#FEB5AE` |
 
 Each status value meets 4.5:1 as text on every surface of its mode, including the
 Ink lead and `#2C2C2E`, and 7:1 in IC. Status text never sits on `--fill` or
-`--fill2`. On a fill, such as a chip, only the status glyph uses the status color,
+`--fill2`, with one exception: the label of a destructive text action uses `--neg` on
+`--fill`, at 4.5:1 or more. On a fill, such as a chip, only the status glyph uses the status color,
 at 3:1 or more. Positive and negative are close under deuteranopia, so each status
 keeps its symbol and word everywhere. An income mark keeps its dot, and an over mark
 keeps the Over symbol. The Stone tint is near the warning hue, so a warning
@@ -168,14 +197,14 @@ offers no free color picker. Uncategorized uses Apple system greys.
 
 | Category | Token | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- | --- |
-| Housing | `--c-housing` | `#86323E` | `#D57981` | `#73202E` | `#F19299` |
-| Eating out | `--c-eating` | `#8E7002` | `#F0C543` | `#735A00` | `#FED252` |
-| Fees | `--c-fees` | `#5E7F57` | `#B3D6AB` | `#486741` | `#C0E3B8` |
-| Groceries | `--c-groceries` | `#07858A` | `#72DEE4` | `#076B6F` | `#80ECF1` |
-| Transport | `--c-transport` | `#076E8B` | `#68BEDF` | `#015871` | `#7CD1F3` |
-| Travel | `--c-travel` | `#0E519A` | `#5B9AEA` | `#004182` | `#7AB4FE` |
-| Subscriptions | `--c-subs` | `#60437E` | `#A788CA` | `#4F326C` | `#C0A1E4` |
-| Health | `--c-health` | `#733B68` | `#BF80B1` | `#612B57` | `#D999CA` |
+| Housing | `--c-housing` | `#AD4E35` | `#DA7B59` | `#913D26` | `#ED9E7F` |
+| Eating out | `--c-eating` | `#AD6628` | `#E3BA74` | `#9D6229` | `#FFE9BD` |
+| Fees | `--c-fees` | `#64312B` | `#C5857D` | `#4E201C` | `#D0938C` |
+| Groceries | `--c-groceries` | `#3167A9` | `#6CA5E7` | `#225693` | `#A0C8F7` |
+| Transport | `--c-transport` | `#4D84A7` | `#A8D9F6` | `#386F92` | `#B8E7FA` |
+| Travel | `--c-travel` | `#23366E` | `#6E92E5` | `#15265C` | `#92ADE8` |
+| Subscriptions | `--c-subs` | `#B46980` | `#DE9EBD` | `#984E62` | `#FECFE2` |
+| Health | `--c-health` | `#195C6A` | `#73BBCA` | `#1E5561` | `#75C9DA` |
 | Uncategorized | `--c-uncat` | `#6C6C70` | `#A1A1A6` | `#48484A` | `#BCBCC0` |
 | Glyph on a category disc | `--on-identity` | `#FFFFFF` | `#1C1C1E` | `#FFFFFF` | `#000000` |
 
@@ -197,23 +226,25 @@ part.
 Every category value meets 3:1 on every surface of its mode, on its own tile, and
 on the track of every palette. `--on-identity` meets 3:1 on each category color.
 In every mode, each category is at an OKLab distance of 0.07 or more from every
-status color. It is 0.04 or more from every chromatic palette tint. Category hues
-are 25° or more apart. For every pair, Uncategorized included, the smallest OKLab
+status color. It is 0.04 or more from every chromatic palette tint and mark. No
+hue distance applies between two categories: two families of pigments have near
+hues, and lightness keeps the members apart (owner decision 2026-12-25; the floor
+`categoryHueGap` is 0). For every pair, Uncategorized included, the smallest OKLab
 distance is 0.035 or more. The distance is taken over normal vision and simulated
-protanopia, deuteranopia, and tritanopia (Machado 2009). The set reaches 0.038
-(Subscriptions and Health).
+protanopia, deuteranopia, and tritanopia (Machado 2009). The set reaches 0.037.
 
 **Owner decision (2026-10-13), accepted neighbors:** a category may sit near a
 status hue or a tint hue. No hue-distance rule applies between a category and a
 status color or a tint; the distance and color-blindness gates above stay. This
-replaces the hue reasoning of the Fees decision of 2026-10-12. The owner accepted
-these neighbors:
+replaces the hue reasoning of the Fees decision of 2026-10-12. The ink and clay
+palette of 2026-12-25 has these neighbors:
 
 | Category | Near | Hue gap |
 | --- | --- | --- |
-| Housing | Negative | About 10° |
-| Fees | Positive | About 10° |
-| Transport and Travel | The Slate tint | About 20° and 10° |
+| Housing | Negative | 15° or less |
+| Fees | Negative | 3° or less |
+| Eating out | Warning | 15° or less |
+| Groceries and Travel | The Slate mark | 9° or less |
 
 These pairs stay readable for three reasons. A status always shows its symbol and
 word. A control always has a non-color cue. A category always shows its icon and
@@ -231,18 +262,18 @@ tint marks only these items:
 - the selected tab item (owner decision of 2026-10-14, below)
 - links
 - selection, including the today marker of a calendar
-- toggles
+- toggles, with the solid
 - focus
 - in-content icon buttons
 - the space monogram disc
-- the current period of a trend line
+- the current period of a trend line, with the mark
 - context covers and artwork, through the cover colors
-- the wash of a Lumen tile whose subject has no color of its own (owner decision
+- the wash of a Lumen tile whose subject has no color of its own, with the mark (owner decision
   2026-11-22, Lumen wins; the
   [Lumen foundation](../overview-visual-foundation.md#palette) owns the wash)
 - the account monogram of a Lumen account row (owner decision 2026-11-22)
-- the selected day of Over time on a screen that shows the light (owner decision
-  2026-11-22; section 5)
+- the selected day of Over time on a screen that shows the light, with the mark (owner
+  decision 2026-11-22; section 5)
 
 The tint does not color other chart marks, row icons, decorative tiles, or emphasis
 text.
@@ -258,11 +289,17 @@ capsule button shape in every palette. A standalone text action is a text label 
 an optional icon, and no chevron, no underline, and no fill of its own. The capsule
 is the neutral `--fill` with the label in `--tint`. Under Increase Contrast the
 system fill gets darker, so the capsule has no fill and a tint outline instead.
+At the accessibility text sizes the shape is a rounded rectangle with a 20-point
+radius, because the corners of a tall capsule cut a label of more lines.
+A choice chip has the same capsule. While the chip is on, its fill is `--tint` and
+its label is `--on-tint`. In a list, the separator below a row with a capsule
+starts at the leading edge of the row content, as in the other rows, and not at the
+text of the capsule.
 Under Increase Contrast only the label color sits on a fill. Toolbar and
 navigation-bar buttons, menu items, rows with a
 chevron, buttons in system dialogs, and buttons that already have their own fill
 keep their form. The current period of a trend line keeps a heavier stroke and an end
-dot. The tint and the neutral differ in OKLCH lightness by 0.12 or more in
+dot. The mark and the neutral differ in OKLCH lightness by 0.12 or more in
 every mode. Graphite has no hue, so it depends fully on these cues. Each colored
 element also has a text or symbol equivalent.
 
@@ -272,10 +309,11 @@ the token source, and a finding fails the check.
 
 | Pair | Floor | IC floor |
 | --- | --- | --- |
-| Text: `--label`, `--label2`, `--cap`, the lead inks, and `--tint` on each surface and fill of the mode; status text on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
+| Text: `--label`, `--label2`, `--cap`, the lead inks, `--tint`, and `--mark` on each surface and fill of the mode; status text on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
 | Large text: only a system-drawn bold label that the app cannot recolor, white on the light-appearance tint | 3:1 | 3:1 |
 | Graphics: `--ink`, `--neutral`, and `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1 |
 
+The system white on `--solid` has 4.5:1 or more in each mode.
 The pair white on the light-appearance tint has one floor per drawer. The floor is
 4.5:1 where the app draws the label (`--on-tint` on `--tint`), and 3:1 only where
 the system draws it. The app sets the on-tint color explicitly wherever it can. An
@@ -602,7 +640,7 @@ one set of colors, and one motion curve, and only an event starts their motion.
 | --- | --- | --- |
 | Form | Lines with round caps; no picture of an object | Flat shapes, as the illustration rule above states; the ground is a thread |
 | Line | 1.4 pt, scaled with the text; `LumenThreadPaint` owns the line, its lit weight, its Increase Contrast weight, and its dash | The same line for the ground and for each part that is a line |
-| Color | `LumenThreadPaint`: the label ink and one lit part in the palette tint. A category or status color only where the mark shows that category or status | `NativeCountryInk`: the cover colors of the palette, and the `scene` colors of `color-tokens.json`, which the color gate keeps apart from the status colors; the colors give no financial meaning |
+| Color | `LumenThreadPaint`: the label ink and one lit part in the palette mark. A category or status color only where the mark shows that category or status | `NativeCountryInk`: the cover colors of the palette, and the `scene` colors of `color-tokens.json`, which the color gate keeps apart from the status colors; the colors give no financial meaning |
 | Motion | [Section 10](10-motion-and-feedback.md) | [Section 10](10-motion-and-feedback.md) |
 
 - A drawing adds no line width and no system color of its own.

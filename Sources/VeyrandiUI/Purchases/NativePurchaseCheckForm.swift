@@ -102,6 +102,7 @@
                     } label: {
                         Text.shell("Save installment plan")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isSaving || name.trimmingCharacters(in: .whitespaces).isEmpty)
                     .accessibilityIdentifier("native.purchases.check.saveParts")
                 }

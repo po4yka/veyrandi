@@ -282,6 +282,54 @@ final class NativeDebtInterestTests: XCTestCase {
 }
 
 extension NativeDebtInterestTests {
+    func testTouchAboveTheDockedSaveReachesTheFieldAndSavesNothing() {
+        let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        guard openInterestTerms(in: app) else { return }
+        let field = app.textFields["native.debt.minimum"], save = app.buttons["native.debt.save"]
+        let done = app.buttons["native.debt.inputDone"], window = app.windows.firstMatch
+        enter("12", in: app.textFields["native.debt.rate"], app: app)
+        enter("250", in: field, app: app)
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(save.isEnabled)
+
+        let gap = park(field, above: save, in: app)
+        XCTAssertTrue((0...8).contains(gap), "The field stays \(gap) points above Save.")
+        attach("Field directly above Save", app)
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: field.frame.midX, dy: field.frame.maxY - 2)).tap()
+        let focused = pollUntil(timeout: 3) { (field.value(forKey: "hasKeyboardFocus") as? Bool) == true }
+        attach("After the touch above Save", app)
+        XCTAssertEqual(focused, .completed, "The touch above Save gives the focus to the field.")
+        XCTAssertFalse(app.shellElement("native.debt.saved").exists, "The touch above Save saves nothing.")
+        guard focused == .completed else { return }
+
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+        origin.withOffset(CGVector(dx: save.frame.minX - 6, dy: save.frame.midY)).tap()
+        XCTAssertFalse(
+            app.shellElement("native.debt.saved").waitForExistence(timeout: 2),
+            "The touch beside Save saves nothing.")
+    }
+
+    private func park(_ field: XCUIElement, above action: XCUIElement, in app: XCUIApplication) -> CGFloat {
+        let middle = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        var slop: CGFloat = 10
+        for _ in 0..<8 {
+            let gap = action.frame.minY - field.frame.maxY
+            if (0...8).contains(gap) { return gap }
+            let wanted = gap - 4
+            let before = field.frame.maxY
+            let travel = wanted + (wanted > 0 ? slop : -slop)
+            middle.press(
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: travel)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+            slop = min(max(slop + (abs(wanted) - abs(field.frame.maxY - before)), 0), 40)
+        }
+        return action.frame.minY - field.frame.maxY
+    }
+
     func testDebtRowStatesTheNextPaymentInLifeTime() async {
         let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
         let app = launchPreparedShell(book, ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])

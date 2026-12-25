@@ -26,7 +26,7 @@
                     LumenSegmentsShape(progress: Double(Self.count)).fill(track)
                 }
                 LumenSegmentsShape(progress: progress)
-                    .fill(Color(ShellTint.assetName(for: palette), bundle: .presentation))
+                    .fill(Lumen.tint(palette))
                     .opacity(reduceMotion && !appeared ? 0 : 1)
                     .id(reduceMotion ? filled : 0)
                     .transition(.opacity)

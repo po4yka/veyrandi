@@ -131,7 +131,7 @@
                     } label: {
                         Text.shell("Edit plan")
                     }
-                    .accessibilityIdentifier("native.repeating.edit").nativeWriteControl()
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.repeating.edit").nativeWriteControl()
                 }
                 if isPaused(row.state) {
                     Button {
@@ -139,14 +139,14 @@
                     } label: {
                         Text.shell("Resume plan")
                     }
-                    .accessibilityIdentifier("native.repeating.resume").nativeWriteControl()
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.repeating.resume").nativeWriteControl()
                 } else if !isEnded(row.state), !row.isOnce {
                     Button {
                         level = .pause
                     } label: {
                         Text.shell("Pause plan")
                     }
-                    .accessibilityIdentifier("native.repeating.pause").nativeWriteControl()
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.repeating.pause").nativeWriteControl()
                 }
                 if !isEnded(row.state), !row.isOnce {
                     Button(role: .destructive) {
@@ -154,7 +154,7 @@
                     } label: {
                         Text.shell("End plan")
                     }
-                    .accessibilityIdentifier("native.repeating.end").nativeWriteControl()
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.repeating.end").nativeWriteControl()
                 }
             }
             .disabled(submission?.isSubmitting != false || submission?.pending != nil)
@@ -355,11 +355,11 @@
                 Text.shell(key).accessibilityIdentifier("native.occurrence.failure")
                 if failure != .conflict {
                     Button(action: retry) { Text.shell("Retry") }
-                        .accessibilityIdentifier("native.occurrence.retry")
+                        .buttonStyle(.actionCapsule).accessibilityIdentifier("native.occurrence.retry")
                 }
                 if failure != .unknownOutcome {
                     Button(action: discard) { Text.shell("Discard changes") }
-                        .accessibilityIdentifier("native.occurrence.discard")
+                        .buttonStyle(.actionCapsule).accessibilityIdentifier("native.occurrence.discard")
                 }
             }
         }

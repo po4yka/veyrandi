@@ -174,6 +174,7 @@
                         } label: {
                             Text.shell("Add category")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(typedName == nil)
                         .accessibilityIdentifier("native.budget.envelope.category.create")
                     }

@@ -67,6 +67,7 @@
                     } label: {
                         Text.shell("Show all records")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             } header: {
                 Text.shell("Records").foregroundStyle(Lumen.secondaryInk)

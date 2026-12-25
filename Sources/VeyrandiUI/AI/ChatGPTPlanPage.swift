@@ -38,6 +38,7 @@
                             } label: {
                                 Text.shell("Use ChatGPT for Ask AI")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(session.blocker(.chatGPTPlan) != nil)
                         }
                     }
@@ -65,6 +66,7 @@
                     Link(destination: usageURL) {
                         Text.shell("Manage usage in ChatGPT")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
                 if session.remoteRevocationUnconfirmed {
                     Text.shell("Disconnected on this device. Check access in ChatGPT settings.")
@@ -99,6 +101,7 @@
                     } label: {
                         Text.shell("Continue with ChatGPT")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
                 if session.planAccount != nil {
                     LumenWorkButton {
@@ -106,11 +109,13 @@
                     } label: {
                         Text.shell("Switch ChatGPT account")
                     }
+                    .buttonStyle(.actionCapsule)
                     LumenWorkButton(role: .destructive) {
                         await session.disconnectPlan()
                     } label: {
                         Text.shell("Disconnect ChatGPT")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             } footer: {
                 Text.shell("Ask AI uses your ChatGPT plan or the credits you allow in ChatGPT.")

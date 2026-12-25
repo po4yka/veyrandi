@@ -29,6 +29,7 @@
                         } label: {
                             Text.shell("Undo")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(life?.isSaving != false || ledger.isSaving || ledger.isLoading)
                         .accessibilityIdentifier("native.plan.undo")
                     }

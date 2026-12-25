@@ -40,6 +40,21 @@ enum WeavePose: Hashable, Sendable {
     case current
 }
 
+struct WeaveRosette: Hashable, Sendable {
+    let lobes: Int
+    let waves: Int
+    let depth: Double
+
+    init?(code: String) {
+        let letters = code.unicodeScalars.map { Int($0.value) - 65 }
+        guard letters.count == 3 else { return nil }
+        let (first, second, third) = (letters[0], letters[1], letters[2])
+        lobes = 3 + (5 * first + 5 * second + 4 * third) % 8
+        waves = 8 + (7 * first + second + 10 * third) % 13
+        depth = Double((first * 26 + second) * 26 + third) / 17_575
+    }
+}
+
 struct WeaveThread: Sendable {
     var points: [CGPoint]
     var ink = 0.0
@@ -101,11 +116,12 @@ struct Weave: Sendable {
     }
 
     private func rosette(_ index: Int, code: String) -> WeaveThread {
-        let seeds = code.unicodeScalars.map { Int($0.value) - 64 }
-        let blank = seeds.isEmpty
-        let lobes = Double(4 + (seeds.first ?? 0) % 6)
-        let petals = lobes * Double(lobes > 6 ? 2 : 3)
-        let bow = blank ? 0 : [0.075, 0.045, 0.1][seeds[seeds.count / 2] % 3]
+        let figure = WeaveRosette(code: code)
+        let lobes = Double(figure?.lobes ?? 0)
+        let waves = Double(figure?.waves ?? 0)
+        let blank = figure == nil
+        let bow = blank ? 0 : 0.03 + 0.07 * (waves - 8) / 12
+        let innerBow = 0.02 + 0.05 * (figure?.depth ?? 0)
         let inner = index % 3 == 0 && !blank
         let phase = Double(index) / Double(Self.threads) * 2 * .pi
         let radius = min(width, height) * 0.49
@@ -114,8 +130,8 @@ struct Weave: Sendable {
             let turn = lobes * (angle + .pi / 2)
             let wave =
                 inner
-                ? 0.62 + 0.05 * cos(turn + .pi) + 0.055 * cos(petals / 2 * angle + phase * 3)
-                : 0.82 + bow * cos(turn) + (blank ? 0.16 : 0.1) * cos((blank ? 0 : petals) * angle + phase)
+                ? 0.62 + innerBow * cos(turn + .pi) + 0.055 * cos((waves / 2).rounded() * angle + phase * 3)
+                : 0.82 + bow * cos(turn) + (blank ? 0.16 : 0.1) * cos(waves * angle + phase)
             return CGPoint(
                 x: width / 2 + radius * wave * cos(angle), y: height / 2 + radius * wave * sin(angle))
         }

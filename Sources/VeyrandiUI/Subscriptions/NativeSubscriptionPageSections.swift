@@ -230,6 +230,7 @@
                     } label: {
                         Text.shell("Add subscription")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(ledger.financialRead == nil)
                     .accessibilityIdentifier("native.subscriptions.add").nativeWriteControl()
                 }

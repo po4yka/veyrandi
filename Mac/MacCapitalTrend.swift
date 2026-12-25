@@ -147,7 +147,7 @@ struct MacCapitalTrend: View {
         let prefix = ShellTint.assetName(for: palette).replacingOccurrences(of: "Tint", with: "")
         return LumenHemMark(
             snapshots: hidden ? Array(repeating: nil, count: 12) : rows.map(LumenHemSnapshot.init),
-            tint: display.tint, ink: Color(prefix + "ChartInk", bundle: .presentation),
+            tint: display.mark, ink: Color(prefix + "ChartInk", bundle: .presentation),
             neutral: Color(prefix + "ChartNeutral", bundle: .presentation),
             selection: rows.firstIndex { $0.date == selectedDate }, hidden: hidden,
             hover: { index in hover = index.map { rows[$0].date } },

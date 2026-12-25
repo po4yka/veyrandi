@@ -92,13 +92,17 @@ struct ShellTintTests {
         let palette = try #require(NativePalette(rawValue: id))
         #expect(ShellTint.assetName(for: palette) == "ShellTint")
         #expect(ShellTint.inkAssetName(for: palette) == "ShellTintInk")
+        #expect(ShellTint.markAssetName(for: palette) == "ShellMark")
+        #expect(ShellTint.solidAssetName(for: palette) == "ShellSolid")
     }
 
     @Test(
-        "Each palette tint and ink equal the token source", arguments: NativePalette.allCases, Appearance.all)
+        "Each palette role equals the token source", arguments: NativePalette.allCases, Appearance.all)
     fileprivate func valuesFollowTheTokenSource(palette: NativePalette, appearance: Appearance) throws {
         #expect(try color(ShellTint.assetName(for: palette), appearance) == token(palette, "tint", appearance))
         #expect(try color(ShellTint.inkAssetName(for: palette), appearance) == token(palette, "onTint", appearance))
+        #expect(try color(ShellTint.markAssetName(for: palette), appearance) == token(palette, "mark", appearance))
+        #expect(try color(ShellTint.solidAssetName(for: palette), appearance) == token(palette, "solid", appearance))
     }
 
     @Test(
@@ -119,7 +123,10 @@ struct ShellTintTests {
         @Test(
             "The compiled colors match the color sets",
             arguments: NativePalette.allCases.flatMap {
-                [ShellTint.assetName(for: $0), ShellTint.inkAssetName(for: $0)]
+                [
+                    ShellTint.assetName(for: $0), ShellTint.inkAssetName(for: $0),
+                    ShellTint.markAssetName(for: $0), ShellTint.solidAssetName(for: $0),
+                ]
             }, Appearance.all)
         fileprivate func compiledColor(assetName: String, appearance: Appearance) throws {
             let traits = UITraitCollection { traits in

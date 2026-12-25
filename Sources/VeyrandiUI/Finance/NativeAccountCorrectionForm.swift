@@ -63,6 +63,7 @@
                                         ? "Retry review"
                                         : command == nil || failure == nil ? "Save" : "Retry original save")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(busy || (command == nil && parsed == nil))
                             .accessibilityIdentifier("native.accountCorrection.save")
                         }

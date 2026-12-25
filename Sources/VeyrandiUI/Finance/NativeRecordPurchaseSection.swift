@@ -43,6 +43,7 @@
                 } label: {
                     Text.shell("Confirm")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isSaving)
                 .accessibilityIdentifier("native.transaction.match.confirm")
                 Button {
@@ -55,6 +56,7 @@
                 } label: {
                     Text.shell("Not this")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isSaving)
                 .accessibilityIdentifier("native.transaction.match.reject")
             }

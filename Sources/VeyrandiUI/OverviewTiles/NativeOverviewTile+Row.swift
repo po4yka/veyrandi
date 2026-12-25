@@ -80,7 +80,7 @@
                 let amount = time?.shown ?? Localizer(locale: locale).money(next.amount)
                 let day = date.formatted(.dateTime.shown(in: locale).day().month())
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Image(systemName: "calendar").foregroundStyle(Lumen.tint(palette))
+                    Image(systemName: "calendar").foregroundStyle(OverviewColors.secondaryLabel)
                         .accessibilityHidden(true)
                     Text.shell("Next payment \(amount) on \(day)")
                         .foregroundStyle(OverviewColors.secondaryLabel)

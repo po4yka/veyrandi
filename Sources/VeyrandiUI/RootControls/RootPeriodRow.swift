@@ -6,6 +6,7 @@
         let id: Int
         let name: String
         var caption: String?
+        var captionPending = false
         var selectedCaption: String?
         var spokenLabel: String?
     }
@@ -152,6 +153,7 @@
                 if hasCaptions, captioned {
                     Text(verbatim: (selected ? item.selectedCaption : item.caption) ?? " ")
                         .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        .redacted(reason: item.captionPending && !selected ? .placeholder : [])
                 }
             }
             .lineLimit(1).fixedSize()

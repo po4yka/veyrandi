@@ -32,13 +32,14 @@
                         } label: {
                             Text.shell("Set aside money now")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.goal.saved.assign").nativeWriteControl()
                     }
                     Button {
                         dismiss()
                     } label: {
                         Text.shell("Done")
-                    }.accessibilityIdentifier("native.goal.done")
+                    }.buttonStyle(.actionCapsule).accessibilityIdentifier("native.goal.done")
                 }
             }
             .sheet(
