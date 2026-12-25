@@ -19,7 +19,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Increase Contrast
 
-- With Increase Contrast the system fill is denser and the tint on it falls below 7:1. ActionCapsuleButtonStyle then drops the fill and draws a tint stroke. (`Sources/VeyrandiUI/Chrome/ActionCapsuleButtonStyle.swift`)
+- With Increase Contrast the system fill is denser and the tint on it falls below 7:1. ActionCapsuleButtonStyle then drops the fill and draws a tint stroke. (`Sources/VeyrandiUI/DesignSystem/ActionCapsuleButtonStyle.swift`)
 
 ### VeyrandiUI: Month results
 
