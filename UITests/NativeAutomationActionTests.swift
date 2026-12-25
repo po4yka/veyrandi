@@ -27,6 +27,7 @@ final class NativeAutomationActionTests: XCTestCase {
         let add = app.shellElement("shell.toolbar.add")
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         add.tap()
+        app.openEntryMethods()
         let draft = app.buttons.matching(draftRow).firstMatch
         showCoreControl(draft, in: app)
         draft.tap()
