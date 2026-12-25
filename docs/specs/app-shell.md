@@ -1258,7 +1258,9 @@ While the row calculates new results, for example after a change of the unit, it
 - **AND** after 300 ms a placeholder of the same size replaces each last result
 - **AND** VoiceOver reads the month with no result and says "In progress" for the row
 - **AND** the person can select a month during the calculation
+- **AND** the row does the same in Transactions, where the unit switch goes away after a change to money
 - Test: `RootMonthResultsTests.resultsDuringAChangeOfTheUnit`
+- Test: `RootMonthResultsTests.rowDuringAChangeOfTheHeader`
 
 ### Requirement: Space menu on the avatar
 
