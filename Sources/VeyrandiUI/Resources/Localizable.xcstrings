@@ -82150,6 +82150,162 @@
         }
       }
     },
+    "%@ limit: from %@ to %@" : {
+      "comment" : "VoiceOver label of a Cover preview line; the arguments are the envelope name and its capacity before and after.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حد “%1$@”: من %2$@ إلى %3$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grænse for %1$@: fra %2$@ til %3$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit „%1$@“: von %2$@ auf %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ limit: from %2$@ to %3$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite de %1$@: de %2$@ a %3$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raja, %1$@: ennen %2$@, jälkeen %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plafond « %1$@ » : de %2$@ à %3$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המגבלה של “%1$@”: הייתה %2$@, תהיה %3$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ सीमा: %2$@ से %3$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batas %1$@: dari %2$@ menjadi %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite di %1$@: da %2$@ a %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の上限：%2$@から%3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 한도: 이전 %2$@, 이후 %3$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grense for %1$@: fra %2$@ til %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limiet %1$@: van %2$@ naar %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit „%1$@”: było %2$@, będzie %3$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite de %1$@: de %2$@ para %3$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит «%1$@»: было %2$@, станет %3$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gräns för %1$@: från %2$@ till %3$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วงเงิน %1$@: จาก %2$@ เป็น %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” limiti: önce %2$@, sonra %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ліміт «%1$@»: було %2$@, стане %3$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hạn mức %1$@: từ %2$@ thành %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”上限：从%2$@变为%3$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」上限：從 %2$@ 變為 %3$@"
+          }
+        }
+      }
+    },
     "%@ months of saving" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -84518,7 +84674,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@ – %2$@"
           }
         },
         "fr" : {
@@ -84560,7 +84716,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@에서 %2$@ 환산"
           }
         },
         "nb" : {
@@ -84608,7 +84764,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@ biriminden %2$@ birimine"
           }
         },
         "uk" : {
@@ -170551,7 +170707,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Budjetti ei ole saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Budjetti ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -170593,7 +170749,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예산 확인 불가: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "예산 확인 불가: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -170641,7 +170797,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütçe mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Bütçe mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -235037,24 +235193,25 @@
       }
     },
     "Spending rose %@ from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the amount of the change and the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ارتفع الإنفاق بمقدار %1$@ من %2$@ إلى %3$@."
+            "value" : "ارتفع الإنفاق بمقدار %1$@ في الفترة %3$@ مقارنةً بالفترة %2$@."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbruget steg %1$@ fra %2$@ til %3$@."
+            "value" : "Forbruget %3$@ var %1$@ højere end %2$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben um %1$@ gestiegen, von %2$@ auf %3$@."
+            "value" : "Die Ausgaben vom %3$@ sind um %1$@ höher als vom %2$@."
           }
         },
         "en" : {
@@ -235066,127 +235223,127 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos subieron %1$@, de %2$@ a %3$@."
+            "value" : "Los gastos subieron %1$@ en el periodo %3$@ respecto al periodo %2$@."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot kasvoivat %1$@: %2$@ → %3$@."
+            "value" : "Menot ajalla %3$@ olivat %1$@ suuremmat kuin ajalla %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses ont augmenté de %1$@, de %2$@ à %3$@."
+            "value" : "Les dépenses ont augmenté de %1$@ sur la période %3$@ par rapport à la période %2$@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות עלו ב־%1$@, מ־%2$@ אל %3$@."
+            "value" : "ההוצאות בתקופה %3$@ היו גבוהות ב־%1$@ מההוצאות בתקופה %2$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च %1$@ बढ़ा: %2$@ → %3$@।"
+            "value" : "%2$@ की तुलना में %3$@ में खर्च %1$@ बढ़ा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran naik %1$@ dari %2$@ menjadi %3$@."
+            "value" : "Pengeluaran %3$@ naik %1$@ dibandingkan dengan %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spese aumentate di %1$@: %2$@ → %3$@."
+            "value" : "Spese aumentate di %1$@ nel periodo %3$@ rispetto al periodo %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は%1$@増えました：%2$@ → %3$@。"
+            "value" : "%3$@の支出は%2$@より%1$@増えました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출이 %2$@에서 %3$@까지 %1$@ 늘었어요."
+            "value" : "%3$@ 지출이 %2$@보다 %1$@ 늘었어요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbruket økte med %1$@, fra %2$@ til %3$@."
+            "value" : "Forbruket %3$@ var %1$@ høyere enn %2$@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven stegen met %1$@, van %2$@ naar %3$@."
+            "value" : "De uitgaven voor %3$@ zijn %1$@ hoger dan die voor %2$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki wzrosły o %1$@: z %2$@ do %3$@."
+            "value" : "Wydatki za %3$@ są o %1$@ wyższe niż za %2$@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os gastos subiram %1$@, de %2$@ para %3$@."
+            "value" : "Os gastos subiram %1$@ no período %3$@ em relação ao período %2$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы выросли на %1$@: %2$@ → %3$@."
+            "value" : "Расходы за %3$@ на %1$@ больше, чем за %2$@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna ökade med %1$@, från %2$@ till %3$@."
+            "value" : "Utgifterna %3$@ var %1$@ högre än %2$@."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การใช้จ่ายเพิ่มขึ้น %1$@ จาก %2$@ เป็น %3$@"
+            "value" : "การใช้จ่ายช่วง %3$@ เพิ่มขึ้น %1$@ เมื่อเทียบกับช่วง %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama %1$@ arttı: %2$@ → %3$@."
+            "value" : "Harcama %2$@ dönemine göre %3$@ döneminde %1$@ arttı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати зросли на %@: з %@ до %@."
+            "value" : "Витрати за %3$@ на %1$@ більші, ніж за %2$@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu tăng %1$@, từ %2$@ lên %3$@."
+            "value" : "Chi tiêu %3$@ tăng %1$@ so với %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开支增加%1$@：从%2$@增至%3$@。"
+            "value" : "%3$@的开支比%2$@增加了%1$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出增加 %1$@，從 %2$@ 增至 %3$@。"
+            "value" : "%3$@ 的支出比 %2$@ 增加了 %1$@。"
           }
         }
       }
@@ -269444,311 +269601,313 @@
       }
     },
     "Spending did not change from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يتغير الإنفاق من %1$@ إلى %2$@."
+            "value" : "لم يتغير الإنفاق في الفترة %2$@ مقارنةً بالفترة %1$@."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udgiften er uændret fra %1$@ til %2$@."
+            "value" : "Forbruget %2$@ var det samme som %1$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben unverändert, von %1$@ auf %2$@."
+            "value" : "Die Ausgaben vom %2$@ sind so hoch wie vom %1$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense did not change from %1$@ to %2$@."
+            "value" : "Spending did not change from %1$@ to %2$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos no cambiaron: de %1$@ a %2$@."
+            "value" : "Los gastos no cambiaron en el periodo %2$@ respecto al periodo %1$@."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot eivät muuttuneet: %@ → %@."
+            "value" : "Menot ajalla %2$@ olivat yhtä suuret kuin ajalla %1$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses n’ont pas changé : de %1$@ à %2$@."
+            "value" : "Les dépenses n’ont pas changé sur la période %2$@ par rapport à la période %1$@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות לא השתנו: מ־%1$@ אל %2$@."
+            "value" : "ההוצאות בתקופה %2$@ היו זהות להוצאות בתקופה %1$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च नहीं बदला: %@ → %@।"
+            "value" : "%1$@ की तुलना में %2$@ में खर्च नहीं बदला।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran tidak berubah dari %1$@ ke %2$@."
+            "value" : "Pengeluaran %2$@ tidak berubah dibandingkan dengan %1$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le spese non sono cambiate: %1$@ → %2$@."
+            "value" : "Spese invariate nel periodo %2$@ rispetto al periodo %1$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は変わりません：%1$@ → %2$@。"
+            "value" : "%2$@の支出は%1$@と変わりません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출은 %1$@에서 %2$@까지 변하지 않았어요."
+            "value" : "%2$@ 지출은 %1$@에 비해 변하지 않았어요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgiftene er uendret fra %1$@ til %2$@."
+            "value" : "Forbruket %2$@ var like stort som %1$@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven zijn niet veranderd: %1$@ → %2$@."
+            "value" : "De uitgaven voor %2$@ zijn gelijk aan die voor %1$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki bez zmian: %1$@ → %2$@."
+            "value" : "Wydatki za %2$@ są takie same jak za %1$@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A despesa não mudou de %1$@ para %2$@."
+            "value" : "Os gastos não mudaram no período %2$@ em relação ao período %1$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы не изменились: %1$@ → %2$@."
+            "value" : "Расходы за %2$@ такие же, как за %1$@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna ändrades inte: från %1$@ till %2$@."
+            "value" : "Utgifterna %2$@ var lika stora som %1$@."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รายจ่ายไม่เปลี่ยนแปลง จาก %@ เป็น %@"
+            "value" : "การใช้จ่ายช่วง %2$@ ไม่เปลี่ยนแปลงเมื่อเทียบกับช่วง %1$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama değişmedi: %1$@ → %2$@."
+            "value" : "Harcama %1$@ dönemine göre %2$@ döneminde değişmedi."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати не змінилися: з %@ до %@."
+            "value" : "Витрати за %2$@ такі самі, як за %1$@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu không đổi: %1$@ → %2$@."
+            "value" : "Chi tiêu %2$@ không đổi so với %1$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从%1$@到%2$@，开支没有变化。"
+            "value" : "%2$@的开支与%1$@相比没有变化。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出從 %1$@ 到 %2$@ 沒有變化。"
+            "value" : "%2$@ 的支出與 %1$@ 相比沒有變化。"
           }
         }
       }
     },
     "Spending fell %@ from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the amount of the change and the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انخفض الإنفاق بمقدار %1$@ من %2$@ إلى %3$@."
+            "value" : "انخفض الإنفاق بمقدار %1$@ في الفترة %3$@ مقارنةً بالفترة %2$@."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udgiften faldt %1$@ fra %2$@ til %3$@."
+            "value" : "Forbruget %3$@ var %1$@ lavere end %2$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben um %1$@ gesunken, von %2$@ auf %3$@."
+            "value" : "Die Ausgaben vom %3$@ sind um %1$@ niedriger als vom %2$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense fell %1$@ from %2$@ to %3$@."
+            "value" : "Spending fell %1$@ from %2$@ to %3$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos bajaron %1$@, de %2$@ a %3$@."
+            "value" : "Los gastos bajaron %1$@ en el periodo %3$@ respecto al periodo %2$@."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot laskivat %@: %@ → %@."
+            "value" : "Menot ajalla %3$@ olivat %1$@ pienemmät kuin ajalla %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses ont diminué de %1$@, de %2$@ à %3$@."
+            "value" : "Les dépenses ont diminué de %1$@ sur la période %3$@ par rapport à la période %2$@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות ירדו ב־%1$@, מ־%2$@ אל %3$@."
+            "value" : "ההוצאות בתקופה %3$@ היו נמוכות ב־%1$@ מההוצאות בתקופה %2$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च %1$@ घटा: %2$@ → %3$@।"
+            "value" : "%2$@ की तुलना में %3$@ में खर्च %1$@ घटा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran turun %1$@ dari %2$@ menjadi %3$@."
+            "value" : "Pengeluaran %3$@ turun %1$@ dibandingkan dengan %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spese diminuite di %1$@: %2$@ → %3$@."
+            "value" : "Spese diminuite di %1$@ nel periodo %3$@ rispetto al periodo %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は%1$@減りました：%2$@ → %3$@。"
+            "value" : "%3$@の支出は%2$@より%1$@減りました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출이 %2$@에서 %3$@까지 %1$@ 줄었어요."
+            "value" : "%3$@ 지출이 %2$@보다 %1$@ 줄었어요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgiftene falt med %1$@, fra %2$@ til %3$@."
+            "value" : "Forbruket %3$@ var %1$@ lavere enn %2$@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven daalden met %1$@, van %2$@ naar %3$@."
+            "value" : "De uitgaven voor %3$@ zijn %1$@ lager dan die voor %2$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki spadły o %1$@: %2$@ → %3$@."
+            "value" : "Wydatki za %3$@ są o %1$@ niższe niż za %2$@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A despesa caiu %1$@, de %2$@ para %3$@."
+            "value" : "Os gastos caíram %1$@ no período %3$@ em relação ao período %2$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы снизились на %1$@: %2$@ → %3$@."
+            "value" : "Расходы за %3$@ на %1$@ меньше, чем за %2$@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna minskade med %1$@, från %2$@ till %3$@."
+            "value" : "Utgifterna %3$@ var %1$@ lägre än %2$@."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รายจ่ายลดลง %1$@ จาก %2$@ เป็น %3$@"
+            "value" : "การใช้จ่ายช่วง %3$@ ลดลง %1$@ เมื่อเทียบกับช่วง %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama %1$@ azaldı: %2$@ → %3$@."
+            "value" : "Harcama %2$@ dönemine göre %3$@ döneminde %1$@ azaldı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати зменшилися на %@: з %@ до %@."
+            "value" : "Витрати за %3$@ на %1$@ менші, ніж за %2$@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu giảm %1$@, từ %2$@ xuống %3$@."
+            "value" : "Chi tiêu %3$@ giảm %1$@ so với %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开支减少%1$@：从%2$@降至%3$@。"
+            "value" : "%3$@的开支比%2$@减少了%1$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出減少 %1$@，從 %2$@ 降至 %3$@。"
+            "value" : "%3$@ 的支出比 %2$@ 減少了 %1$@。"
           }
         }
       }
@@ -279548,7 +279707,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ennuste ei ole saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Ennuste ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -279590,7 +279749,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예측 불가: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "예측 불가: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -279638,7 +279797,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahmin mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Tahmin mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -281369,6 +281528,318 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從 %1$@ 變為 %2$@"
+          }
+        }
+      }
+    },
+    "From %@ to %@ a day" : {
+      "comment" : "VoiceOver label of the daily allowance before and after a purchase; the screen shows an arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %1$@ إلى %2$@ في اليوم"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ om dagen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ pro Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ a day"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ al día"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennen %1$@, jälkeen %2$@ päivässä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ par jour"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היה %1$@, יהיה %2$@ ליום"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ से %2$@ प्रति दिन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dari %1$@ menjadi %2$@ per hari"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日あたり%1$@から%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 기준 이전 %1$@, 이후 %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ per dag"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van %1$@ naar %2$@ per dag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Było %1$@, będzie %2$@ na dzień"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ por dia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было %1$@, станет %2$@ в день"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %1$@ till %2$@ per dag"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จาก %1$@ เป็น %2$@ ต่อวัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde önce %1$@, sonra %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Було %1$@, стане %2$@ на день"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ %1$@ thành %2$@ mỗi ngày"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天从%1$@变为%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天從 %1$@ 變為 %2$@"
+          }
+        }
+      }
+    },
+    "From %@ to %@ a day if confirmed" : {
+      "comment" : "VoiceOver label of the daily allowance preview of a Wallet draft; the screen shows an arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %1$@ إلى %2$@ في اليوم عند التأكيد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ om dagen efter bekræftelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ pro Tag bei Bestätigung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ a day if confirmed"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ al día si se confirma"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennen %1$@, jälkeen %2$@ päivässä, jos vahvistetaan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ par jour après confirmation"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היה %1$@, יהיה %2$@ ליום אם יאושר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुष्टि होने पर %1$@ से %2$@ प्रति दिन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dari %1$@ menjadi %2$@ per hari jika dikonfirmasi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ al giorno se confermato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定すると1日あたり%1$@から%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확정하면 하루 기준 이전 %1$@, 이후 %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ per dag hvis den bekreftes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van %1$@ naar %2$@ per dag na bevestigen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Było %1$@, po potwierdzeniu będzie %2$@ na dzień"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ por dia se confirmado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было %1$@, после подтверждения станет %2$@ в день"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %1$@ till %2$@ per dag vid bekräftelse"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จาก %1$@ เป็น %2$@ ต่อวันถ้ายืนยัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde önce %1$@, onaylanırsa %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Було %1$@, після підтвердження стане %2$@ на день"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ %1$@ thành %2$@ mỗi ngày nếu xác nhận"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认后每天从%1$@变为%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認後每天從 %1$@ 變為 %2$@"
           }
         }
       }
@@ -339375,7 +339846,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 이동: “%2$@” → “%3$@”"
+            "value" : "“%2$@” 봉투에서 “%3$@” 봉투로 %1$@ 이동"
           }
         },
         "nb" : {
@@ -374268,7 +374739,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ei saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Ei saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -374310,7 +374781,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용할 수 없음: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "사용할 수 없음: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -374358,7 +374829,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -421749,7 +422220,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot eivät ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Menot eivät ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -421791,7 +422262,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출액을 알 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "지출액을 알 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -421839,7 +422310,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcanan kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Harcanan kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -551492,7 +551963,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hinta muuttuu %4$@: %1$@ → %2$@ (%3$@)."
+            "value" : "Hinta muuttuu %4$@: ennen %1$@, jälkeen %2$@ (%3$@)."
           }
         },
         "fr" : {
@@ -582995,7 +583466,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summa ei ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Summa ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -583037,7 +583508,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "합계를 알 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "합계를 알 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -583085,7 +583556,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toplam kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Toplam kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -607838,7 +608309,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odotus ei ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Odotus ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -607880,7 +608351,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대기를 시작할 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "대기를 시작할 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -607928,7 +608399,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bekleme kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Bekleme kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -635112,7 +635583,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 날짜의 %1$@ → %2$@ 환율이 없어요."
+            "value" : "이 날짜의 %1$@에서 %2$@ 환산 환율이 없어요."
           }
         },
         "nb" : {
@@ -635160,7 +635631,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu tarihte %1$@ → %2$@ döviz kuru yok."
+            "value" : "Bu tarihte %1$@ ile %2$@ arasında döviz kuru yok."
           }
         },
         "uk" : {
