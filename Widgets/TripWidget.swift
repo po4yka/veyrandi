@@ -23,7 +23,7 @@ struct TripCover: View {
         RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
             .fill(SystemSurfaceColor.coverDeep(palette))
             .overlay {
-                Image(systemName: "suitcase.rolling.fill").font(.system(size: size * 0.45)).foregroundStyle(.white)
+                SurfaceBlock.trip.image.font(.system(size: size * 0.45)).foregroundStyle(.white)
             }
             .frame(width: size, height: size)
             .accessibilityHidden(true)

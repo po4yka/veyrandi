@@ -61,7 +61,7 @@
             row(
                 "Plan status", value: NativeWaitStatusText(wait: wait, now: ledger.now()),
                 id: "native.plan.decision.status")
-            row("Last price", value: Text(verbatim: text.money(wait.price)).monospacedDigit(), id: nil)
+            row("Last price", value: text.price(wait.price), id: nil)
             if wait.tierDays > 0 {
                 row("Wait started", value: Text(verbatim: text.instant(wait.startedAt)), id: nil)
                 row("Wait ends", value: Text(verbatim: text.instant(wait.endsAt)), id: nil)

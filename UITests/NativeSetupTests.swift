@@ -34,6 +34,31 @@ final class NativeSetupTests: XCTestCase {
             "A double tap on Continue must not save the account.")
     }
 
+    func testAChoiceLeavesThePageInPlace() async {
+        await expectAChoiceLeavesThePageInPlace([])
+    }
+
+    func testAChoiceLeavesThePageInPlaceAtTheLargestTextSize() async {
+        await expectAChoiceLeavesThePageInPlace(ShellLaunch.largestText)
+    }
+
+    private func expectAChoiceLeavesThePageInPlace(_ size: [String]) async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString] + size)
+        guard await passSetupColor(in: app) else { return }
+        let title = app.staticTexts["native.setup.title"]
+        let next = app.buttons["native.setup.continue"]
+        func choose(_ option: XCUIElement, removes note: String) {
+            revealSetup(option, in: app)
+            expectAChoiceMovesNothing(option, [title, option, next], removes: note, in: app)
+        }
+        choose(app.buttons["EUR"].firstMatch, removes: "Choose a currency.")
+        revealSetup(next, in: app)
+        next.tap()
+        XCTAssertTrue(app.textFields["native.setup.account"].waitForExistence(timeout: shellTimeout))
+        waitForSetupPage(in: app)
+        choose(app.buttons["native.setup.type.cash"], removes: "Choose a type.")
+    }
+
     func testTheListFindsACurrencyByItsName() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         guard await passSetupColor(in: app) else { return }
@@ -47,6 +72,7 @@ final class NativeSetupTests: XCTestCase {
         let row = app.buttons["native.setup.currency"]
         XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.contains("CHF"))
+        XCTAssertTrue(row.label.contains("Swiss Franc"))
         XCTAssertTrue(app.buttons["native.setup.continue"].isEnabled)
     }
 
@@ -180,8 +206,41 @@ final class NativeSetupTests: XCTestCase {
     }
 }
 
+extension XCTestCase {
+    @MainActor
+    fileprivate func expectAChoiceMovesNothing(
+        _ option: XCUIElement, _ parts: [XCUIElement], removes note: String, in app: XCUIApplication
+    ) {
+        let next = app.buttons["native.setup.continue"]
+        XCTAssertTrue(waitForSettled(parts))
+        XCTAssertEqual(app.staticTexts["native.setup.continue.reason"].label, note)
+        let places = parts.map(\.frame.minY)
+        option.tap()
+        XCTAssertTrue(next.wait(for: \.isEnabled, toEqual: true, timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled(parts))
+        for (part, place) in zip(parts, places) {
+            XCTAssertEqual(part.frame.minY, place, accuracy: 1.5, "\(note) \(part) must stay in place.")
+        }
+        XCTAssertFalse(app.staticTexts[note].exists, "VoiceOver must not read a note that does not show.")
+    }
+}
+
 @MainActor
 final class NativeAdditionalAccountTests: XCTestCase {
+    func testAChoiceLeavesTheEndOfTheCurrencyListInPlace() async {
+        let app = launchPreparedShell(.shellFixture, ShellLaunch.english)
+        let add = app.buttons["native.accounts.add"]
+        revealNativeOverview(add, in: app)
+        add.tap()
+        let list = app.collectionViews["native.setup.currency"]
+        XCTAssertTrue(list.waitForExistence(timeout: shellTimeout))
+        let last = app.buttons["ZWR"].firstMatch
+        repeatAction(30, while: !last.exists) { list.swipeUp(velocity: 8000) }
+        list.swipeUp(velocity: 8000)
+        let next = app.buttons["native.setup.continue"]
+        expectAChoiceMovesNothing(last, [last, next], removes: "Choose a currency.", in: app)
+    }
+
     func testSecondAccountIsCreatedAndRetainedWithoutReplacingTheFirst() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccountFixture(named: "Transfer source", balance: "100", in: app)
