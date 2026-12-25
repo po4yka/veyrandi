@@ -32,7 +32,7 @@ struct MacDebtPayment: View {
             TextField("Fee", text: $fees)
         }.disabled(review.ready || needsConsent)
         if let preview, review.ready || needsConsent {
-            MacDebtPaymentFacts(prepared: preview, book: book)
+            MacDebtPaymentFacts(prepared: preview, book: book, account: account)
         }
         if needsConsent {
             Button("Confirm overpayment credit") { prepare(confirmed: true) }
@@ -64,8 +64,25 @@ struct MacDebtPayment: View {
         try LocalizedMoneyInput.parse(raw.isEmpty ? "0" : raw, currency: currency, locale: locale)
     }
 
+    private var issue: Text? {
+        guard account != nil else { return Text("Choose an account in Account.") }
+        let fields: [(String, LocalizedStringKey)] = [(principal, "Principal"), (interest, "Interest"), (fees, "Fee")]
+        for (text, name) in fields where !text.isEmpty {
+            if let found = MacFormIssue.amount(text, in: Text(name), currency: currency, locale: locale, allowsZero: true) {
+                return found
+            }
+        }
+        let amounts = fields.compactMap { LocalizedMoneyInput.money($0.0, currency: currency, locale: locale) }
+        return amounts.contains(where: \.isPositive) ? nil : Text("Enter an amount greater than zero in \(Text("Principal")).")
+    }
+
     private func prepare(confirmed: Bool) {
         guard let day = MacFinancialDateText.localDay(date), !review.stale else { review.invalid = true; return }
+        if let found = issue {
+            review.issue = found
+            review.invalid = true
+            return
+        }
         do {
             if !confirmed { captured = nil }
             let instant = captured?.instant ?? Date()
@@ -88,21 +105,23 @@ struct MacDebtPayment: View {
             if !result.projection.requiresOverpaymentConfirmation || confirmed {
                 review.prepare(at: instant) { _, _ in result.command }
             }
-        } catch { review.invalid = true }
+        } catch {
+            review.issue = MacFormIssue.failure(error)
+            review.invalid = true
+        }
     }
 }
 
 struct MacDebtPaymentFacts: View {
     let prepared: NativeDebtRepaymentPrepared
     let book: LedgerBook
+    let account: ScopedReference<AccountUnit>?
 
     var body: some View {
         Section("After payment") {
-            let amounts = prepared.review.settlement.settlement.amounts
-            MacSettlementAmounts(amounts: amounts)
             MacDebtAmounts(position: prepared.projection.after)
             let names = MacJournalNames(book)
-            ForEach(prepared.projection.balances, id: \.unit.id) { balance in
+            ForEach(prepared.projection.balances.filter { $0.unit.id == account?.id }, id: \.unit.id) { balance in
                 if case .anchored(let value) = balance.basis {
                     LabeledContent {
                         LumenMoneyText(money: value, size: .row)
@@ -111,6 +130,9 @@ struct MacDebtPaymentFacts: View {
                     }
                 }
             }
+        }
+        Section("Repayment") {
+            MacSettlementAmounts(amounts: prepared.review.settlement.settlement.amounts)
         }
     }
 }

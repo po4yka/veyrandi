@@ -135,7 +135,38 @@ struct MacDebtForm: View {
         } catch { review.invalid = true }
     }
 
+    private func issue(_ entered: NativeDebtInput) -> Text? {
+        if let name = MacFormIssue.name(entered.name) { return name }
+        if !entered.isSettled && entered.direction == nil { return Text("Choose a direction in Direction.") }
+        guard let currency = entered.currency else { return Text("Choose a currency in Currency.") }
+        if let amount = MacFormIssue.amount(principal, in: Text("Debt amount"), currency: currency, locale: locale) {
+            return amount
+        }
+        if interest && !entered.isSettled && !entered.hasRateHistory
+            && (try? NativeDebtRateInput.parse(rate, localeIdentifier: locale.identifier)) == nil
+        {
+            return Text("Enter a number in Annual rate (%).")
+        }
+        let optional: [(String, LocalizedStringKey)] =
+            (interest ? [(fees, "Opening fees")] : []) + [(minimum, "Minimum payment")]
+        for (text, field) in optional where !text.isEmpty {
+            if let found = MacFormIssue.amount(text, in: Text(field), currency: currency, locale: locale, allowsZero: true) {
+                return found
+            }
+        }
+        if Int(priority.trimmingCharacters(in: .whitespaces)) == nil { return Text("Enter a whole number in Priority.") }
+        if paused, let start = MacFinancialDateText.localDay(pauseFrom), let end = MacFinancialDateText.localDay(pauseThrough) {
+            return MacFormIssue.dates(start: start, end: end)
+        }
+        return nil
+    }
+
     private func prepare(_ entered: NativeDebtInput) {
+        if let found = issue(entered) {
+            review.issue = found
+            review.invalid = true
+            return
+        }
         review.prepare { device, now in
             guard let currency = entered.currency, let day = MacFinancialDateText.localDay(opened),
                 let order = Int(priority.trimmingCharacters(in: .whitespaces))
