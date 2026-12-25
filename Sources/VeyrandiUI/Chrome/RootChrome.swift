@@ -45,7 +45,7 @@
                 }
                 if let lead { measured(lead) }
             }
-            .padding(.leading, placement == .list && period != nil ? min(shift, 0) : 0)
+            .padding(.leading, min(shift - baseInset, 0))
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self) { [direction] proxy in
                 proxy.leadingEdge(in: direction)
@@ -91,10 +91,12 @@
                 .textCase(nil)
         }
 
-        private var rowInset: CGFloat { placement == .list ? 0 : max(shift, 16) }
+        private var baseInset: CGFloat { placement == .list ? 0 : 16 }
+
+        private var rowInset: CGFloat { placement == .list ? 0 : max(shift, baseInset) }
 
         private var shift: CGFloat {
-            guard let titleEdge, let leadingEdge else { return 0 }
+            guard let titleEdge, let leadingEdge else { return baseInset }
             return titleEdge - leadingEdge
         }
     }

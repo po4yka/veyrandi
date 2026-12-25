@@ -111,6 +111,9 @@ only. The owner selected this header in a SwiftUI comparison on the Simulator:
   stops at the largest standard size. When the name and the exit do not fit, the
   notice is one control that opens the exit. This replaces the decision of 2026-12-21,
   which kept the notice on the Overview root only.
+- **Owner decision (2026-12-24):** the example notice and the period row start on
+  the edge of the large title, on each root and at each window width, also when
+  the content below them is in a narrower column.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its
