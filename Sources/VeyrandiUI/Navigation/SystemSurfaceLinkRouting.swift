@@ -124,7 +124,9 @@ extension ShellState {
 
     private static func root(of route: ShellRoute) -> RootDestination {
         switch route {
-        case .budget(let root, _, _), .accountUnit(let root, _, _), .transactionEvent(let root, _, _): root
+        case .budget(let root, _, _), .accountUnit(let root, _, _), .transactionEvent(let root, _, _),
+            .goal(let root, _, _):
+            root
         default: .overview
         }
     }
