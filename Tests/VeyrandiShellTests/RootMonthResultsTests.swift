@@ -1,5 +1,6 @@
 import Foundation
 #if os(iOS)
+    import Combine
     import Foundation
     import SwiftUI
     import Testing
