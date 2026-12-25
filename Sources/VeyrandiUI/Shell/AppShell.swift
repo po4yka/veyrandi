@@ -42,9 +42,7 @@
                 } else if opensSetup, !isOpen {
                     loadingElement.lumenPage()
                 } else {
-                    tabs
-                        .allowsHitTesting(isOpen)
-                        .overlay { if !isOpen { loadingElement } }
+                    tabs.overlay { if !isOpen { loadingElement } }
                 }
             }
             .nativePurchaseCheckRequests()
@@ -116,6 +114,7 @@
                     Tab(value: destination) {
                         DestinationStack(destination: destination)
                             .id(layoutDirection)
+                            .allowsHitTesting(isOpen)
                             .background { ShellAccessibilityGate(isHidden: !isOpen) }
                     } label: {
                         Label {
@@ -137,8 +136,8 @@
             )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
-            .tabViewSidebarHeader { SidebarSpaceButton().shellEnvironment(state) }
-            .tabViewSidebarBottomBar { SidebarSettingsButton().shellEnvironment(state) }
+            .tabViewSidebarHeader { SidebarSpaceButton().allowsHitTesting(isOpen).shellEnvironment(state) }
+            .tabViewSidebarBottomBar { SidebarSettingsButton().allowsHitTesting(isOpen).shellEnvironment(state) }
             .nativeAddSheet(
                 isPresented: addRequested,
                 onDismiss: state.sheetDidDismiss,

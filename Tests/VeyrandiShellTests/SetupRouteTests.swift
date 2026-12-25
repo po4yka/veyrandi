@@ -103,6 +103,28 @@ struct SetupWeaveTests {
         }
     }
 
+    @Test func eachCurrencyHasItsOwnRosette() {
+        let figures = Set(Currency.supportedCodes.compactMap(WeaveRosette.init(code:)))
+        #expect(figures.count == Currency.supportedCodes.count)
+    }
+
+    @Test(arguments: [["USD", "CAD"], ["AUD", "MXN", "ARS"], ["EUR", "GEL", "RUB", "USD"]])
+    func currenciesThatStandTogetherHaveDifferentOutlines(codes: [String]) {
+        #expect(Set(codes.compactMap { WeaveRosette(code: $0)?.lobes }).count == codes.count)
+    }
+
+    @Test func eachRosetteIsClosedAndLeavesRoomForTheSign() {
+        for code in Currency.supportedCodes {
+            let weave = Weave(pose: .rosette(code), size: CGSize(width: 100, height: 100))
+            for points in (0..<Weave.threads).map({ weave.thread($0).points }) {
+                let ends = hypot(points[0].x - points[180].x, points[0].y - points[180].y)
+                let radii = points.map { hypot($0.x - 50, $0.y - 50) }
+                #expect(ends < 1e-6, "\(code)")
+                #expect(radii.allSatisfy { (24...50).contains($0) }, "\(code)")
+            }
+        }
+    }
+
     @Test(arguments: [0, 0.5, 6.25, 40])
     func theLitLinesOfTheWeekAreTheHours(hours: Double) {
         let weave = Weave(pose: .week(hours), size: CGSize(width: 390, height: 420))

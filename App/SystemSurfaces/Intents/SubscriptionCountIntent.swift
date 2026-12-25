@@ -48,7 +48,7 @@ struct VeyrandiShortcuts: AppShortcutsProvider {
                 "Category spending in \(.applicationName)",
             ],
             shortTitle: LocalizedStringResource("Category spending", table: "AppIntents"),
-            systemImageName: "cart")
+            systemImageName: "tag")
         AppShortcut(
             intent: SubscriptionCountIntent(),
             phrases: [

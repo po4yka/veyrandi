@@ -153,6 +153,9 @@ final class NativePurchaseSheetTests: XCTestCase {
         let confirm = app.buttons["Confirm"]
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.staticTexts["Synthetic Cafe"].exists)
+        let concealed = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Amounts are hidden")).firstMatch
+        XCTAssertTrue(concealed.exists, "The hidden payment must keep the place of its amount.")
         confirm.tap()
         let account = app.shellElement("native.purchases.wallet.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))

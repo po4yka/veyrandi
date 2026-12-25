@@ -864,7 +864,7 @@ A recorded month before the first accepted record of the book SHALL be unavailab
 
 ## Close the open first-release native gaps
 
-An audit of the native app against the retired HTML mockups left 64 open gap rows, and the owner decision of 2026-11-11 puts the open rows into the first release except the exceptions that `docs/product-decisions.md` names. The state of each row below is the audit state of 2026-11-10 (partly refreshed on 2026-11-15 and 2026-12-06): check the current code before work on a row, because later work can have closed it. Rows CA-7, AN-15, AN-16, SE-14, SE-15, SE-29 and SY-35 are done and are not listed.
+An audit of the native app against the retired HTML mockups left 64 open gap rows, and the owner decision of 2026-11-11 puts the open rows into the first release except the exceptions that `docs/product-decisions.md` names. The state of each row below is the audit state of 2026-11-10 (partly refreshed on 2026-11-15 and 2026-12-06): check the current code before work on a row, because later work can have closed it. Rows CA-7, AN-15, AN-16, SE-14, SE-15, SE-29, SY-6 and SY-35 are done and are not listed.
 
 ### Open tasks
 - Implement or defer each row of the first group: OV-8, OV-18, OV-34 (ways of entry in the Add form, export entry points, goal tile foot and Reached state).
@@ -876,7 +876,7 @@ An audit of the native app against the retired HTML mockups left 64 open gap row
 - Implement or defer SE-10 to SE-13, SE-16 and SE-38 (sync, restore, storage full).
 - Implement or defer SE-7, SE-19, SE-20, SE-21, SE-23 (automation and connections).
 - Implement or defer SE-28, SE-30 to SE-32, SE-36 and SE-37 (setup, spaces, menus, Help, appearance, rows, author).
-- Implement or defer SY-6, SY-16, SY-24, SY-25, SY-27, SY-28, SY-29, SY-36 (glyphs, tracks, bars, motion, proposals).
+- Implement or defer SY-16, SY-24, SY-25, SY-27, SY-28, SY-29, SY-36 (glyphs, tracks, bars, motion, proposals).
 - Implement or defer SY-15, SY-30 (iPad sheets and sidebar).
 - Implement or defer SY-17 to SY-23, SY-33, SY-34 (notifications, Siri, trip cover, Live Activity, hidden snapshot).
 - Implement each row in its own bounded change with its spec text and tests, or record an owner deferral with its date next to the row key.
@@ -1109,10 +1109,6 @@ File sync to a folder that the person picks is in the app ([local-data-services]
 
 
 ### Group: System surfaces, visuals and iPad
-
-#### SY-6 Category glyph
-
-- Widget rows show the category glyph, not a generic symbol.
 
 #### SY-15 iPad sheet kinds
 

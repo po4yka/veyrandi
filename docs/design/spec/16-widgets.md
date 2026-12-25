@@ -49,7 +49,7 @@ owns the scope and platform gates.
   amount, a small widget to Ahead of pace. A list that does not show every item
   states the count, such as 3 of 4 accounts.
 - Header: the block symbol in the secondary label color and the block name in the
-  footnote style semibold. The Budget widget shows the name of its budget there. The space, the period, or a total sits at the trailing
+  footnote style semibold. The block symbol is flat with one solid part, as a tab symbol is (section 2). The Budget widget shows the name of its budget there. The space, the period, or a total sits at the trailing
   edge, as the configuration rule above states.
 - Content: at most three figures or counts, one chart, one list, and no text link. A
   share strip with its rows counts as one list. An over envelope row shows the
@@ -67,7 +67,10 @@ owns the scope and platform gates.
   amount ahead of or behind the pace sits in the status line, not in the plot. The
   share strip has its rows as the legend. The trend line keeps the tinted current
   period with its heavier stroke and end dot. A list row is 34 points high. It has the glyph on a neutral circle, the name, a
-  secondary line, and the amount, with no hairline. A planned item keeps its ring.
+  secondary line, and the amount, with no hairline. A planned item keeps its ring. A row of the
+  Upcoming widget has the glyph of its category. A subscription with no category has the
+  loop, and another item with no category has the calendar. With masked names each row has
+  the loop or the calendar, because a category glyph can tell the name.
 - Surface and color: the system widget background in both appearances, concentric
   corners, no gradient, and no glass drawn by the app. Color marks meaning only:
   category colors on glyphs, bars, and the strip, the positive color on income, the

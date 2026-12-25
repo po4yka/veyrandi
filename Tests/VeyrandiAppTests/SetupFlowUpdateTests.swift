@@ -49,3 +49,17 @@ struct SetupFlowUpdateTests {
         }
     }
 }
+
+@MainActor
+struct SetupRowTests {
+    @Test(arguments: DynamicTypeSize.allCases)
+    func theRowKeepsItsHeightWhenItGetsACurrency(_ size: DynamicTypeSize) {
+        #expect(height("", size) == height("EUR", size))
+    }
+
+    private func height(_ value: String, _ size: DynamicTypeSize) -> CGFloat {
+        let row = SetupRow(title: "All currencies", value: value) {}
+            .fixedSize(horizontal: false, vertical: true).dynamicTypeSize(size)
+        return UIHostingController(rootView: row).sizeThatFits(in: CGSize(width: 362, height: 4000)).height
+    }
+}

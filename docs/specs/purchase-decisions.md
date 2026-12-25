@@ -5,6 +5,7 @@ paths:
   - Sources/VeyrandiUI/Purchases/NativeWaitThreads.swift
   - Sources/VeyrandiUI/Purchases/NativeWaitThreadsMark.swift
   - Sources/VeyrandiUI/Purchases/NativeDecidedSection.swift
+  - Sources/VeyrandiUI/PurchaseValues/NativePurchaseText.swift
 ---
 # purchase-decisions Specification
 
@@ -31,13 +32,19 @@ The page SHALL show, from the top: the waiting list with the Check a purchase ac
 
 ### Requirement: Waiting purchases
 
-The waiting list SHALL show each open wait one time, with the wait that ends first at the top. A row SHALL show the name, the price, and the count of days left, or Ready to decide after the end of the wait. A row SHALL open the decision of its wait. Hidden amounts SHALL hide the price.
+The waiting list SHALL show each open wait one time, with the wait that ends first at the top. A row SHALL show the name, the price, and the count of days left, or Ready to decide after the end of the wait. A row SHALL open the decision of its wait. With hidden amounts, the currency symbol next to the hidden value SHALL stay in the place of the price, and VoiceOver SHALL say that amounts are hidden.
 
 #### Scenario: A wait and a wait that ended
 
 - **WHEN** a wait of 7 days started 4 days ago, and the wait of a second purchase ended yesterday
 - **THEN** the second purchase is first and shows Ready to decide
 - **AND** the first purchase shows 3 days left
+
+#### Scenario: Hidden price
+
+- **WHEN** amounts are hidden and a purchase of 80 EUR waits, in English
+- **THEN** its row shows "€••••" in the place of the price
+- **AND** VoiceOver says "Amounts are hidden" and gives no value
 
 ### Requirement: Threads of the waiting list
 
