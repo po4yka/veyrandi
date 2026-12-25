@@ -6247,61 +6247,61 @@
         }
       }
     },
-    "Balloons" : {
+    "Balloon" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالونات"
+            "value" : "بالون"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balloner"
+            "value" : "Ballon"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Luftballons"
+            "value" : "Luftballon"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balloons"
+            "value" : "Balloon"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Globos"
+            "value" : "Globo"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ilmapallot"
+            "value" : "Ilmapallo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ballons"
+            "value" : "Ballon"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "בלונים"
+            "value" : "בלון"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "गुब्बारे"
+            "value" : "गुब्बारा"
           }
         },
         "id" : {
@@ -6313,7 +6313,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Palloncini"
+            "value" : "Palloncino"
           }
         },
         "ja" : {
@@ -6331,37 +6331,37 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ballonger"
+            "value" : "Ballong"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ballonnen"
+            "value" : "Ballon"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balony"
+            "value" : "Balon"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balões"
+            "value" : "Balão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Шарики"
+            "value" : "Шарик"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ballonger"
+            "value" : "Ballong"
           }
         },
         "th" : {
@@ -6373,13 +6373,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balonlar"
+            "value" : "Balon"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кульки"
+            "value" : "Кулька"
           }
         },
         "vi" : {

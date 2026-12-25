@@ -65,7 +65,7 @@ extension CategoryIcon {
         case .graduationCap: "Education"
         case .pawPrint: "Paw"
         case .gift: "Gift"
-        case .balloon: "Balloons"
+        case .balloon: "Balloon"
         case .tulip: "Tulip"
         case .handHeart: "Charity"
         case .candle: "Candle"

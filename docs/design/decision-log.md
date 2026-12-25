@@ -579,8 +579,9 @@ category has the briefcase in place of the receipt ([section 2](spec/02-native-f
 
 The owner asked for icons for all common expense categories and approved 67 more, 91 in total: home, food, transport,
 health, family, leisure, shopping, money, and work. The page of the category editor shows them in these groups. A
-comparison of all the icons at 20 pt replaced three drawings before the approval: one balloon looked like the light
-bulb, a warning sign looked like the question mark of Uncategorized, and a newspaper was too dark. An audit after
-that made the two teeth of the key equal, gave the cloud and the globe the drawings of the Settings rows, and
-replaced the system picker page, which always opened at the top, with a page that opens at the selected icon
-([section 2](spec/02-native-foundation-and-identity.md#icon-roles), [iconography](../iconography.md)).
+comparison of all the icons at 20 pt replaced two drawings before the approval: a warning sign looked like the
+question mark of Uncategorized, and a newspaper was too dark. It also proposed two balloons, because one balloon is
+near the light bulb; the owner kept one balloon. An audit after that made the two teeth of the key equal, gave the
+cloud and the globe the drawings of the Settings rows, and replaced the system picker page, which always opened at the
+top, with a page that opens at the selected icon ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[iconography](../iconography.md)).
