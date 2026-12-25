@@ -595,6 +595,12 @@ RULES: dict[str, Rule] = {
         "Format with the shared FormatStyle helpers (docs/design/spec/11-iphone-ipad-accessibility-and-localization.md).",
         UI,
     ),
+    "locale-digits": Rule(
+        re.compile(r"\bText\s*\(\s*(?:verbatim\s*:\s*)?String\s*\((?!\s*(?!format\b)\w+\s*:)"),
+        "Give the number to Text with a format, such as Text(count, format: .number): String(_:) always writes the "
+        "digits 0-9 (docs/design/spec/11-iphone-ipad-accessibility-and-localization.md).",
+        UI,
+    ),
     "locale-current": Rule(
         re.compile(r"\bLocale\s*\.\s*(?:current|autoupdatingCurrent)\b"),
         "Read the locale from the environment; the interface language is the app language "
