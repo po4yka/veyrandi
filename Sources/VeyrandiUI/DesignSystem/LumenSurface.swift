@@ -135,7 +135,8 @@
         func lumenDock<Dock: View>(@ViewBuilder _ dock: () -> Dock) -> some View {
             let dock = dock()
             return safeAreaBar(edge: .bottom) {
-                dock.opacity(0.02).allowsHitTesting(false).accessibilityRepresentation { EmptyView() }
+                dock.disabled(true).opacity(0.02).allowsHitTesting(false)
+                    .accessibilityRepresentation { EmptyView() }
             }
             .overlay(alignment: .bottom) { dock }
         }
