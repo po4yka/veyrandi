@@ -273,11 +273,13 @@ extension NativeStoreConfiguration {
             ledger: ledger, reviews: reviews)
         #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
+            let refusesFirstAccount = arguments.contains("-native-test-first-save-failure")
             let failsOnce = arguments.contains("-native-test-review-save-failure-once")
-            if isolatedNamespace != nil, failsOnce || arguments.contains("-native-test-review-save-failure") {
+            let failsAlways = arguments.contains("-native-test-review-save-failure")
+            if isolatedNamespace != nil, refusesFirstAccount || failsOnce || failsAlways {
                 executor = NativeReviewTestingExecutor(
                     writable: ledger, reviews: reviews, url: activeURL, spaceID: activeSpaceID, owner: localOwner,
-                    failsOnce: failsOnce)
+                    refusesFirstAccount: refusesFirstAccount, failsOnce: failsOnce)
             }
         #endif
         return executor

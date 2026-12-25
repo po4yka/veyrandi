@@ -2,6 +2,11 @@
 paths:
   - Sources/VeyrandiUI/Charts
   - Sources/VeyrandiUI/SubscriptionCharts
+  - Sources/VeyrandiApplication/Subscriptions/NativeChargeCourse.swift
+  - Sources/VeyrandiUI/PlanningFields/NativeChargeCourseView.swift
+  - Sources/VeyrandiUI/PlanningFields/NativeChargePins.swift
+  - Sources/VeyrandiUI/PlanningFields/NativePlanRow.swift
+  - Sources/VeyrandiUI/Marks/NativeTimeRing.swift
   - Sources/VeyrandiUI/Subscriptions/Review
   - Sources/VeyrandiUI/NetWorth
   - Sources/VeyrandiUI/Capital/NativeCapitalSnapshots.swift
@@ -397,11 +402,75 @@ The subscription detail SHALL show the price of the subscription over time as a 
 - **WHEN** a subscription charges EUR 12.99 until 21 November and EUR 15.99 from 22 November, and today is 24 September
 - **THEN** the line steps up on 22 November after the today rule, the second step is dashed, and both steps are labeled with their amounts
 
+### Requirement: Charge course
+
+The subscription page and the sheet of a repeating payment SHALL show the price
+as the lead, then the charge course: at most 5 charges before today and at most
+6 after today, each as a pin at its true date. The height of a pin SHALL follow
+the amount, with a lowest height of 8 points, and a price of
+zero SHALL have no pin. A paid charge SHALL be solid. A
+charge before today with no recorded payment SHALL be an outline, a skipped charge
+SHALL be a low mark, and a planned charge SHALL have the stripes of planned data. The
+tint SHALL mark today only. The two months below the course SHALL be the ends of its
+axis, and today is always on the axis. A tap on a pin SHALL show its date, its state in
+words, and its amount below the course, with the estimate mark and the sign of an
+income. A charge with an unknown price SHALL have a dashed
+outline and the text Price not set. With hidden amounts, or with more than one
+currency, the pins of all charges that are not skipped SHALL have the same height.
+
+After a saved change, a pause, or a resume, the pins SHALL move one time from the
+old course to the new course when the form is closed. With Reduce Motion, the new
+course SHALL show at once.
+
+#### Scenario: A price that rises
+
+- **WHEN** a monthly subscription of 10 EUR costs 12 EUR from 1 December
+- **THEN** the pins before December are lower than the pins from December
+- **AND** a tap on the December pin shows its date and 12 EUR
+
+#### Scenario: Pause a repeating payment
+
+- **WHEN** the person pauses a monthly payment for November and December and closes the form
+- **THEN** the first planned pin moves to 1 January
+- **AND** the pins do not move while the form is open
+
+#### Scenario: Read the course with VoiceOver
+
+- **WHEN** VoiceOver is on the course and the person swipes up
+- **THEN** VoiceOver reads the date, the state, and the amount of the next charge
+
+### Requirement: Rows of subscriptions and repeating payments
+
+A row of a subscription or of a repeating payment SHALL show the category icon,
+the name, the date of the next charge, the amount, and the repeat. A ring around
+the icon SHALL show the part of the current cycle that has passed from the last
+charge to the next charge; a skipped charge does not count. Before the first charge,
+the cycle SHALL be as long as the time between the next two charges. A charge of today
+with no recorded payment SHALL be the next charge. The ring SHALL be a
+thread mark: a solid line for the passed part, a dashed line for the rest, and a
+head in the tint at today. A paused, ended, or archived plan, and a plan with no more
+charges, SHALL have a dashed ring with no head. An ending plan SHALL keep its ring and
+its date while a charge remains. Each of these states SHALL also be in words. An active plan SHALL NOT show the word
+Active in its row. At an accessibility text size the row SHALL have no icon and no
+ring. It SHALL show the name, then the next charge and the price as one text, with
+no year for a date of this year. The row of a repeating payment SHALL also show the
+repeat. The page of a subscription shows its repeat.
+
+#### Scenario: Read the subscription list
+
+- **WHEN** a monthly subscription has its last charge on 24 October and today is 4 November
+- **THEN** its row shows the amount, 24 November, and a ring that is 11 of 31 days full
+
+#### Scenario: Paused subscription
+
+- **WHEN** a subscription is paused
+- **THEN** its row shows Paused, a dashed ring, and no next date
+
 ### Requirement: Subscription cost views
 
-The Subscription costs page SHALL show, under the plan, a renewal calendar, a
-charge stream, share tracks, a month or 12 months switch for the rows, and a
-what-if. Hidden amounts SHALL hide every view and the switch and SHALL keep the
+The Subscription costs page SHALL show, under the plan and in this order, a
+renewal calendar, a what-if, a charge stream, share tracks, and a month or 12
+months switch for the rows. Hidden amounts SHALL hide every view and the switch and SHALL keep the
 view names.
 
 #### Scenario: Hidden amounts on the costs page
@@ -411,15 +480,61 @@ view names.
 
 ### Requirement: Subscription renewal calendar
 
-The renewal calendar SHALL have 12 month tiles with the month, its whole amount,
-a dot per charge and a larger dot for a charge at least 60 percent of the
-largest planned charge, and a bold month more than 15 percent above the average
-month. A calendar tile SHALL select its month in the plan.
+The renewal calendar SHALL show the 12 months of the plan. Each month SHALL have
+its name, its whole amount, and a hairline ring with one disc for each charge.
+The area of a disc SHALL follow the amount of the charge on one scale for the
+year, and a small or free charge SHALL keep a visible bead. The discs of a month
+SHALL not overlap and SHALL stay inside the ring. The discs SHALL use the planned
+stripes and the ink outline of the plan. The amount of a month more than 15
+percent above the average month SHALL be stronger. The calendar SHALL have no
+legend.
 
 #### Scenario: Renewal calendar
 
 - **WHEN** October has a charge of EUR 23.91 and two charges of EUR 9.99 and EUR 2.99 in a plan whose other months hold EUR 12.98
-- **THEN** the October tile shows EUR 37, three dots of which one is large, and is bold, and tapping it selects October in the plan
+- **THEN** the October ring holds three discs, the disc of EUR 23.91 is the largest of the year, and the amount EUR 37 is stronger than the other amounts
+
+#### Scenario: One large yearly charge
+
+- **WHEN** a plan has a yearly charge of EUR 1,200 and a monthly charge of EUR 2.99
+- **THEN** the month of the yearly charge shows one large disc, and the monthly charge shows as a bead in each month
+
+#### Scenario: VoiceOver reads a month
+
+- **WHEN** VoiceOver focuses October
+- **THEN** it reads the month, the planned amount, the count of charges, the largest charge with its name and amount, and that the month is above the average month
+- **AND** in By subscription it reads the name of the subscription first and does not repeat it as the largest charge
+
+### Requirement: Subscription plan and calendar connection
+
+The renewal calendar SHALL follow the plan and SHALL be directly under it. A month
+that the person selects in the plan or in the calendar SHALL be selected in the
+two: its highlight moves to the month, its discs fill with ink, a disc
+with sufficient space shows the first letter of the subscription, and the other
+discs dim. By subscription SHALL show the charges and the amounts of the
+subscription in the readout and SHALL reduce each other disc to a bead; the discs
+of that subscription SHALL fill with ink only when the person selects it. The
+calendar title SHALL name that subscription. A tap
+on a month SHALL return the plan to By month. The charges of the selection and
+Clear selection, which is the first row, SHALL be under the calendar, so a
+selection does not move it. The charges of a selected month SHALL keep the row of
+a switched-off subscription, with its amount struck through, and the link
+to a selected subscription SHALL stay, so a what-if switch stays in its place.
+
+#### Scenario: Month selected in the calendar
+
+- **WHEN** By subscription is shown and the person taps October in the calendar
+- **THEN** the plan shows By month with October selected, each disc returns to its size, and the charges of October show under the calendar
+
+#### Scenario: Switch to By subscription
+
+- **WHEN** the person switches the plan to By subscription and Music streaming is the largest
+- **THEN** the calendar title names Music streaming, its disc stays in each month that it charges, and each month shows the amount of Music streaming
+
+#### Scenario: Month with no charge
+
+- **WHEN** a plan has only a yearly charge in February and the person selects October
+- **THEN** October is selected in the plan and in the calendar with a zero amount, and only Clear selection shows under the calendar
 
 ### Requirement: Subscription charge stream and shares
 
@@ -441,12 +556,23 @@ when its base is zero or unavailable.
 The what-if SHALL have a switch per subscription, on by default, and SHALL
 compare the current plan with the plan without the switched-off subscriptions
 as two bars, the what-if bar outlined, with the saving in 12 months and a month.
-The what-if SHALL write nothing and SHALL reset when the page closes.
+The plan chart, its readout, and the renewal calendar SHALL show the plan without
+the switched-off subscriptions on the scale of the full plan, and the readout and
+the calendar title SHALL say What if. The 12-month total and the rows SHALL keep
+the current plan. The saving SHALL show as the last line under the switches, so a
+switch stays in its place when the person turns it. The what-if SHALL write nothing
+and SHALL reset when the page closes.
 
 #### Scenario: What-if
 
 - **WHEN** the person switches off a subscription of EUR 119.88 a year in a plan of EUR 442.68
-- **THEN** the what-if bar shows EUR 322.80 against the current plan bar, the headline says Save EUR 119.88 in 12 months, about EUR 9.99 a month, and no record changes
+- **THEN** the what-if bar shows EUR 322.80 against the current plan bar, the line under the switches says Save EUR 119.88 in 12 months, about EUR 9.99 a month, and no record changes
+- **AND** the plan chart and the calendar reshape together from the old to the new values, and the discs of that subscription shrink to nothing
+
+#### Scenario: Every subscription is switched off
+
+- **WHEN** the person switches off every subscription with By subscription shown and nothing selected
+- **THEN** the readout shows a zero average month with What if, no subscription is called the largest, and each ring of the calendar is empty
 
 ### Requirement: Subscription review
 
@@ -651,7 +777,7 @@ the plot below legibility.
 
 ### Requirement: Chart motion
 
-A chart SHALL appear without motion on its first view, on a tab return, and after amounts are shown again. A period step, a range change, or a what-if change SHALL reshape the marks from the old to the new values on the settle curve without overshoot and without passing through zero. A selection SHALL update the readout at once. A mode change inside one chart frame SHALL crossfade without a grow from zero. With Reduce Motion every change SHALL be immediate or a short fade. No chart SHALL loop.
+A chart SHALL appear without motion on its first view, on a tab return, and after amounts are shown again. A period step, a range change, or a what-if change SHALL reshape the marks from the old to the new values on the settle curve without overshoot and without passing through zero. A selection SHALL update the readout at once. A mode change inside one chart frame SHALL crossfade without a grow from zero, and the chart SHALL keep its height in each frame, so the content above and below it stays in place. With Reduce Motion every change SHALL be immediate or a short fade. No chart SHALL loop.
 
 #### Scenario: Range change
 

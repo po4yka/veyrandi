@@ -9,6 +9,7 @@
         let locale: Locale
         let open: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
 
         private var templates: [EntryTemplate] {
             ledger.book?.catalog.templates.filter { $0.metadata.state.isActive } ?? []
@@ -26,7 +27,7 @@
                             }
                         } label: {
                             Label {
-                                Text(verbatim: template.name)
+                                Text(verbatim: NativeNameMask.name(template.name, hidden: hidden))
                             } icon: {
                                 Image(systemName: "square.on.square")
                             }
@@ -41,7 +42,7 @@
         }
     }
 
-    private struct NativeBankImportLabel: View {
+    struct NativeBankImportLabel: View {
         let spaceID: SpaceID
 
         var body: some View {
@@ -54,7 +55,6 @@
 
     struct NativeAddImportSection: View {
         @Environment(NativeLedgerSession.self) private var ledger
-        var identifier = "native.entry.import"
         @State private var importing = false
 
         var body: some View {
@@ -68,7 +68,7 @@
                         Image(systemName: "doc.badge.plus")
                     }
                 }
-                .accessibilityIdentifier(identifier)
+                .accessibilityIdentifier("native.entry.import")
                 .sheet(isPresented: $importing) { NativeBankImportSheet() }
             }
         }

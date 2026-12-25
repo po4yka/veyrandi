@@ -7,8 +7,6 @@
 
     struct NativeSubscriptionCostViews: View {
         let data: NativeSubscriptionCostsData
-        let selectedMonth: String?
-        let selectMonth: (String) -> Void
         @Binding var excluded: Set<EntityID<Subscription>>
         @Environment(\.amountsHidden) private var hidden
 
@@ -19,9 +17,9 @@
                 if hidden {
                     VStack(alignment: .leading, spacing: 4) {
                         Text.shell("Renewal calendar")
+                        Text.shell("What if")
                         Text.shell("Charge stream")
                         Text.shell("Share of the month")
-                        Text.shell("What if")
                     }
                     .font(Font.allo(.subheadline))
                     .foregroundStyle(OverviewColors.secondaryLabel)
@@ -34,31 +32,12 @@
         }
 
         @ViewBuilder private var shownSections: some View {
-            if let calendar = data.calendar {
-                Section {
-                    NativeRenewalCalendar(
-                        calendar: calendar, selected: selectedMonth, today: data.today, select: selectMonth)
-                } header: {
-                    Text.shell("Renewal calendar").foregroundStyle(OverviewColors.secondaryLabel)
-                } footer: {
-                    Text.shell(
-                        """
-                        A dot is a charge; a large dot is a charge of at least 60 percent of the largest. \
-                        A bold month is more than 15 percent above the average month.
-                        """)
-                }
-            }
+            whatIf
             if let stream = data.stream {
                 Section {
                     NativeChargeStream(stream: stream, today: data.today)
                 } header: {
                     Text.shell("Charge stream").foregroundStyle(OverviewColors.secondaryLabel)
-                } footer: {
-                    Text.shell(
-                        """
-                        A bar runs from the first to the last planned charge; a dot is a charge; \
-                        an arrow is a price change, with the new price.
-                        """)
                 }
             }
             if let share = data.share {
@@ -75,7 +54,6 @@
                         """)
                 }
             }
-            whatIf
         }
 
         @ViewBuilder private var whatIf: some View {
@@ -83,16 +61,12 @@
             case .success(let result?):
                 Section {
                     NativeSubscriptionWhatIfResult(result: result, today: data.today)
+                    NativeSubscriptionWhatIfToggles(rows: plan.rows, today: data.today, excluded: $excluded)
+                    if result.isActive { NativeSubscriptionWhatIfSaving(result: result, today: data.today) }
                 } header: {
                     Text.shell("What if").foregroundStyle(OverviewColors.secondaryLabel)
-                }
-                Section {
-                    NativeSubscriptionWhatIfToggles(rows: plan.rows, today: data.today, excluded: $excluded)
-                } header: {
-                    Text.shell("Turn a subscription off to see the plan without it.").textCase(nil).foregroundStyle(
-                        OverviewColors.secondaryLabel)
                 } footer: {
-                    Text.shell("A what-if only. Nothing is paused or cancelled, and the plan stays the same.")
+                    Text.shell("Nothing is paused or cancelled.")
                 }
             case .success(nil):
                 EmptyView()

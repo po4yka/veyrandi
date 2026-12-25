@@ -109,16 +109,25 @@ extension XCTestCase {
         pollUntil { [.runningBackground, .runningBackgroundSuspended].contains(app.state) } == .completed
     }
 
-    func revealShellSidebarCell(_ control: XCUIElement, in app: XCUIApplication) -> XCUIElement {
-        guard control.elementType == .cell else { return control }
+    func revealShellSidebarCell(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
+        let control = app.cells["shell.tab.\(root)"]
         let window = app.windows.firstMatch
-        for _ in 0..<4 {
+        for _ in 0..<8 {
             let visible = window.frame.insetBy(dx: 0, dy: 80)
-            let centre = control.frame.midY
-            guard centre < visible.minY || centre > visible.maxY else { break }
+            let cells = app.shellSidebarCells.allElementsBoundByIndex
+            guard let lane = cells.first?.frame.midX else { break }
+            let below: Bool
+            if control.exists {
+                let centre = control.frame.midY
+                guard !control.isHittable || centre < visible.minY || centre > visible.maxY else { break }
+                below = centre > visible.midY
+            } else {
+                let first = ShellRoot.allCases.first { app.cells["shell.tab.\($0)"].exists }
+                below = first.map { $0.rawValue < root.rawValue } ?? true
+            }
             let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
-                CGVector(dx: control.frame.midX - window.frame.minX, dy: window.frame.height / 2))
-            let distance = centre > visible.maxY ? -window.frame.height / 3 : window.frame.height / 3
+                CGVector(dx: lane - window.frame.minX, dy: window.frame.height / 2))
+            let distance = below ? -window.frame.height / 3 : window.frame.height / 3
             start.press(
                 forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow,
                 thenHoldForDuration: 0.1)
@@ -128,10 +137,8 @@ extension XCTestCase {
 
     func createAccountFixture(named title: String, balance: String, in app: XCUIApplication) async {
         guard await chooseSetupCurrency("EUR", in: app) else { return }
-        let name = app.textFields["native.setup.account"]
-        name.tap()
-        name.typeText(title)
-        XCTAssertTrue(waitForValue(title, of: name))
+        nameSetupAccount(title, in: app)
+        guard await openSetupBalance(in: app) else { return }
         let opening = app.textFields["native.setup.opening"]
         guard
             await prepareNativeSetupControl(
@@ -154,6 +161,7 @@ extension XCTestCase {
         }
         XCTAssertEqual(result, .completed, "The fixture must save through the visible, enabled Create account action.")
         save.tap()
+        finishSetup(in: app)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
@@ -161,6 +169,11 @@ extension XCTestCase {
         _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication,
         usesHardwareInput: Bool = false
     ) async -> Bool {
+        guard !app.scrollViews["native.setup.page"].exists else {
+            revealSetup(control, in: app)
+            XCTAssertTrue(control.isHittable, "The setup control must be visible clear of the bars and the keyboard.")
+            return control.isHittable
+        }
         let observation = ShellSetupReadiness(
             identifier: actionIdentifier, requiresEnabled: false, usesHardwareInput: usesHardwareInput)
         let placement = pollUntil(holding: 3) { observation.evaluate(in: app) }
@@ -236,5 +249,15 @@ extension XCTestCase {
         if keyboard.exists, content.intersects(keyboard.frame) { bottom = min(bottom, keyboard.frame.minY) }
         guard bottom > top else { return nil }
         return CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
+    }
+}
+
+@MainActor
+final class SettledFrame {
+    private var last: CGRect?
+
+    func repeats(_ frame: CGRect) -> Bool {
+        defer { last = frame }
+        return last == frame
     }
 }

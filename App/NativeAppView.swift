@@ -51,8 +51,7 @@ struct NativeAppView: View {
     @State var overview: NativeOverviewContentSession?
     @State var purchases: NativePurchaseSession?; @State var sync: NativeSyncSession?
     @State var sharing: NativeSharingSession?
-    @State var life: NativeLifeSession?
-    @State var ownLife: NativeLifeSession?
+    @State var life: NativeLifeSession?; @State var ownLife: NativeLifeSession?
     @State var access: NativeAccessSession?
     @State var deviceServices = NativeDeviceServices()
     @State var overviewSnapshots = NativeOverviewSnapshotSession()
@@ -88,7 +87,8 @@ struct NativeAppView: View {
             } else {
                 AppShell(
                     state: shell, ledger: ledger,
-                    opensSetup: demoAction == nil && shellMount == 0 && !openingPreference.hasAccounts
+                    opensSetup: demoAction == nil && shellMount == 0 && !openingPreference.hasAccounts,
+                    example: demoAction != nil
                 )
                 .id(shellMount)
             }

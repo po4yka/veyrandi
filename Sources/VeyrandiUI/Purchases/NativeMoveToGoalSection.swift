@@ -10,6 +10,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.amountsHidden) private var hidden
         @PurchaseText private var text
         @State private var goal: EntityID<SavingsGoal>?
         @State private var route: NativeMoveToGoalRoute?
@@ -31,7 +32,9 @@
                 } else {
                     LumenPicker(selection: $goal) {
                         Text.shell("Choose a goal").tag(EntityID<SavingsGoal>?.none)
-                        ForEach(goals, id: \.goal.id) { Text(verbatim: $0.name).tag(Optional($0.goal.id)) }
+                        ForEach(goals, id: \.goal.id) {
+                            Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.goal.id))
+                        }
                     } label: {
                         Text.shell("Goal")
                     }

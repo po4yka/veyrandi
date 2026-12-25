@@ -39,7 +39,7 @@
                     Text.shell("Unavailable")
                 }
             }
-            .navigationTitle(Text(verbatim: challenge?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(challenge?.name ?? "", hidden: hidden)))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

@@ -1,5 +1,5 @@
 import Testing
-@testable import VeyrandiUI
+import VeyrandiPresentation
 
 struct NativeNameMaskTests {
     @Test("A hidden name keeps its words and shows each digit as a dot")
@@ -9,6 +9,14 @@ struct NativeNameMaskTests {
         #expect(NativeNameMask.masked("Groceries") == "Groceries")
         #expect(NativeNameMask.name("Account 2", hidden: false) == "Account 2")
         #expect(NativeNameMask.name("Account 2", hidden: true) == "Account •")
+    }
+
+    @Test("A note hides as a whole, because it is not a name")
+    func aNoteHides() {
+        #expect(NativeNameMask.note("Call the dentist", hidden: true) == nil)
+        #expect(NativeNameMask.note("Call the dentist", hidden: false) == "Call the dentist")
+        #expect(NativeNameMask.note("", hidden: false) == nil)
+        #expect(NativeNameMask.note(nil, hidden: false) == nil)
     }
 
     @Test("Digits of other scripts become dots")

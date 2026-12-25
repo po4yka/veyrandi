@@ -35,10 +35,13 @@ public enum NativeSourceRecords {
         return result
     }
 
-    public static func title(of event: LedgerEvent, in book: LedgerBook) -> String {
-        let payee = event.components.lazy.compactMap(\.counterparty).first.flatMap { reference in
+    public static func payee(of event: LedgerEvent, in book: LedgerBook) -> String? {
+        event.components.lazy.compactMap(\.counterparty).first.flatMap { reference in
             book.catalog.counterparties.first { $0.id == reference.id }?.name
         }
-        return payee ?? event.content.annotations.note ?? ""
+    }
+
+    public static func title(of event: LedgerEvent, in book: LedgerBook) -> String {
+        payee(of: event, in: book) ?? event.content.annotations.note ?? ""
     }
 }
