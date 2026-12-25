@@ -292,6 +292,7 @@
     private struct SetupCountryAnswer: View {
         @Binding var life: NativeLongevityDraft
         @State private var listing = false
+        @Environment(SetupFlow.self) private var flow
         @Environment(\.nativeLongevity) private var longevity
         @Environment(\.locale) private var locale
 
@@ -300,9 +301,10 @@
                 title: "Country of residence",
                 value: life.country.isEmpty ? "" : Localizer(locale: locale).country(life.country)
             ) { listing = true }
+            .accessibilityValue(flow.fact(longevity).map { Text.shell($0) } ?? Text(verbatim: ""))
             .accessibilityIdentifier("native.setup.country")
             .sheet(isPresented: $listing) { NavigationStack { NativeCountryList(country: $life.country) } }
-            .longevityCountry($life, session: longevity)
+            .onChange(of: life.country) { if let longevity { life.follow(longevity.model) } }
         }
     }
 

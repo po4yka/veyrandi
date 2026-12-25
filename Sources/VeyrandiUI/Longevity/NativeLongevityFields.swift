@@ -67,9 +67,11 @@
         }
 
         var body: some View {
-            NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear)
-            if draft.hasNoTable(in: session.model) {
-                Text.shell("No estimate for this country.")
+            let note: LocalizedStringKey? =
+                draft.hasNoTable(in: session.model) ? "No estimate for this country." : nil
+            NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear, note: note)
+            if let note {
+                Text.shell(note)
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.longevity.noTable")
             }
@@ -122,30 +124,13 @@
         }
     }
 
-    private struct NativeLongevityCountryChange: ViewModifier {
-        @Binding var draft: NativeLongevityDraft
-        let session: NativeLongevitySession?
-        @Environment(\.locale) private var locale
-
-        func body(content: Content) -> some View {
-            content
-                .onChange(of: [draft.country, draft.source.rawValue]) {
-                    if let session { draft.follow(session.model) }
-                }
-                .onChange(of: draft.country) {
-                    guard let session, draft.hasNoTable(in: session.model) else { return }
-                    var note = AttributedString(Localizer(locale: locale)("No estimate for this country."))
-                    note.accessibilitySpeechAnnouncementPriority = .high
-                    AccessibilityNotification.Announcement(note).post()
-                }
-        }
-    }
-
     extension View {
         func longevityCountry(
-            _ draft: Binding<NativeLongevityDraft>, session: NativeLongevitySession?
+            _ draft: Binding<NativeLongevityDraft>, session: NativeLongevitySession
         ) -> some View {
-            modifier(NativeLongevityCountryChange(draft: draft, session: session))
+            onChange(of: [draft.wrappedValue.country, draft.wrappedValue.source.rawValue]) {
+                draft.wrappedValue.follow(session.model)
+            }
         }
     }
 #endif

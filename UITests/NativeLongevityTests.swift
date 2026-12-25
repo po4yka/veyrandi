@@ -143,12 +143,14 @@ final class NativeLongevityTests: XCTestCase {
         lifeCountry("AQ", in: app)
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The form must say it before Save.")
         XCTAssertEqual(note.label, "No estimate for this country.")
-        XCTAssertTrue(median.exists, "The saved profile does not change before Save.")
         let save = app.buttons["native.longevity.save"]
         lifeReveal(save, in: app, inSheet: true)
         save.tap()
-        XCTAssertTrue(median.waitForNonExistence(timeout: shellTimeout), "Save removes the earlier estimate.")
-        XCTAssertTrue(note.exists, "The message stays after Save.")
+        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: shellTimeout), "The profile must be saved.")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.shellElement("native.personalFacts.longevity").tap()
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The message stays after Save.")
+        XCTAssertFalse(median.exists, "Save removes the earlier estimate.")
         attach("Territory with no life table", app: app)
         lifeCountry("DE", in: app)
         XCTAssertTrue(note.waitForNonExistence(timeout: shellTimeout), "A country with a table removes the message.")
@@ -157,7 +159,11 @@ final class NativeLongevityTests: XCTestCase {
     func testVoiceOverSpeaksThatACountryHasNoEstimate() throws {
         let app = launchShell(arguments())
         openLongevity(in: app)
-        app.buttons["native.longevity.country"].tap()
+        try expectSpokenNote(after: app.buttons["native.longevity.country"], in: app)
+    }
+
+    private func expectSpokenNote(after country: XCUIElement, in app: XCUIApplication) throws {
+        country.tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap()
@@ -547,6 +553,11 @@ extension NativeLongevityTests {
         let hour = app.shellElement("native.timeRate.time")
         XCTAssertTrue(hour.waitForExistence(timeout: shellTimeout), "The setup must store the hourly rate.")
         XCTAssertTrue(hour.label.contains("20.00 euros") && hour.label.contains("1 hour"), hour.label)
+    }
+
+    func testVoiceOverSpeaksThatACountryHasNoEstimateInTheSetup() async throws {
+        let app = await setUpToTheLifeQuestions()
+        try expectSpokenNote(after: app.buttons["native.setup.country"], in: app)
     }
 
     func testAnswerTheLifeQuestionsOfTheSetup() async {
