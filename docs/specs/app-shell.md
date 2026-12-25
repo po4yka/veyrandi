@@ -413,6 +413,14 @@ While Search is active, the first result rows SHALL come before the summary of t
 - **THEN** the first matching record shows between the field and the keyboard
 - **AND** the summary of the results follows the last record
 
+#### Scenario: Clear a search and its filter
+
+- **WHEN** a search has text and no filter
+- **THEN** no row of filter tokens shows, and the clear button of the field removes the text
+- **WHEN** the person adds a filter to that search and selects Clear in the row of filter tokens
+- **THEN** the filter and the text go away
+- Test: `ShellSearchTests.testClearRemovesTheFilterAndTheSearchText`
+
 #### Scenario: Compact search cancellation
 
 - **WHEN** Search is active at compact horizontal size class
