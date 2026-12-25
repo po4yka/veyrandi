@@ -35,7 +35,7 @@ final class NativeCashAssignmentTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.cash.assignment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.assignment.done"].tap()
         XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))

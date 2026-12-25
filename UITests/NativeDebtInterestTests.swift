@@ -20,7 +20,7 @@ final class NativeDebtInterestTests: XCTestCase {
 
         guard await applyCorrections(in: app) else { return }
 
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.capital, in: app).tap()
         lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
@@ -51,7 +51,7 @@ final class NativeDebtInterestTests: XCTestCase {
         lifeWaitLabel(row, contains: "payments left", "Hidden mode keeps the date and the count.")
         XCTAssertFalse(row.label.contains("250"), "Hidden mode drops the amount: \(row.label)")
         attach("Hidden debt row with the next payment", app)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.capital, in: app).tap()
         XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout)); toggle.tap()
         lifeReveal(row, in: app)

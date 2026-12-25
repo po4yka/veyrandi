@@ -506,13 +506,12 @@ extension NativeChartTests {
         attach(app, "Budget detail limit, no earning basis", hierarchy: false)
         XCTAssertTrue(limit.label.contains("€"), limit.label)
         XCTAssertFalse(limit.label.contains("hour") || limit.label.contains("day"), limit.label)
-        app.terminate()
-        app.launchArguments =
+        restartShell(
+            app,
             ShellLaunch.english + [
                 "-dev.po4yka.veyrandi.display.lifeTimeUnit.\(store)", "YES", "-native-test-store", store,
                 "-native-test-pay-rate", "20", "EUR",
-            ]
-        app.launch()
+            ])
         let time = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(time.isSelected, "The stored time unit applies once a basis exists.")

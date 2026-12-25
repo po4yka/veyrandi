@@ -168,9 +168,7 @@ final class NativePurchaseRateTests: XCTestCase {
             app.buttons["shell.sheet.close"].tap()
         }
         if largestText {
-            app.terminate()
-            app.launchArguments += ShellLaunch.largestText
-            app.launch()
+            restartShell(app, app.launchArguments + ShellLaunch.largestText)
             selectShellRoot(.planning, in: app)
         }
         let open = app.buttons["native.purchases.open"]

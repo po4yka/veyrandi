@@ -7,8 +7,7 @@ final class NativeLifeRecordsTests: XCTestCase {
     }
 
     private func relaunch(_ app: XCUIApplication) {
-        app.terminate()
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         open(app)
     }

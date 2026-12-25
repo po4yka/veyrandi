@@ -86,7 +86,7 @@ final class NativeCapitalTests: XCTestCase {
         let discard = app.buttons["Discard changes"]
         XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout)); discard.tap()
         XCTAssertTrue(opening.waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         app.shellRootControl(.capital).tap()
         let retained = app.buttons[identity]
         XCTAssertTrue(retained.waitForExistence(timeout: shellTimeout))
@@ -153,7 +153,7 @@ final class NativeCapitalTests: XCTestCase {
         XCTAssertTrue(ready); correct.tap()
         XCTAssertTrue(app.shellElement("native.accountCorrection.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.accountCorrection.done"].tap()
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         app.shellRootControl(.capital).tap()
         XCTAssertTrue(revealLazyRow(account, in: app))
         XCTAssertTrue(account.label.contains("450.25"))

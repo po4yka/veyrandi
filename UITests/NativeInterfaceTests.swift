@@ -41,7 +41,7 @@ final class NativeInterfaceTests: XCTestCase {
         region.tap()
         app.buttons["native.settings.region.RU"].tap()
         XCTAssertTrue(waitForShell(region, property: "value", equals: "Россия"))
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("interface", in: app)
