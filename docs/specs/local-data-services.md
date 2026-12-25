@@ -480,6 +480,11 @@ When the registry and the device settings are readable and the selected space ca
 - **WHEN** the selected ledger cannot open and the person restores a backup from the failure screen
 - **THEN** the restored space opens, the damaged file keeps its exact bytes, and the registry keeps both spaces
 
+#### Scenario: The layout changes during the restore
+
+- **WHEN** the keyboard opens, the device turns, or the window size or the text size changes while the restore form is open from the failure screen
+- **THEN** the form stays open and keeps the entered name and the selected backup
+
 #### Scenario: The registry changes before acceptance
 
 - **WHEN** the registry basis changes after the review of such a restore
