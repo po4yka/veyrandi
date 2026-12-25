@@ -56,7 +56,49 @@ final class NativeDebtInterestTests: XCTestCase {
         lifeWaitLabel(row, contains: "Next €250.00 on", "The row keeps its line after a relaunch.")
     }
 
+    func testSaveStaysBelowTheFieldDuringTyping() {
+        let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        guard openInterestTerms(in: app) else { return }
+        let rate = app.textFields["native.debt.rate"], save = app.buttons["native.debt.save"]
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+        moveToLowestVisiblePlace(rate, above: save, in: app)
+        rate.tap(); rate.typeText("1")
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
+        XCTAssertLessThanOrEqual(rate.frame.maxY, save.frame.minY)
+        XCTAssertEqual(rate.value as? String, "1")
+        attach("Save stays below the rate", app)
+    }
+
+    private func moveToLowestVisiblePlace(
+        _ field: XCUIElement, above action: XCUIElement, in app: XCUIApplication
+    ) {
+        let window = app.windows.firstMatch, keyboard = app.keyboards.firstMatch
+        for _ in 0..<6 {
+            let floor = keyboard.exists ? keyboard.frame.minY : window.frame.maxY - 40
+            let edge = action.exists ? action.frame.minY : floor
+            let before = field.frame.maxY
+            guard !(0...32).contains(edge - before) else { return }
+            let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            middle.press(
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: edge - before - 12)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+            if field.frame.maxY == before { return }
+        }
+    }
+
     private func createDebt(in app: XCUIApplication) async -> Bool {
+        guard openInterestTerms(in: app) else { return false }
+        enter("12", in: app.textFields["native.debt.rate"], app: app)
+        enter("250", in: app.textFields["native.debt.minimum"], app: app)
+        app.swipeDown(velocity: .slow)
+        guard await tapWhenReady(app.buttons["native.debt.save"], in: app) else { return false }
+        XCTAssertTrue(app.shellElement("native.debt.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.debt.done"].tap()
+        return true
+    }
+
+    private func openInterestTerms(in app: XCUIApplication) -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.debt.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
@@ -67,12 +109,6 @@ final class NativeDebtInterestTests: XCTestCase {
         tapInForm(app.shellElement("native.debt.moreDetails"), in: app)
         tapInForm(app.shellElement("native.debt.accrual"), in: app)
         app.buttons["With interest"].firstMatch.tap()
-        enter("12", in: app.textFields["native.debt.rate"], app: app)
-        enter("250", in: app.textFields["native.debt.minimum"], app: app)
-        app.swipeDown(velocity: .slow)
-        guard await tapWhenReady(app.buttons["native.debt.save"], in: app) else { return false }
-        XCTAssertTrue(app.shellElement("native.debt.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.debt.done"].tap()
         return true
     }
 

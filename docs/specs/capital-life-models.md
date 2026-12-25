@@ -4,6 +4,7 @@ paths:
   - Sources/VeyrandiCore/Domain/Life
   - Sources/VeyrandiApplication/Capital
   - Sources/VeyrandiUI/Capital/NativeDebtDetail.swift
+  - Sources/VeyrandiUI/Capital/NativeDebtForm.swift
   - Sources/VeyrandiUI/Capital/NativeDebtLead.swift
   - Sources/VeyrandiUI/Capital/NativeDebtStairsMark.swift
   - Sources/VeyrandiUI/Capital/NativeAllocationBands.swift
@@ -1605,7 +1606,10 @@ start with a debt that the person owes, in the reporting currency, with no
 interest. All other terms SHALL be in one closed row, More details. The row SHALL
 open by itself when the debt already has such a term or has no currency. A debt
 SHALL be the only record of money that the person owes; no form creates a
-separate liability.
+separate liability. Save SHALL stay at the bottom of the form while the person
+types, and it SHALL be off until the entry is complete. Save SHALL NOT cover the
+field that has the focus. At an accessibility text size, Save SHALL be the last
+row of the form.
 
 Debt detail SHALL have the name of the debt as its title. It SHALL start with the
 amount left to repay, and its label SHALL say when another person owes the money.
@@ -1629,6 +1633,10 @@ repayment SHALL close the form with no question.
 #### Scenario: Debt to a friend
 - **WHEN** a person opens New debt, enters a name and an amount, and saves
 - **THEN** the debt is owed by the person, has no interest, uses the reporting currency and today, and moves no cash
+
+#### Scenario: First digit of the annual rate
+- **WHEN** a person types the first digit of the annual rate in New debt or Edit debt and the entry becomes complete
+- **THEN** Save turns on in its place, and the form does not move
 
 #### Scenario: Equal planned payments
 - **WHEN** a debt has four monthly payments of EUR 250 and a last payment of EUR 100
