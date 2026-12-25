@@ -14,6 +14,7 @@ extension NativeEntryTests {
     func testManualCorrectionCannotTurnDollarsIntoEuros() {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
@@ -45,6 +46,7 @@ extension NativeEntryTests {
         XCTAssertEqual(privacy.label, "Hide amounts")
         chooseShellMenuItem(privacy, root: .overview)
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
@@ -70,6 +72,7 @@ extension NativeEntryTests {
     func testTextCardReviewSavesEveryCheckedCard() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
@@ -138,6 +141,7 @@ extension NativeEntryTests {
         XCTAssertEqual(hide.label, "Hide amounts")
         chooseShellMenuItem(hide, root: .overview)
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
@@ -177,6 +181,7 @@ extension NativeEntryTests {
         let app = launchEntryShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-capture-cloud"])
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
@@ -204,6 +209,7 @@ extension NativeEntryTests {
     func testARepeatSavesAsAPlannedPaymentNotARecord() async {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
@@ -229,6 +235,7 @@ extension NativeEntryTests {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         func analyze(_ words: String) {
             app.shellElement("shell.toolbar.add").tap()
+            app.openEntryMethods()
             let method = app.shellElement("native.entry.capture.text")
             XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
             method.tap()
@@ -272,6 +279,7 @@ extension NativeEntryTests {
                 "-native-test-capture-cloud-offline",
             ])
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()

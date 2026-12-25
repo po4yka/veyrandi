@@ -13,6 +13,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
 
         private var completion: NativePlanCompletion? {
             guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
@@ -39,7 +40,7 @@
                     }
                     ForEach(plan.selectedCosts.isEmpty ? [] : plan.selectedCosts.filter(\.required)) { cost in
                         Toggle(isOn: fulfilled(cost.id)) {
-                            Text.shell("\(cost.name) delivered or done")
+                            Text.shell("\(NativeNameMask.name(cost.name, hidden: hidden)) delivered or done")
                         }
                         .accessibilityIdentifier("native.plan.fulfilled.\(cost.name)")
                     }
@@ -48,8 +49,10 @@
                             .accessibilityIdentifier("native.plan.fulfilled.plan")
                     }
                     ForEach(plan.stages) { stage in
-                        Toggle(isOn: waived(stage.id)) { Text.shell("Waive \(stage.name)") }
-                            .accessibilityIdentifier("native.plan.waive.\(stage.name)")
+                        Toggle(isOn: waived(stage.id)) {
+                            Text.shell("Waive \(NativeNameMask.name(stage.name, hidden: hidden))")
+                        }
+                        .accessibilityIdentifier("native.plan.waive.\(stage.name)")
                     }
                 }
                 ForEach(Array(plan.history.enumerated()), id: \.offset) { _, entry in

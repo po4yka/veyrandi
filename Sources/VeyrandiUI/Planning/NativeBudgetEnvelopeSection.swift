@@ -11,6 +11,7 @@
         @Binding var typedFields: Set<String>
         var reasons: [EntityID<BudgetRule>: String] = [:]
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
         @State private var choosing = false
         @State private var removing: NativeBudgetEnvelopeInput?
         @AccessibilityFocusState private var spoken: String?
@@ -109,8 +110,10 @@
         }
 
         private func name(_ category: EntityID<VeyrandiCore.Category>) -> String {
-            ledger.book?.catalog.categories.first { $0.id == category }?.name
+            let name =
+                ledger.book?.catalog.categories.first { $0.id == category }?.name
                 ?? envelopes.first { $0.categoryID == category }?.newCategoryName ?? ""
+            return NativeNameMask.name(name, hidden: hidden)
         }
 
         private func addTyped(_ name: String) {

@@ -467,6 +467,9 @@ extension NativePlansTests {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
+        XCTAssertTrue(
+            app.buttons["native.plans.filters"].waitForExistence(timeout: shellTimeout),
+            "The tools come after the first plan.")
         let search = app.searchFields.firstMatch
         if !search.exists { app.swipeDown() }
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout), "Plans must offer Search.")
@@ -484,7 +487,7 @@ extension NativePlansTests {
     func testTheFirstTemplateComesFromAPlan() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
-        let more = app.navigationBars.buttons["OverflowBarButtonItem"]
+        let more = app.toolbarOverflow
         XCTAssertFalse(more.exists, "A book with no plan has no template to open.")
         createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
         lifeTap(more, in: app)

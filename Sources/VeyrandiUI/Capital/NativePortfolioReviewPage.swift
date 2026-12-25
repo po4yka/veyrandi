@@ -132,6 +132,7 @@
         let locale: Locale
         let query: NativeOverviewQuery
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
         @State private var texts: [EntityID<Asset>: String] = [:]
@@ -177,9 +178,9 @@
                             .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                             .disabled(pending != nil)
                             .accessibilityIdentifier("native.portfolio.target.\(line.asset.rawValue.uuidString)")
-                            .accessibilityLabel(Text(verbatim: line.name))
+                            .accessibilityLabel(Text(verbatim: NativeNameMask.name(line.name, hidden: hidden)))
                         } label: {
-                            Text(verbatim: line.name)
+                            Text(verbatim: NativeNameMask.name(line.name, hidden: hidden))
                         }
                     }
                 } header: {

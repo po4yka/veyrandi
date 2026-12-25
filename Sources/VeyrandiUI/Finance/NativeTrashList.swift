@@ -125,7 +125,7 @@
             let date = entry.snapshots.first.flatMap { NativeFinancialDay.display($0.date) }?
                 .formatted(.dateTime.day().month().year().shown(in: locale))
             let title = entry.priorEvents.first.flatMap {
-                NativeTransactionRowNames(event: $0, book: book, hidden: hidden).title
+                NativeTransactionRowNames(event: $0, book: book, hidden: hidden, localizer: localizer).title
             }
             let name = entry.count == 1 ? title ?? date : localizer("\(entry.count) records")
             return [localizer("Restore"), name].compactMap(\.self).listed(in: locale)

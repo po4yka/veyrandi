@@ -9,6 +9,7 @@
     struct NativeInviteSheet: View {
         let session: NativeSharingSession
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var contact = ""
         @State private var role = NativeSpaceRole.viewer
 
@@ -24,7 +25,7 @@
                     }
                     if let failure = session.failure { Section { Text.shell(NativeSharingText.failure(failure)) } }
                 }
-                .lumenSheetTitle("Invite to \(session.bookName)")
+                .lumenSheetTitle("Invite to \(NativeNameMask.name(session.bookName, hidden: hidden))")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
@@ -60,7 +61,8 @@
             }
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: session.bookName).font(Font.allo(.body, weight: .medium))
+                    Text(verbatim: NativeNameMask.name(session.bookName, hidden: hidden))
+                        .font(Font.allo(.body, weight: .medium))
                     Text.shell(NativeSharingText.role(role))
                     Text.shell(NativeSharingText.rights(role)).font(Font.allo(.footnote)).foregroundStyle(
                         Lumen.secondaryInk)
@@ -81,7 +83,10 @@
     struct NativeCreatedInvitation: View {
         let session: NativeSharingSession
         let link: NativeSharingInvitationLink
+        @Environment(\.amountsHidden) private var hidden
         @State private var copied = false
+
+        private var name: String { NativeNameMask.name(session.bookName, hidden: hidden) }
 
         var body: some View {
             Section {
@@ -98,7 +103,7 @@
             } footer: {
                 Text.shell(
                     """
-                    Send it only to this person. It adds one device to \(session.bookName). To join, they paste it in \
+                    Send it only to this person. It adds one device to \(name). To join, they paste it in \
                     Settings, Members and sharing.
                     """
                 )
