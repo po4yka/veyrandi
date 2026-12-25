@@ -217,6 +217,13 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Purchase patterns
 
 - Patterns state facts about the Worth it answers. They state no causes, scores, or advice. A rate needs five answers. (`Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift`)
+- The order of categories and payees stays until the next selection. If the rows moved on each answer, the person would lose the thread that gets the new loop. (`Sources/VeyrandiApplication/Purchases/NativePatternBoard.swift`)
+- The row of the empty thread is a link that takes no touch, not a disabled link. A disabled row draws its text and its thread at reduced strength, so the count and the dashed loops are hard to see. (`Sources/VeyrandiUI/Purchases/NativePatternThreads.swift`)
+- The purchases to review take no touch while the threads change. The first rate adds a line above them, and a second touch at the same place would answer the next purchase with another answer. (`Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift`)
+- The switches of the categories to review have a page of their own. On the patterns page, each new question moved the switches from under the finger, and with many categories they separated the questions from the thread that an answer draws. (`Sources/VeyrandiUI/Purchases/NativeReviewCategoriesPage.swift`)
+- The page holds its groups while the review sheet is open, so that the new loop is drawn after the sheet closes. (`Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift`)
+- All loops have the same step, and the filled loops come first. Thus the length of the filled part is the rate, and threads with different counts are comparable. (`Sources/VeyrandiUI/Purchases/NativeAnswerThread.swift`)
+- The line of a loop is not wider than 22 % of its step. With many answers, the full line of `LumenThreadPaint` would close the loops. (`Sources/VeyrandiUI/Purchases/NativeAnswerThread.swift`)
 
 ### VeyrandiUI: Purchase reminders
 

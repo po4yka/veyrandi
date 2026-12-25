@@ -9,6 +9,7 @@ struct LifeTimeUnitReadersTests {
         "Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift",
         "Sources/VeyrandiUI/Chrome/RootChrome.swift",
         "Sources/VeyrandiUI/Finance/NativeTransactionSummary.swift",
+        "Sources/VeyrandiUI/Navigation/ShellState.swift",
         "Sources/VeyrandiUI/Preferences/NativeLifeTimeRatePage.swift",
         "Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift",
         "Sources/VeyrandiUI/Shell/AppShell.swift",

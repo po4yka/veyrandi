@@ -1,6 +1,5 @@
 #if os(iOS)
     import Foundation
-    import SwiftUI
     import Testing
     import VeyrandiApplication
     import VeyrandiCore
@@ -9,11 +8,14 @@
 
     @Suite("Names of a record row")
     struct NativeTransactionRowNamesTests {
+        private let english = Localizer(locale: Locale(identifier: "en"))
+
         @Test("A row with a note as its title keeps the payee in its details")
         func payeeStaysInDetails() throws {
             let fixture = try TransactionQueryFixture()
             let book = try fixture.book()
-            let names = NativeTransactionRowNames(event: fixture.expense, book: book, hidden: false)
+            let names = NativeTransactionRowNames(
+                event: fixture.expense, book: book, hidden: false, localizer: english)
             #expect(names.title == "Café lunch table 24")
             #expect(names.details.contains("Corner shop"))
         }
@@ -42,13 +44,14 @@
                 content: .init(components: [component], movements: movements))
             let book = try LedgerBook(
                 spaceID: space, accounts: [savings, checking], units: [into, from], events: [event], catalog: .init())
-            let names = NativeTransactionRowNames(event: event, book: book, hidden: false)
+            let names = NativeTransactionRowNames(event: event, book: book, hidden: false, localizer: english)
             #expect(names.account == "Checking → Savings")
-            let hidden = NativeTransactionRowNames(event: event, book: book, hidden: true)
+            #expect(names.spokenAccount == "Checking, Transfer to Savings")
+            let hidden = NativeTransactionRowNames(event: event, book: book, hidden: true, localizer: english)
             #expect(hidden.account == NativeNameMask.name("Checking → Savings", hidden: true))
-            let mirrored = NativeTransactionRowNames(
-                event: event, book: book, hidden: false, direction: .rightToLeft)
-            #expect(mirrored.account == "\u{200F}Checking \u{200F}←\u{200F} Savings")
+            let arabic = Localizer(locale: AppLanguage.arabic.locale)
+            let mirrored = NativeTransactionRowNames(event: event, book: book, hidden: false, localizer: arabic)
+            #expect(mirrored.account == ["Checking", "Savings"].joinedByArrow(in: arabic.locale))
         }
     }
 #endif

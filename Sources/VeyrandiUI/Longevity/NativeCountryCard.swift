@@ -5,9 +5,8 @@
     import VeyrandiPresentation
 
     struct NativeCountryCard: View {
-        let country: String
+        @Binding var country: String
         @Binding var birthYear: String
-        @Binding var selecting: Bool
         @State private var staged: String?
         @State private var raised = false
         @State private var travel = 0.0
@@ -61,8 +60,8 @@
 
         private var column: some View {
             VStack(alignment: .leading, spacing: 12) {
-                Button {
-                    selecting = true
+                NavigationLink {
+                    NativeCountryList(country: $country)
                 } label: {
                     besideScene {
                         VStack(alignment: .leading, spacing: 4) {
@@ -79,16 +78,10 @@
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .navigationLinkIndicatorVisibility(.hidden)
                 .accessibilityIdentifier("native.longevity.country")
                 VStack(alignment: .leading, spacing: 0) {
-                    Button {
-                        typing = true
-                    } label: {
-                        title("Birth year").padding(.bottom, 4)
-                            .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHidden(true)
+                    title("Birth year").padding(.bottom, 4).accessibilityHidden(true)
                     TextField(text: $birthYear, prompt: Text(verbatim: "—").foregroundStyle(Lumen.secondaryInk)) {
                         Text.shell("Birth year")
                     }
@@ -100,8 +93,19 @@
                     .accessibilityIdentifier("native.longevity.birthYear")
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .background(alignment: .top) { birthYearArea }
             }
             .padding(.vertical, 12)
+        }
+
+        private var birthYearArea: some View {
+            Button {
+                typing = true
+            } label: {
+                Color.clear.frame(height: sceneSize.height).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)
         }
 
         @ViewBuilder private func besideScene(@ViewBuilder _ text: () -> some View) -> some View {

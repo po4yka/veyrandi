@@ -54,9 +54,12 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 
 ## Patterns (F-264)
 
-- **Insight card:** "{n} of {m} purchases after 22:00 marked not worth it".
-- **Insight page:** a table by time band, weekday, category, and payee. Each row links to its records.
-- **Not enough data:** "{n} of 5 answers", with no rate.
+- **Lead:** the group with the highest rate of all groups, with "{n} of {m} purchases were marked not worth it". It shows only when a group has a rate above zero.
+- **Groups:** category, payee, weekday, time of day, or days after income. Categories and payees show the first five and "Show all".
+- **Threads:** one row for each group, with its name, "{n} of {m}", the percent, and a thread with one loop for each answer. A filled loop is an answer "Not worth it". Each row links to its records. The [chart spec](../specs/native-charts.md) owns the thread.
+- **Not enough data:** "Answers: {n} of 5" with no rate. The thread shows a dashed loop for each missing answer.
+- **No answers:** one thread with five dashed loops and "Answers: 0 of 5".
+- **Open questions:** the list "Was it worth it?" is below the threads, with its answers in place. The row "Categories" follows it, with the number of categories to review, or "None". It opens the page with their switches.
 
 ## Commitments settings (F-265)
 

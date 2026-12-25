@@ -1239,157 +1239,158 @@
         }
       }
     },
-    "%@ → %@ a day." : {
+    "From %@ to %@ a day." : {
+      "comment" : "Siri answer about a purchase; the arguments are the daily allowance before and after it.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ← %2$@ يوميًا."
+            "value" : "من %1$@ إلى %2$@ يوميًا."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ om dagen."
+            "value" : "Fra %1$@ til %2$@ om dagen."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ pro Tag."
+            "value" : "Von %1$@ auf %2$@ pro Tag."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ a day."
+            "value" : "From %1$@ to %2$@ a day."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ al día."
+            "value" : "De %1$@ a %2$@ al día."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ päivässä."
+            "value" : "Ennen %1$@, jälkeen %2$@ päivässä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ par jour."
+            "value" : "De %1$@ à %2$@ par jour."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ← %2$@ ליום."
+            "value" : "היה %1$@, יהיה %2$@ ליום."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ प्रति दिन।"
+            "value" : "%1$@ से %2$@ प्रति दिन।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ per hari."
+            "value" : "Dari %1$@ menjadi %2$@ per hari."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ al giorno."
+            "value" : "Da %1$@ a %2$@ al giorno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1日あたり%1$@ → %2$@。"
+            "value" : "1日あたり%1$@から%2$@。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "하루 %1$@ → %2$@."
+            "value" : "하루 기준 이전 %1$@, 이후 %2$@."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ per dag."
+            "value" : "Fra %1$@ til %2$@ per dag."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ per dag."
+            "value" : "Van %1$@ naar %2$@ per dag."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ dziennie."
+            "value" : "Było %1$@, będzie %2$@ dziennie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ por dia."
+            "value" : "De %1$@ para %2$@ por dia."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ в день."
+            "value" : "Было %1$@, станет %2$@ в день."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ per dag."
+            "value" : "Från %1$@ till %2$@ per dag."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วันละ %1$@ → %2$@"
+            "value" : "จากวันละ %1$@ เป็นวันละ %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Günde %1$@ → %2$@."
+            "value" : "Günde önce %1$@, sonra %2$@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ на день."
+            "value" : "Було %1$@, стане %2$@ на день."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ mỗi ngày."
+            "value" : "Từ %1$@ thành %2$@ mỗi ngày."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每天%1$@ → %2$@。"
+            "value" : "每天从%1$@变为%2$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每天 %1$@ → %2$@。"
+            "value" : "每天從 %1$@ 變為 %2$@。"
           }
         }
       }
@@ -2205,7 +2206,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Budjetti ei ole saatavilla: kurssia %1$@ → %2$@ ei ole."
+            "value" : "Budjetti ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu."
           }
         },
         "fr" : {
@@ -2295,7 +2296,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütçe bilgisi yok: %1$@ → %2$@ kuru yok."
+            "value" : "Bütçe bilgisi yok: %1$@ ile %2$@ arasında kur yok."
           }
         },
         "uk" : {
@@ -16211,7 +16212,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${book}에서 ${source} → ${destination} ${amount} 이체"
+            "value" : "${book}: ${source}에서 ${destination} 계좌로 ${amount} 이체"
           }
         },
         "nb" : {
