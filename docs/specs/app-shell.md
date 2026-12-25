@@ -1188,6 +1188,19 @@ The period row SHALL reuse one ledger index for a set of months and apply the sa
 - **WHEN** a book contains expenses in one of many months
 - **THEN** only that month shows a result and the other months do not each scan the ledger
 
+### Requirement: Month captions during a new calculation
+
+While the row calculates new results, for example after a change of the unit, it SHALL keep each month in its place and SHALL follow the [wait rule](../design/spec/13-state-and-recovery-design.md#waits). It SHALL NOT show or read a last result as a result of the new unit. While amounts are hidden, the row SHALL show no result.
+
+#### Scenario: Change of the unit
+
+- **WHEN** the person changes the unit from money to life time and the new results are not ready
+- **THEN** each caption keeps its last result with its own currency, and no month moves
+- **AND** after 300 ms a placeholder of the same size replaces each last result
+- **AND** VoiceOver reads the month with no result and says "In progress" for the row
+- **AND** the person can select a month during the calculation
+- Test: `RootMonthResultsTests.resultsDuringAChangeOfTheUnit`
+
 ### Requirement: Space menu on the avatar
 
 While the device has more than one space, the avatar SHALL be a menu. The menu SHALL list each space with a checkmark on the active space, and a Settings command. Choosing another space SHALL open that space. While the device has one space, the avatar SHALL show no menu. The menu SHALL NOT list New space or Join.

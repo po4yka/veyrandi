@@ -39,6 +39,20 @@ import Foundation
             #expect(try russian[book.month(9)] == "+60,00\u{00A0}€ · период не завершён")
         }
 
+        @Test("A change of the unit keeps the last results until the new ones are ready, and hidden amounts show none")
+        func resultsDuringAChangeOfTheUnit() throws {
+            let book = try MonthBook()
+            var input = try book.input(events: [book.event(.income, "100", month: 7)])
+            let read = RootMonthResults.Read(input: input, captions: input.captions())
+            let settled = try #require(read.shown(for: input))
+            #expect(!settled.waiting)
+            input.figures = FigureRenderer(selected: true, lifeTime: nil, hidden: false, locale: input.locale)
+            let changed = try #require(read.shown(for: input))
+            #expect(changed.waiting)
+            #expect(try changed.captions[book.month(7)] == "+€100.00")
+            #expect(read.shown(for: nil) == nil)
+        }
+
         @Test("A month with no income or expense record has no result")
         func emptyMonth() throws {
             let book = try MonthBook()
