@@ -76,6 +76,12 @@ final class NativeCapitalHemTests: XCTestCase {
         revealNativeOverview(tile, in: app)
         tile.tap()
         assertASwipeOnTheHemScrolls(in: app, place: "the net worth page of Overview")
+        let plot = app.shellElement("native.chart.netWorthHistory.plot")
+        plot.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.7))
+            .press(forDuration: 0.5, thenDragTo: plot.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.7)))
+        XCTAssertTrue(
+            app.buttons["native.chart.netWorthHistory.detail"].waitForExistence(timeout: shellTimeout),
+            "A hold and a drag select a snapshot and do not close the pushed page.")
     }
 
     private func assertASwipeOnTheHemScrolls(in app: XCUIApplication, place: String) {

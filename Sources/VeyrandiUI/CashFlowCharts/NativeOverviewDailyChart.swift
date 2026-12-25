@@ -21,7 +21,7 @@
         @Figures var figures
         @State var showAnnotations = true
         @State private var reveal = NativeOverviewChartReveal()
-        @GestureState private var lensCenter: CGPoint?
+        @State private var lensCenter: CGPoint?
         @ScaledMetric(relativeTo: .caption) private var outlierLabelHeight: CGFloat = 20
         @ScaledMetric(relativeTo: .caption2) private var calloutHeight: CGFloat = 28
         @ScaledMetric(relativeTo: .body) var accessibleCalloutSize: CGFloat = 8.5
@@ -127,23 +127,8 @@
             .chartOverlay { proxy in outlierBreaks(proxy) }
             .compositingGroup()
             .scrubLens(at: hidden ? nil : lensCenter)
-            .chartXSelection(value: selectedDate)
             .nativeScrubHaptic(lensCenter == nil ? nil : selectedDate.wrappedValue)
-            .chartGesture { proxy in
-                SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
-                    .exclusively(
-                        before: LongPressGesture(minimumDuration: 0.25)
-                            .sequenced(before: DragGesture(minimumDistance: 0))
-                            .updating($lensCenter) { value, state, _ in
-                                if case .second(true, let drag?) = value { state = drag.location }
-                            }
-                            .onChanged { value in
-                                if case .second(true, let drag?) = value {
-                                    proxy.selectXValue(at: drag.location.x)
-                                }
-                            }
-                    )
-            }
+            .chartOverlay { proxy in touch(proxy) }
             .chartOverlay { proxy in NativeOverviewChartHover(proxy: proxy, snapshot: snapshot, preview: $preview) }
             .chartXAxis {
                 AxisMarks(values: weekStarts) { _ in
@@ -197,6 +182,24 @@
             .accessibilityHidden(hidden)
         }
 
+        private func touch(_ proxy: ChartProxy) -> some View {
+            GeometryReader { geometry in
+                let select: (CGPoint) -> Void = { point in
+                    guard let plot = proxy.plotFrame else { return }
+                    selectedDate.wrappedValue = proxy.value(atX: point.x - geometry[plot].minX, as: Date.self)
+                }
+                Color.clear.contentShape(.rect)
+                    .gesture(SpatialTapGesture().onEnded { select($0.location) })
+                    .gesture(
+                        LumenHold { point in
+                            lensCenter = point
+                            select(point)
+                        } ended: {
+                            lensCenter = nil
+                        })
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
     }
 
     extension NativeOverviewDailyChart {

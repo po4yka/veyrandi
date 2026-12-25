@@ -220,6 +220,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         open("native.analytics.report.cashFlow", in: app)
         XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        assertTheChartSelectsADayAndKeepsThePage(in: app)
         open("native.overview.days", in: app)
         XCTAssertTrue(
             app.shellElement("native.analytics.cashFlow").waitForNonExistence(timeout: shellTimeout),
@@ -230,6 +231,23 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(
             app.shellElement("native.analytics.report.cashFlow").waitForExistence(timeout: shellTimeout),
             "Back from a report must return to the Analytics root, not Overview.")
+    }
+
+    private func assertTheChartSelectsADayAndKeepsThePage(in app: XCUIApplication) {
+        let chart = app.shellElement("native.overview.dailyChart")
+        lifeReveal(chart, in: app)
+        centerChart(chart, in: app)
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        XCTAssertTrue(
+            app.shellElement("native.overview.day.amount").waitForExistence(timeout: shellTimeout),
+            "A tap on the chart selects a day.")
+        let day = app.sliders["native.overview.daySelection"]
+        let tapped = day.value as? String
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
+            .press(forDuration: 0.5, thenDragTo: chart.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)))
+        XCTAssertTrue(
+            app.shellElement("native.analytics.cashFlow").exists, "A hold and a drag do not close the pushed page.")
+        XCTAssertNotEqual(day.value as? String, tapped, "The drag moves the selection.")
     }
 
     func testStoryCashFlowLinkMovesTheScopeToTheStoryMonth() {

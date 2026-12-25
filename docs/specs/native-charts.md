@@ -244,7 +244,8 @@ line in the reduced duration, and the new figure SHALL show at once, with no rin
 
 A tap on the line SHALL show the balance and the date of that day, and a second
 tap SHALL return the figure and the date to today. A touch hold SHALL show the day
-below the finger as it moves, and a release SHALL return to today. A vertical
+below the finger from its start and as it moves, SHALL NOT start the back swipe of
+the page, and a release SHALL return to today. A vertical
 swipe that starts on the line SHALL scroll the page. The date SHALL always be the
 day of the balance that the figure shows.
 
