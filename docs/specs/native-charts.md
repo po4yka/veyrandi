@@ -14,6 +14,10 @@ paths:
   - Sources/VeyrandiUI/OverviewTiles/NativeCapitalBalanceBar.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistorySection.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift
+  - Sources/VeyrandiUI/Purchases/NativeAnswerThread.swift
+  - Sources/VeyrandiUI/Purchases/NativePatternThreads.swift
+  - Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift
+  - Sources/VeyrandiApplication/Purchases/NativePatternBoard.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceLevel.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceLevelView.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartStyle.swift
@@ -464,6 +468,74 @@ The work-time insight SHALL show the hours over the paid hours of the pay period
 
 - **WHEN** the insight has no net pay
 - **THEN** the track is empty and the hours figure says that it is unavailable
+
+### Requirement: Answer threads of the purchase patterns
+
+The purchase patterns SHALL show each group as one thread with one loop for each
+answered purchase. A thread SHALL have at least five places, and a place with no
+answer SHALL be a dashed loop. The loops SHALL have equal steps over the full
+width of the thread. The thread SHALL start at the leading edge, also in a
+right-to-left layout. The loops of the answers "Not worth it" SHALL come first and
+SHALL be filled, so from five answers the length of the filled part is the rate.
+`LumenThreadPaint` SHALL supply the line, the dash, the ink, and the palette tint of
+the filled loops. When a loop has too little width for this line, the line SHALL
+become thinner with the step.
+A group with fewer than five answers SHALL show its count of five and no percent.
+With no answers, the page SHALL show one thread with five dashed loops. The first
+answer SHALL draw its loop in this thread.
+From the first rate above zero, the page SHALL name the group with the highest rate
+of all groups above the threads. This line SHALL open the records of its group, and
+it SHALL NOT change when the person selects other groups.
+
+The person SHALL select the groups: category, payee, weekday, time of day, or days
+after income. The page SHALL open on the groups that contain the highest rate, or
+on categories when no group has a rate above zero. Categories and payees SHALL be
+in the order of their rate, then of their answers; the other groups keep their
+natural order. A new answer SHALL NOT change the order of categories or payees
+until the person selects groups again or opens the page again. When a record with
+an answer is deleted, its loop SHALL leave the thread on the same curve.
+
+The purchases that wait for an answer SHALL be on the same page below the threads.
+Below them, one row SHALL show the number of categories whose purchases get a
+question, and it SHALL open a page with a switch for each category. A switch SHALL
+NOT move the rows of its page. While the threads change after an answer, the page
+SHALL NOT accept a touch on the purchases below them. With hidden amounts, the page
+SHALL show "Amounts are hidden" in place of the threads, the purchases, and the categories.
+
+#### Scenario: No answers
+
+- **WHEN** the person opens the page and no purchase has an answer
+- **THEN** it shows one thread with five dashed loops, "Answers: 0 of 5", the purchases to review, and the row of the categories
+
+#### Scenario: First category to review
+
+- **WHEN** no category is selected, and the person opens the categories and turns one on
+- **THEN** each switch keeps its place, and the purchases of the category are below the threads when the person goes back
+
+#### Scenario: First answer
+
+- **WHEN** the page shows the thread with no answers and a purchase gets its answer
+- **THEN** the first dashed loop of this thread becomes a drawn loop, and the thread takes the name of the category
+
+#### Scenario: Four and five answers
+
+- **WHEN** a group with four answers gets its fifth answer
+- **THEN** the last dashed loop becomes a drawn loop, and the percent replaces the count
+
+#### Scenario: A new answer keeps the order
+
+- **WHEN** an answer gives the second category a higher rate than the first one
+- **THEN** both categories keep their places, and the next selection of categories puts the higher rate first
+
+#### Scenario: Other groups
+
+- **WHEN** the person selects weekdays while categories show
+- **THEN** each thread stays at its place and changes to the loops of its new group on the settle curve, and with Reduce Motion the old loops fade to the new loops with no movement
+
+#### Scenario: Answer in the review sheet
+
+- **WHEN** the person saves an answer in the review sheet
+- **THEN** the thread keeps its loops while the sheet is open and draws the new loop one time after the sheet closes
 
 ### Requirement: Chart accessibility and lists
 

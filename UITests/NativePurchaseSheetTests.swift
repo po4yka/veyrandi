@@ -89,12 +89,25 @@ final class NativePurchaseSheetTests: XCTestCase {
 
     func testReviewStaysOpen() async {
         let app = await purchases()
-        tap(app.buttons["native.purchases.patterns"], in: app)
+        let patterns = app.buttons["native.purchases.patterns"]
+        tap(patterns, in: app)
+        let categories = app.buttons["native.purchases.patterns.categories"]
+        tap(categories, in: app)
         let groceries = app.switches["Groceries"]
         revealFromMargin(groceries, in: app)
+        XCTAssertTrue(waitForSettled([groceries]))
+        let place = groceries.frame
         setShellSwitch(groceries, to: "1")
+        XCTAssertTrue(waitForSettled([groceries]))
+        XCTAssertEqual(groceries.frame, place, "A switch must not move its row.")
         app.navigationBars.buttons["BackButton"].firstMatch.tap()
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "64.35")).firstMatch, in: app)
+        XCTAssertTrue(groceries.waitForNonExistence(timeout: shellTimeout))
+        let question = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "64.35")).firstMatch
+        revealFromMargin(question, in: app)
+        XCTAssertTrue(question.exists, "The patterns page must show the question of the category.")
+        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(categories.waitForNonExistence(timeout: shellTimeout))
+        tap(question, in: app)
         stays(app.buttons["Save"])
     }
 
