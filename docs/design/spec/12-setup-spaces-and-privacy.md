@@ -56,9 +56,10 @@ the app lock.
 (EUR, GEL, RUB, USD in code order). The group is the
 same for everyone, depends on no language, region, or location, and preselects nothing.
 All currencies shows the code and the name of the selection. It opens the A to Z list, where search matches the
-currency code and localized name. At an accessibility text size the name is below the code, and a long word gets
-smaller and does not break. Group other codes separately. Keep restore outside the list of currencies. Translate example names only when
-the app creates the example. Identify that book in Settings.
+currency code and localized name. At an accessibility text size the row shows only the code, so that a selection moves
+nothing. In the list the name is then below the code, and a long word gets smaller and does not break. Group other
+codes separately. Keep restore outside the list of currencies. Translate example names only when the app creates the
+example. Identify that book in Settings.
 
 **Owner decision (2026-10-04):** Settings groups its rows by scope. The current
 space owns categories and tags, payees, templates, Trash, and export. The person on

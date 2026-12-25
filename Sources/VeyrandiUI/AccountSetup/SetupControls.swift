@@ -52,7 +52,8 @@
                     layout {
                         Text.shell(title)
                         Spacer(minLength: 0)
-                        LumenWords(verbatim: value).foregroundStyle(Lumen.secondaryInk)
+                        LumenWords(verbatim: value.isEmpty ? " " : value).foregroundStyle(Lumen.secondaryInk)
+                            .accessibilityHidden(value.isEmpty)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
@@ -62,6 +63,36 @@
                 .setupCard()
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    struct SetupAction: View {
+        let title: LocalizedStringKey
+        let identifier: String
+        let enabled: Bool
+        let note: LocalizedStringKey?
+        let notes: [LocalizedStringKey]
+        let action: () -> Void
+        @Environment(\.nativePalette) private var palette
+
+        var body: some View {
+            VStack(spacing: 8) {
+                if !notes.isEmpty {
+                    ZStack(alignment: .bottom) {
+                        ForEach(notes.enumerated(), id: \.offset) { Text.shell($0.element) }
+                            .hidden().accessibilityHidden(true)
+                        if let note { Text.shell(note).accessibilityIdentifier("\(identifier).reason") }
+                    }
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                }
+                Button(action: action) {
+                    Text.shell(title).font(Font.allo(.body, weight: .medium))
+                        .foregroundStyle(ShellTint.ink(for: palette))
+                        .frame(maxWidth: .infinity).padding(.vertical, 8)
+                }
+                .lumenPrimaryAction().disabled(!enabled)
+                .accessibilityIdentifier(identifier)
+            }
         }
     }
 

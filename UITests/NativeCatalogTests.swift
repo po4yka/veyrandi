@@ -2,12 +2,12 @@ import XCTest
 
 @MainActor
 final class NativePayeeRuleTests: XCTestCase {
-    func testSavedPayeeRuleSuggestsCategoryAfterRestartWithoutSavingRecord() async {
-        await ruleJourney(arguments: ShellLaunch.english, categoryLabel: "All categories", captureName: "EN")
+    func testSavedPayeeRuleSuggestsCategoryAfterRestartWithoutSavingRecord() async throws {
+        try await ruleJourney(arguments: ShellLaunch.english, categoryLabel: "All categories", captureName: "EN")
     }
 
-    func testRussianLargestRuleReviewAndUnsavedReuse() async {
-        await ruleJourney(
+    func testRussianLargestRuleReviewAndUnsavedReuse() async throws {
+        try await ruleJourney(
             arguments: ShellLaunch.russian + ShellLaunch.largestText,
             categoryLabel: "Все категории", captureName: "RU AX5 dark", darkLabel: "Тёмная")
     }
@@ -88,7 +88,7 @@ final class NativePayeeRuleTests: XCTestCase {
 
     private func ruleJourney(
         arguments: [String], categoryLabel: String, captureName: String, darkLabel: String? = nil
-    ) async {
+    ) async throws {
         let app = launchPreparedShell(.shellFixture.category("Rule food").tag("Rule work"), arguments)
         if let darkLabel {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -103,12 +103,12 @@ final class NativePayeeRuleTests: XCTestCase {
         openSettingsPage("payees", in: app)
         await createCoreCatalogItem("Exact shop", button: "native.payees.new", in: app)
         let add = app.buttons["native.rules.new"]
-        showCoreControl(add, in: app); add.tap()
+        showCoreControl(add, in: app, searchUpward: true); add.tap()
         let payee = app.shellElement("native.rules.payee")
         XCTAssertTrue(payee.waitForExistence(timeout: shellTimeout)); payee.tap()
         app.buttons["Exact shop"].firstMatch.tap()
         let category = app.shellElement("native.rules.category")
-        showCoreControl(category, in: app); category.tap()
+        showCoreControl(category, in: app, completeFrame: true); category.tap()
         app.buttons["Rule food"].firstMatch.tap()
         let account = app.shellElement("native.rules.account")
         showCoreControl(account, in: app); account.tap()
@@ -118,7 +118,17 @@ final class NativePayeeRuleTests: XCTestCase {
         captureCore(app, "Rule editor \(captureName)")
         await saveCoreCatalogEditor(
             app, rule: true, captureName: captureName, expectedAccountWords: ["Shell", "fixture", "account", "EUR"])
+        let rule = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.rules.item."))
+            .firstMatch
+        showCoreControl(rule, in: app, searchUpward: true)
+        for name in ["Exact shop", "Rule food", "Rule work", "Shell fixture account"] {
+            XCTAssertTrue(rule.label.contains(name), rule.label)
+        }
         captureCore(app, "Payees and rules \(captureName)")
+        rule.tap()
+        XCTAssertTrue(app.shellElement("native.rules.edit").waitForExistence(timeout: shellTimeout))
+        captureCore(app, "Open rule \(captureName)")
+        try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.add", in: app)

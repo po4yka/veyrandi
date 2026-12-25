@@ -14,6 +14,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeRecordUndoNotice.self) private var undoNotice: NativeRecordUndoNotice?
+        @Environment(\.amountsHidden) private var hidden
         @State private var search = ""
         @State private var commit = NativeRecordCommit()
         @State private var tags: Set<ScopedReference<VeyrandiCore.Tag>>
@@ -104,7 +105,7 @@
                             if isOn { tags.insert(reference) } else { tags.remove(reference) }
                         })
                 ) {
-                    Text(verbatim: tag.name)
+                    Text(verbatim: NativeNameMask.name(tag.name, hidden: hidden))
                 }
                 .accessibilityIdentifier("native.record.tag.\(tag.name)")
             }

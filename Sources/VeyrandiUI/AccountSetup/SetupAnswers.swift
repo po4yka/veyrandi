@@ -4,6 +4,20 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    extension SetupPage {
+        var notes: [LocalizedStringKey] {
+            switch self {
+            case .currency: ["Choose a currency."]
+            case .place: ["Choose a type.", "Enter an account name."]
+            case .balance: ["Enter the balance."]
+            case .hour: ["Enter an amount.", "8 hours of work are one work day."]
+            case .country: ["Select a country."]
+            case .birth: ["Enter a birth year that gives an age from 0 to 110."]
+            default: []
+            }
+        }
+    }
+
     struct SetupWords: View {
         let page: SetupPage
         @AccessibilityFocusState.Binding var titled: SetupPage?
@@ -178,10 +192,11 @@
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
 
+        private var name: String { account.code.flatMap(locale.localizedString(forCurrencyCode:)) ?? "" }
+
         private var chosen: String {
-            guard let code = account.code else { return "" }
-            let separator = textSize.isAccessibilitySize ? "\n" : " · "
-            return locale.localizedString(forCurrencyCode: code).map { code + separator + $0 } ?? code
+            let code = account.code ?? ""
+            return name.isEmpty || textSize.isAccessibilitySize ? code : "\(code) · \(name)"
         }
 
         var body: some View {
@@ -198,6 +213,7 @@
                 }
             }
             SetupRow(title: "All currencies", value: chosen) { listing = true }
+                .accessibilityValue(Text(verbatim: textSize.isAccessibilitySize ? name : ""))
                 .accessibilityIdentifier("native.setup.currency")
                 .sheet(isPresented: $listing) {
                     SetupCurrencies(selected: account.currency) { account.choose($0) }

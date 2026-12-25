@@ -23,6 +23,14 @@ A personal book without accounts SHALL open the first setup. The setup SHALL ask
 - **WHEN** a page needs an answer and has none
 - **THEN** its primary action is off and one line above the action names the missing answer
 
+#### Scenario: The line that names a missing answer goes away
+
+- **WHEN** a person gives the missing answer
+- **THEN** the space of the line stays free at each text size
+- **AND** on the currency page and on the account type page the title, the answers, and the primary action stay in place, also at the largest text size
+- **AND** the country row grows only when the name of the country needs more space than the row keeps free
+- **AND** VoiceOver reads no line that does not show
+
 #### Scenario: Tap an action two times
 
 - **WHEN** a person taps Continue or Skip two times and the first tap changes the page
@@ -57,6 +65,7 @@ A personal book without accounts SHALL open the first setup. The setup SHALL ask
 - **WHEN** the text size is an accessibility size
 - **THEN** each row of the currency list has the name below the code
 - **AND** a word that is wider than the row gets smaller and does not break
+- **AND** the All currencies row shows only the code, so that a selection moves nothing, and VoiceOver reads the name
 
 ### Requirement: The account is saved once and before the optional questions
 
@@ -121,6 +130,11 @@ The balance field SHALL show the currency symbol on the side that the locale use
 ### Requirement: Other ways into a book show no setup page
 
 The example SHALL show no setup page. A restored book SHALL open with its own accounts, with no setup account and no remaining question. A new space other than Personal SHALL ask only for the currency, the account, and the balance. The sheet for another account SHALL keep its own form and SHALL ask none of the setup questions.
+
+#### Scenario: Choose a currency in the sheet for another account
+
+- **WHEN** a person selects a currency at the end of the list
+- **THEN** the list and the primary action stay in place, and the line that asked for the currency goes away
 
 #### Scenario: Restore from the first page
 

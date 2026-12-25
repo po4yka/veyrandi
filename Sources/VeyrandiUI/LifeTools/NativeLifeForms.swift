@@ -128,12 +128,13 @@
         let none: LocalizedStringKey
         @Binding var category: EntityID<VeyrandiCore.Category>?
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             LumenPicker(selection: $category) {
                 Text.shell(none).tag(EntityID<VeyrandiCore.Category>?.none)
                 ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                    Text(verbatim: $0.name).tag(Optional($0.id))
+                    Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
                 }
             } label: {
                 LumenWords(title)
@@ -163,12 +164,13 @@
         let title: String.LocalizationValue
         @Binding var goal: EntityID<SavingsGoal>?
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             LumenPicker(selection: $goal) {
                 Text.shell("None").tag(EntityID<SavingsGoal>?.none)
                 ForEach(NativeLifeGoals.all(ledger.book), id: \.id) {
-                    Text(verbatim: $0.name).tag(Optional($0.id))
+                    Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
                 }
             } label: {
                 LumenWords(title)
@@ -181,11 +183,13 @@
         let habits: [NativeHabit]
         @Binding var habit: EntityID<HabitRule>?
 
+        @Environment(\.amountsHidden) private var hidden
+
         var body: some View {
             LumenPicker(selection: $habit) {
                 Text.shell("None").tag(EntityID<HabitRule>?.none)
                 ForEach(habits.filter { !$0.archived || $0.id == habit }) {
-                    Text(verbatim: $0.name).tag(Optional($0.id))
+                    Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
                 }
             } label: {
                 LumenWords(title)

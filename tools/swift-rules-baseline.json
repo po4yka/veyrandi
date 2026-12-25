@@ -24,7 +24,7 @@
   },
   "corner-radius-literal": {
     "App": 1,
-    "Sources/VeyrandiUI": 15,
+    "Sources/VeyrandiUI": 13,
     "Widgets": 2
   },
   "data-migration": {},
@@ -96,7 +96,7 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 6,
-    "Sources/VeyrandiUI": 142,
+    "Sources/VeyrandiUI": 141,
     "Widgets": 17
   },
   "static-shared": {

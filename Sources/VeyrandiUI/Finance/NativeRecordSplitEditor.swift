@@ -237,7 +237,7 @@
             let picker = Picker(selection: use(part.id)) {
                 Text.shell("No category").tag(Use.category(nil))
                 ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
-                    Text(verbatim: value.name).tag(Use.category(value.id))
+                    Text(verbatim: NativeNameMask.name(value.name, hidden: hidden)).tag(Use.category(value.id))
                 }
                 if !destinations.isEmpty {
                     Section {
@@ -301,7 +301,7 @@
             if let id = part.transfer, let unit = destinations.first(where: { $0.id == id }) {
                 Text.shell("Transfer to \(accountName(unit))")
             } else if let name = ledger.book?.catalog.categories.first(where: { $0.id == part.category })?.name {
-                Text(verbatim: name)
+                Text(verbatim: NativeNameMask.name(name, hidden: hidden))
             } else {
                 Text.shell("No category")
             }
