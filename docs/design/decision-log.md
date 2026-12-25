@@ -577,3 +577,10 @@ category has the briefcase in place of the receipt ([section 2](spec/02-native-f
 [iconography](../iconography.md)).
 
 Owner decision (2026-12-23): the renewal calendar explains itself, in place of twelve gray tiles and a legend of five lines. The form is a design default: each month is a ring with a disc for each charge, and the area of a disc follows the amount. The calendar follows the selection, the mode, and the what-if of the radial plan. This replaces the dots of two sizes and the bold month of 2026-10-11 ([chart recipes](chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11)).
+
+Owner decision (2026-12-24): the first setup is one flow of 11 pages that ends with the life-time questions. The owner
+rejected three variants of the old form (a stepped form, one summary card, a chat) with "First setup can have up to 12
+screens. But make them stunning and interesting", and accepted the flow of the threads after a native prototype:
+"Approve the flow". When the app closes after the account is saved, the remaining questions do not come back
+([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
+the full-screen life-time form of 2026-12-22.

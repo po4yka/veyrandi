@@ -27,10 +27,9 @@ final class NativeRecordRecoveryTests: XCTestCase {
         XCTAssertTrue(removed.waitForExistence(timeout: shellTimeout))
         removed.tap()
         app.buttons["native.trash.restore"].tap()
-        let confirmRestore = app.buttons["native.records.confirm"]
-        XCTAssertTrue(confirmRestore.waitForExistence(timeout: shellTimeout))
-        confirmRestore.tap()
-        XCTAssertTrue(removed.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.trash.empty").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.records.confirm"].exists, "One record returns with no review.")
+        XCTAssertFalse(removed.exists)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         app.terminate()

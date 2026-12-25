@@ -133,7 +133,8 @@ final class NativeSubscriptionTests: XCTestCase {
         _ = try await createAnnualOwner(app, years: years, done: done)
         let picker = app.buttons["native.subscription.category"]
         let form = app.collectionViews["native.subscription.form"]
-        for _ in 0..<12 { guard !picker.exists || !picker.isHittable else { break }; form.swipeUp() }
+        for _ in 0..<12 where !picker.exists { form.swipeUp() }
+        revealInEditor(picker, in: app)
         lifeChoose(picker, option: NSPredicate(format: "label == %@", "Streaming"), in: app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
@@ -193,9 +194,10 @@ final class NativeSubscriptionTests: XCTestCase {
         chooseCustomSubscription(app)
         let name = app.textFields["native.subscription.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Annual service")
-        app.shellElement("native.subscription.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        let currency = app.shellElement("native.subscription.currency")
+        revealInEditor(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
         let amount = app.textFields["native.subscription.amount"]
-        amount.tap(); amount.typeText("120")
+        revealInEditor(amount, in: app); amount.tap(); amount.typeText("120")
         let doneInput = app.buttons["native.subscription.inputDone"]
         guard
             await completeSyntheticNativeInput(in: app, identifier: "native.subscription.inputDone", title: done)
@@ -225,6 +227,16 @@ final class NativeSubscriptionTests: XCTestCase {
         app.buttons[years].firstMatch.tap()
         capture(app, name: "Annual subscription original120 editor")
         return (amount, doneInput)
+    }
+    private func revealInEditor(_ row: XCUIElement, in app: XCUIApplication) {
+        revealInForm(
+            row, in: app.collectionViews["native.subscription.form"], attempts: 12, horizontalPosition: 0.02
+        ) {
+            guard let top = app.visibleNavigationBarBottom() else { return .zero }
+            let window = app.windows.firstMatch.frame
+            let bottom = app.buttons["native.subscription.save"].frame.minY
+            return CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
+        }
     }
     private func openOwner(_ app: XCUIApplication, fromList: Bool = false) {
         shellTabButton(.planning, in: app).tap()

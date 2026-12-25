@@ -75,7 +75,7 @@
         }
 
         func body(content view: Content) -> some View {
-            view.task(id: pending) { await offer() }
+            view.onChange(of: pending, initial: true) { if pending { Task { await offer() } } }
         }
 
         private func offer() async {
