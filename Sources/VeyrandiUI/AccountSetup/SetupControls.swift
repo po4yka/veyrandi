@@ -46,7 +46,7 @@
         var body: some View {
             let layout =
                 textSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: 8))
             Button(action: action) {
                 HStack {
                     layout {
@@ -58,7 +58,8 @@
                     Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityHidden(true)
                 }
-                .font(Font.allo(.body)).padding(.horizontal, 16).frame(minHeight: 52).setupCard()
+                .font(Font.allo(.body)).padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 52)
+                .setupCard()
             }
             .buttonStyle(.plain)
         }

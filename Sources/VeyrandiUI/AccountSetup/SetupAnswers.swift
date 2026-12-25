@@ -176,10 +176,12 @@
         @State private var listing = false
         @Environment(SetupFlow.self) private var flow
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
 
         private var chosen: String {
             guard let code = account.code else { return "" }
-            return locale.localizedString(forCurrencyCode: code).map { "\(code) · \($0)" } ?? code
+            let separator = textSize.isAccessibilitySize ? "\n" : " · "
+            return locale.localizedString(forCurrencyCode: code).map { code + separator + $0 } ?? code
         }
 
         var body: some View {
