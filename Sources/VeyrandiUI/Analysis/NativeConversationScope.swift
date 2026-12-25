@@ -235,6 +235,10 @@
                     } label: {
                         Text.shell("Recipient")
                     }
+                    if provider == .openRouter {
+                        Text.shell(NativeAIRetention.forwarding)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    }
                     LabeledContent {
                         Text.shell(provider == .chatGPTPlan ? "Your ChatGPT plan" : "Your own account")
                             .foregroundStyle(Lumen.secondaryInk)
