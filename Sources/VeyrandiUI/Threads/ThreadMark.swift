@@ -86,15 +86,8 @@
                         let tapped = index(at: $0.location)
                         selection = tapped == selection ? nil : tapped
                     }
-                    .exclusively(
-                        before: LongPressGesture(minimumDuration: 0.25)
-                            .sequenced(before: DragGesture(minimumDistance: 0))
-                            .onChanged { value in
-                                guard case .second(true, let drag?) = value else { return }
-                                selection = index(at: drag.location)
-                            }
-                    )
                 )
+                .gesture(LumenHold { selection = index(at: $0) })
                 .nativeScrubHaptic(selection)
         }
 

@@ -69,7 +69,7 @@ The range control SHALL select the snapshots of the hem. The scale SHALL use onl
 
 ### Requirement: Selection on the hem
 
-A tap or a drag after a press SHALL select the nearest complete snapshot. The selection SHALL show the glass marker on the net worth line, the lit part of that ray as a dotted guide, and a readout with the date, the net worth, the assets, and the liabilities. A tap on the selected snapshot SHALL clear the selection. Hidden amounts SHALL allow no selection.
+A tap or a press SHALL select the nearest complete snapshot, and a drag after the press SHALL move the selection. The drag SHALL NOT start the back swipe of a pushed page. The selection SHALL show the glass marker on the net worth line, the lit part of that ray as a dotted guide, and a readout with the date, the net worth, the assets, and the liabilities. A tap on the selected snapshot SHALL clear the selection. Hidden amounts SHALL allow no selection.
 
 #### Scenario: Select a snapshot
 

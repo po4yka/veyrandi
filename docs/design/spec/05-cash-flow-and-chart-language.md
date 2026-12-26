@@ -86,7 +86,8 @@ day, each week start of the person's setting, and today.
 
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day.
 The native build gates the drag with a touch and hold when it competes with the
-scroll view. A pointer that hovers previews a day without a selection, and leaving
+scroll view. On a pushed page the hold wins over the back swipe. A pointer that
+hovers previews a day without a selection, and leaving
 the plot restores the previous state. The Selected card then shows the record count
 of the day, Show operations, and Clear selection. List rows make the same selection.
 
