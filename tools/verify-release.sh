@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the unsigned Release app and checks that DEBUG development entry points and test hooks are absent.
+# Builds the unsigned Release app and checks that DEBUG development entry points, test hooks, and the icon of a build variant are absent.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ "$#" -ne 0 ]; then
@@ -18,6 +18,8 @@ xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     build > .local-output/release-build.log 2>&1 || { tail -80 .local-output/release-build.log; exit 1; }
 app="$derived_data/Build/Products/Release-iphonesimulator/Veyrandi.app"
 test -x "$app/Veyrandi" || { echo "The Release executable is missing: $app/Veyrandi" >&2; exit 1; }
+icon="$(plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$app/Info.plist")"
+[ "$icon" = VeyrandiCoinBars ] || { echo "The Release app does not have the primary icon: $icon" >&2; exit 1; }
 # The launch argument and the gallery type name appear in strings and mangled symbols when present.
 # Each `-native-test-*` launch argument of the sources is a test hook that only DEBUG code reads. The list comes
 # from the sources, so a new hook is covered. `-native-test-demo` is read in Release code and has no effect
@@ -41,4 +43,4 @@ else
     status=$?
     [ "$status" -eq 1 ] || exit "$status"
 fi
-echo 'Release excludes development galleries and test hooks. Log: .local-output/release-build.log'
+echo 'Release has the primary icon and excludes development galleries and test hooks. Log: .local-output/release-build.log'

@@ -22,9 +22,9 @@ Kinds of statement in this section: a rule or fact of the repository (checked ag
 | Path | What it holds |
 | --- | --- |
 | `App/VeyrandiCoinBars.icon`, `App/VeyrandiSpindle.icon` | The two documents. Each has `icon.json` and `Assets/`. The primary icon has three PNG pictures of 1024 px; the Spindle has SVG layers. |
-| `project.yml` | The Mac target (`VeyrandiMac`) sets `ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoinBars` and lists `- path: App/VeyrandiCoinBars.icon` as a source. The iOS target (`Veyrandi`) sets `ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoinBars` and `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: VeyrandiSpindle`. |
+| `project.yml` | The Mac target (`VeyrandiMac`) sets `ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoinBars$(VEYRANDI_ICON_VARIANT)` and lists `App/VeyrandiCoinBars.icon` and its three build variants as sources. The iOS target (`Veyrandi`) sets the same icon name and `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: VeyrandiSpindle`. |
 | `Veyrandi.xcodeproj` | Generated. Run `mise exec -- python3 tools/verify-project.py --write` after a change to `project.yml`. |
-| `tools/ci-source.py` | The Mac source list names `App/VeyrandiCoinBars.icon`. A new primary icon name needs a change here. The alternate icons are not in this list because the Mac app has none. |
+| `tools/ci-source.py` | The Mac source list names `App/VeyrandiCoinBars.icon` and its build variants. A new primary icon name needs a change here. The alternate icons are not in this list because the Mac app has none. |
 | `Sources/VeyrandiUI/Preferences/NativeAppIcon.swift` | Enum `NativeAppIcon` (`alternateName`, `previewName`), protocol `NativeAppIconSystem`, and `NativeAppIconSession`. |
 | `Sources/VeyrandiUI/Preferences/NativeAppearanceSettings.swift` | The icon section and the icon rows of Appearance settings. A private extension of `NativeAppIcon` gives each row its name key (`Coin behind glass`, `Spindle`). This file is iOS only. |
 | `App/NativeAppIconComposition.swift` | Wraps `UIApplication` behind `NativeAppIconSystem`. Gives no session when `supportsAlternateIcons` is false. |
@@ -113,7 +113,8 @@ Case A, art change with the same name:
 
 1. Change the SVG layers and, if needed, `icon.json` of `App/<Name>.icon`. Keep the layer names and the opacity pattern of the appearances.
 2. Export the six appearances at the size ladder again. Re-export the Default preview into the image set of the icon at 2x and 3x.
-3. Run the checks. State in the evidence which icons changed. Nothing compares a preview image set with its document, so a forgotten preview stays wrong with no failure.
+3. For the primary icon, draw the build variants again (see [Build variants of the primary icon](#build-variants-of-the-primary-icon)).
+4. Run the checks. State in the evidence which icons changed. Nothing compares a preview image set with its document, so a forgotten preview stays wrong with no failure.
 
 Case B, new primary icon with a new name:
 
@@ -124,6 +125,34 @@ Case B, new primary icon with a new name:
 5. Run `rg "<Old>"`. If the old document is removed, the result must be empty, except in dated history records.
 6. Update `docs/design/spec/03-information-architecture.md` and `docs/design/decision-log.md`.
 7. The rule `app-icon-set` does not check the primary icon name and does not read `xcconfig` files. Nothing else guards the primary name, so check the built `Info.plist` (see [Checks](#checks)).
+
+## Build variants of the primary icon
+
+A build that is not a release has its own version of the primary icon. The build setting `VEYRANDI_ICON_VARIANT` is the end of the icon document name. `project.yml` sets it to `Debug` for the Debug configuration. Release does not set it, so a release has the primary icon.
+
+| Build | Document | How to build it |
+| --- | --- | --- |
+| Debug | `App/VeyrandiCoinBarsDebug.icon` | The Debug configuration |
+| Beta | `App/VeyrandiCoinBarsBeta.icon` | `xcodebuild -configuration Release VEYRANDI_ICON_VARIANT=Beta` |
+| Release candidate | `App/VeyrandiCoinBarsRC.icon` | `xcodebuild -configuration Release VEYRANDI_ICON_VARIANT=RC` |
+| Release | `App/VeyrandiCoinBars.icon` | The Release configuration |
+
+To archive a beta in Xcode, put `VEYRANDI_ICON_VARIANT = Beta` in the ignored file `config/Local.xcconfig`, and remove it after the archive. A build keeps its icon when App Store Connect promotes it. Do not submit a beta or a release candidate with a variant icon to the App Store: archive it again with no variant.
+
+The documents are output of [blueprint](https://github.com/Mustafa-s-projects/blueprint) 1.5.0 (MIT, commit `8470230cd`, tested 2026-12-26). It is a tool of the developer machine and not a dependency of the project. Draw the three documents again after each change of the primary icon:
+
+```text
+cp -R App/VeyrandiCoinBars.icon <tmp>/outline.icon
+jq '.groups[0].layers |= [.[] | select(.name == "01-mark-mono") | del(.["opacity-specializations"])]' App/VeyrandiCoinBars.icon/icon.json > <tmp>/outline.icon/icon.json
+blueprint <tmp>/outline.icon --no-open --line-width 14 -o App/VeyrandiCoinBarsDebug.icon
+blueprint <tmp>/outline.icon --no-open --line-width 14 --badge BETA --color "#FFB74D,#FB8C00,#E65100" -o App/VeyrandiCoinBarsBeta.icon
+blueprint <tmp>/outline.icon --no-open --line-width 14 --badge RC --color "#A78BFA,#8B5CF6,#6D28D9" -o App/VeyrandiCoinBarsRC.icon
+```
+
+- Do not give the primary icon to blueprint directly. The tool draws the edge of the alpha channel and ignores the opacity of a layer. The pictures `01-mark-L.png` and `01-mark-D.png` are opaque, so their outline is a white frame at the edge of the icon and a haze on the paper. Only `01-mark-mono.png` has a transparent ground.
+- The line width is 14 and not the default 9, because the outline of 9 is weak at 60 px.
+- To add a variant, draw `App/VeyrandiCoinBars<Name>.icon`, add it to the sources of the Mac target in `project.yml` and to `tools/ci-source.py`, write the Xcode project again, and update the contract.
+- Known limits: the outline is weak in the Tinted Dark appearance, but the badge stays readable. The row of the primary icon in Appearance settings shows the release artwork in each build.
 
 ## Render command and preview image sets
 
@@ -163,7 +192,7 @@ Run these checks for an icon change. Report each with the command, the exit code
 | iOS build | `./tools/build.sh` (waits for a build gate slot; run it in the background and read the log tail) | The app and the icon documents compile in the iOS target. A build proves compilation, not UI behaviour. |
 | UI test | `./tools/test-ios.sh ui VeyrandiUITests/NativePreferenceRestartTests/testAppIconChoiceChangesTheIconAndSurvivesRestart` | With the real system API, a selection changes the icon and survives a restart. The test selects the Spindle, restarts, expects the mark, then returns to the primary icon. It accepts the system alert through the first alert button of the app or of SpringBoard. |
 | Whitespace | `git diff --check` | No whitespace faults. |
-| Built plist | read `Info.plist` of the built app | `CFBundlePrimaryIcon` name is `VeyrandiCoinBars`, and `CFBundleAlternateIcons` lists `VeyrandiSpindle` only. |
+| Built plist | read `Info.plist` of the built app | `CFBundlePrimaryIcon` name is `VeyrandiCoinBars` in Release (`tools/verify-release.sh` checks it) and `VeyrandiCoinBarsDebug` in Debug, and `CFBundleAlternateIcons` lists `VeyrandiSpindle` only. |
 | Built catalog | `xcrun assetutil --info Assets.car` | The icon entries exist. The change that added the Glass coin listed 43 entries (four layer groups in light, dark and tintable appearances, and twelve vector layers). |
 
 The six tests of `NativeAppIconSessionTests` are `startShowsTheIconOfTheSystem`, `eachIconHasItsPreviewImageSet`, `selectionChangesTheIconOfTheSystem`, `currentIconNeedsNoRequest`, `unknownIconOfTheSystemGivesWayToASelection` and `refusedChangeKeepsTheIconOfTheSystem`. A reader of the research notes can see "5 tests" in one item. The file holds six. The file wins.
