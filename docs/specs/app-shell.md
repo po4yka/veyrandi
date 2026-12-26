@@ -5,6 +5,7 @@ paths:
   - Sources/VeyrandiUI/Analytics/NativeChangeBridgeMark.swift
   - Sources/VeyrandiUI/ReportMarks/NativeReportMarks.swift
   - Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsList.swift
+  - Sources/VeyrandiUI/OverviewContent/NativeOverviewTripLinkPicker.swift
   - Sources/VeyrandiUI/OverviewContent/NativeTripYearLine.swift
   - Sources/VeyrandiUI/Marks/NativeTimeRing.swift
   - Sources/VeyrandiUI/Chrome
@@ -2154,6 +2155,27 @@ The Trips and events page SHALL start with a line of twelve months, from five mo
 #### Scenario: No trips
 - **WHEN** the book has no trip
 - **THEN** the page shows the twelve months, says that there are no trips or events, and offers New trip or event
+
+### Requirement: Records to link to a trip
+
+The Link existing records page of the trip editor SHALL show each active record one time, in this order: the records that were linked when the page opened, the other records inside the dates of the trip, and all other records. The linked records SHALL be in one section, newest first, with their dates, and Unlink unavailable record SHALL be at its end. The other two parts SHALL have the days, the day headers, and the rows of Transactions, newest first. The part inside the dates SHALL have the dates of the trip as its title when the trip is longer than one day. The last part SHALL have the title Other records only when a part is above it. The page SHALL have a native search field that matches as Search on Transactions does and keeps the order of the parts. While amounts are hidden, an amount in the search field SHALL match no record, and the page SHALL say so.
+
+#### Scenario: Link a record from the last week
+
+- **WHEN** the person opens the page for a trip in a book with many older records
+- **THEN** the linked records and the records inside the dates of the trip are above all other records
+- **AND** the other records start with the newest day
+
+#### Scenario: Switch a record on or off
+
+- **WHEN** the person links or unlinks a record on the page
+- **THEN** the record keeps its place until the page opens again
+
+#### Scenario: No record to show
+
+- **WHEN** no record matches the search text
+- **THEN** the page says No matching records and shows no unavailable link
+- **AND** a book with no active record shows No records yet
 
 ### Requirement: Consistent analytics publication
 Analytics SHALL publish totals with their corresponding selection. Independent secondary failures SHALL preserve usable spending totals.

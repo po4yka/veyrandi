@@ -763,7 +763,7 @@ The Trip record picker SHALL expose each record action as one native switch that
 
 #### Scenario: Trip record switch is fully visible
 
-- **WHEN** the original Trip journey selects the Expense EUR 702.00 record or checks the reopened Income EUR 2,200.00 record
+- **WHEN** the original Trip journey selects the Expense EUR 30.80 record or checks the reopened Income EUR 1,210.00 record
 - **THEN** one app window owns one identified picker list, one existing records bar, one matching record cell and one uniquely identified native switch with its complete original label and value
 - **AND** the whole-row native switch is the control, its single unlabeled native switch is visible inside the cell, and the cell is at least 44 by 44 points
 - **AND** the entire record and control are inside the picker viewport below its bar and the control is hittable before the original activation

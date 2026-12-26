@@ -128,6 +128,13 @@
             }
         }
 
+        private var dates: FinancialDateRange? {
+            guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else {
+                return nil
+            }
+            return FinancialDateRange(checkedStart: first, end: last)
+        }
+
         private var fields: some View {
             Group {
                 Section {
@@ -150,7 +157,7 @@
                 }
                 Section {
                     NavigationLink {
-                        NativeOverviewTripLinkPicker(selection: $links)
+                        NativeOverviewTripLinkPicker(selection: $links, dates: dates)
                     } label: {
                         Text.shell("Link existing records")
                     }
@@ -236,64 +243,6 @@
                     failure = .save
                 }
             } catch { failure = .validation }
-        }
-    }
-
-    struct NativeOverviewTripLinkPicker: View {
-        @Binding var selection: Set<UUID>
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.dynamicTypeSize) private var textSize
-        private var unavailable: [UUID] {
-            selection.subtracting(
-                ledger.book?.events.filter { $0.metadata.state.hasFinancialEffect }.map { $0.id.rawValue } ?? []
-            )
-            .sorted { $0.uuidString < $1.uuidString }
-        }
-        var body: some View {
-            LumenList {
-                ForEach(ledger.book?.events.filter { $0.metadata.state.hasFinancialEffect } ?? [], id: \.id) { event in
-                    if textSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 8) {
-                            NativeTransactionRow(event: event)
-                                .accessibilityHidden(true)
-                            linkToggle(event)
-                                .labelsHidden()
-                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                        }
-                        .accessibilityElement(children: .contain)
-                    } else {
-                        linkToggle(event)
-                    }
-                }
-                if ledger.book?.events.isEmpty == true { Text.shell("No matching records") }
-                ForEach(unavailable, id: \.self) { id in
-                    Button {
-                        selection.remove(id)
-                    } label: {
-                        Text.shell("Unlink unavailable record")
-                    }.buttonStyle(.actionCapsule)
-                }
-            }
-            .navigationTitle(Text.shell("Link existing records"))
-            .accessibilityIdentifier("native.overview.trip.links")
-        }
-
-        private func linkToggle(_ event: LedgerEvent) -> some View {
-            Toggle(
-                isOn: Binding(
-                    get: { selection.contains(event.id.rawValue) },
-                    set: { selected in
-                        if selected {
-                            selection.insert(event.id.rawValue)
-                        } else {
-                            selection.remove(event.id.rawValue)
-                        }
-                    })
-            ) {
-                NativeTransactionRow(event: event)
-            }
-            .accessibilityIdentifier("native.overview.trip.link.\(event.id.rawValue.uuidString)")
         }
     }
 #endif
