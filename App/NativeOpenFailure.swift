@@ -34,12 +34,14 @@ struct NativeOpenFailure: View {
                 Button(action: reset) {
                     Text("Reset example", bundle: Bundle.veyrandiUI)
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.example.reset")
                 .disabled(opening || leavingExample)
             } else {
                 Button(action: retry) {
                     Text("Retry", bundle: Bundle.veyrandiUI)
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(opening)
                 if restore != nil {
                     Button {

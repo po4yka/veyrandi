@@ -136,6 +136,10 @@ appearance tint is light, so these fills use the solid, on which white has 4.5:1
 more. `lumenPage()` gives the solid to each switch of a page. The Mac app uses the
 solid also for its prominent buttons, checkboxes, and today, because macOS draws
 their white label or check mark. The Add control of the widgets uses the solid too.
+The system also draws a white label on the selected row of the iPad sidebar. In dark
+appearance the sidebar has the solid as its tint. Slate takes the solid of Graphite
+there, because the system colors each sidebar icon with the tint, and bars stay
+monochrome.
 A swipe action that deletes also takes the tint of its page, not red. Each one sets
 `ShellTint.destructive`, the system red, on which white has 3:1 or more; the error
 color of the dark appearance is too light for a white symbol.

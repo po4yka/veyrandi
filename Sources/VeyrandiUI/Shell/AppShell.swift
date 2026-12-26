@@ -14,6 +14,7 @@
         @State private var finishingSetup = false
         @State private var addPresentationActive = false
         @State private var settingsPresentationActive = false
+        @State private var sidebarShown = false
         @State private var budgetNotice = NativeBudgetUndoNotice()
         @State private var recordNotice = NativeRecordUndoNotice()
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -21,6 +22,8 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.layoutDirection) private var layoutDirection
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.colorScheme) private var colorScheme
 
         public init(
             state: ShellState, ledger: NativeLedgerSession?, opensSetup: Bool = false, example: Bool = false
@@ -116,6 +119,8 @@
                             .id(layoutDirection)
                             .allowsHitTesting(isOpen)
                             .background { ShellAccessibilityGate(isHidden: !isOpen) }
+                            .background { ShellSidebarReader(shown: $sidebarShown) }
+                            .tint(ShellTint.color(for: palette))
                     } label: {
                         Label {
                             Text.shell(LocalizedStringKey(destination.titleKey))
@@ -138,6 +143,10 @@
             .defaultAdaptableTabBarPlacement(.automatic)
             .tabViewSidebarHeader { SidebarSpaceButton().allowsHitTesting(isOpen).shellEnvironment(state) }
             .tabViewSidebarBottomBar { SidebarSettingsButton().allowsHitTesting(isOpen).shellEnvironment(state) }
+            .tint(
+                sidebarShown && colorScheme == .dark
+                    ? ShellTint.darkSidebar(for: palette) : ShellTint.color(for: palette)
+            )
             .nativeAddSheet(
                 isPresented: addRequested,
                 onDismiss: state.sheetDidDismiss,
@@ -149,6 +158,15 @@
                 }
                 .onAppear { settingsPresentationActive = true }
             }
+        }
+    }
+
+    private struct ShellSidebarReader: View {
+        @Binding var shown: Bool
+        @Environment(\.tabBarPlacement) private var placement
+
+        var body: some View {
+            Color.clear.onChange(of: placement == .sidebar, initial: true) { _, sidebar in shown = sidebar }
         }
     }
 

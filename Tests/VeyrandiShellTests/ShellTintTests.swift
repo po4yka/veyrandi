@@ -116,6 +116,7 @@ struct ShellTintTests {
 }
 
 #if canImport(UIKit)
+    import SwiftUI
     import UIKit
 
     extension ShellTintTests {
@@ -146,6 +147,24 @@ struct ShellTintTests {
             #expect(abs(green * 255 - expected.green) < 1)
             #expect(abs(blue * 255 - expected.blue) < 1)
             #expect(alpha == 1)
+        }
+
+        @MainActor
+        @Test(
+            "The white label of a selected row in the dark sidebar has 4.5 to 1", arguments: NativePalette.allCases,
+            [false, true])
+        func darkSidebarSelection(palette: NativePalette, highContrast: Bool) throws {
+            let traits = UITraitCollection { traits in
+                traits.userInterfaceStyle = .dark
+                traits.accessibilityContrast = highContrast ? .high : .normal
+            }
+            var red: CGFloat = 0
+            var green: CGFloat = 0
+            var blue: CGFloat = 0
+            let fill = UIColor(ShellTint.darkSidebar(for: palette)).resolvedColor(with: traits)
+            #expect(fill.getRed(&red, green: &green, blue: &blue, alpha: nil))
+            let white = RGB(red: 255, green: 255, blue: 255)
+            #expect(white.contrast(with: RGB(red: red * 255, green: green * 255, blue: blue * 255)) >= 4.5)
         }
     }
 #endif
