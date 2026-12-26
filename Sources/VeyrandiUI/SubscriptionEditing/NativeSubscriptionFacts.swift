@@ -73,7 +73,11 @@
                         }
                         if let hour = item.terms.settings.clock.hour, let minute = item.terms.settings.clock.minute {
                             LabeledContent {
-                                Text(verbatim: String(format: "%02d:%02d", hour, minute)).foregroundStyle(Color.primary)
+                                Text(
+                                    Date(timeIntervalSinceReferenceDate: TimeInterval(hour * 3600 + minute * 60)),
+                                    format: .dateTime.hour().minute()
+                                )
+                                .environment(\.timeZone, .gmt).foregroundStyle(Color.primary)
                             } label: {
                                 Text.shell("Local time")
                             }

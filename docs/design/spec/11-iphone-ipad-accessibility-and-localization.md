@@ -151,7 +151,9 @@ the first release; a new language enters with its translation.
     **Design default (2026-12-23):** figures keep the digits that the locale of
     the person gives, such as Arabic-Indic digits in `ar_SA` and `ar_EG`. The
     system font draws the glyphs that Allo does not have. The app does not force
-    the digits 0-9.
+    the digits 0-9. A view gives a number to `Text` with a format, because
+    `String(_:)` always writes the digits 0-9. A calendar year uses the number
+    format with no grouping separator.
   - Allo has no Hebrew letters. The system font draws them. Hebrew uses the
     digits 0-9 and the Gregorian calendar. An arrow that shows "from, then to"
     inside a sentence points left in a right-to-left language.
@@ -176,7 +178,7 @@ Menu actions have a reachable visible route; custom actions have meaningful labe
 ## Checks
 
 [Rules and their checks](../../rules.md) maps the rules of this document to these checks:
-[`device-idiom`](../../rules.md#source-rules), [`minimum-scale-factor`](../../rules.md#source-rules), [`tap-gesture`](../../rules.md#source-rules), [`ad-hoc-formatter`](../../rules.md#source-rules), [`locale-current`](../../rules.md#source-rules), [`directional-symbol`](../../rules.md#source-rules), [`catalog-russian`](../../rules.md#repository-rules).
+[`device-idiom`](../../rules.md#source-rules), [`minimum-scale-factor`](../../rules.md#source-rules), [`tap-gesture`](../../rules.md#source-rules), [`ad-hoc-formatter`](../../rules.md#source-rules), [`locale-digits`](../../rules.md#source-rules), [`locale-current`](../../rules.md#source-rules), [`directional-symbol`](../../rules.md#source-rules), [`catalog-russian`](../../rules.md#repository-rules).
 The snapshot `ShellSnapshotTests.testShellPhoneRightToLeft` and the UI test
 `ShellAccessibilityTests.testEveryRootPassesTheAuditRightToLeftWithDoubleLengthText`
 check that each root mirrors and keeps its controls usable with text twice as long.

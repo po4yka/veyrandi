@@ -125,7 +125,7 @@
                     Text(verbatim: text.date(day.date)).font(Font.allo(.body, weight: .medium))
                 } else {
                     VStack(spacing: 4) {
-                        Text(verbatim: String(day.date.day)).font(Font.allo(.body, weight: .medium)).monospacedDigit()
+                        Text(day.date.day, format: .number).font(Font.allo(.body, weight: .medium)).monospacedDigit()
                         Text(verbatim: text.weekday(day.date)).font(Font.allo(.footnote))
                             .foregroundStyle(Lumen.secondaryInk)
                         if showsMonth {

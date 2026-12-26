@@ -68,10 +68,10 @@
                 row("Wait ends", value: Text(verbatim: text.instant(wait.endsAt)), id: nil)
             }
             if let start = wait.desireAtStart {
-                row("Desire at the start", value: Text(verbatim: String(start)), id: nil)
+                row("Desire at the start", value: Text(start, format: .number), id: nil)
             }
             if let now = wait.desireAtDecision {
-                row("Desire at the decision", value: Text(verbatim: String(now)), id: nil)
+                row("Desire at the decision", value: Text(now, format: .number), id: nil)
             }
             if !hidden, let variance = variance(wait) {
                 row(
