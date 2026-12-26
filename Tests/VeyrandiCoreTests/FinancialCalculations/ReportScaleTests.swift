@@ -2,7 +2,6 @@ import Testing
 import VeyrandiCore
 
 #if canImport(Darwin)
-    // swiftlint:disable:next unused_import
     import Darwin
 #else
     import Glibc
