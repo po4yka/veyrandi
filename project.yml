@@ -445,6 +445,7 @@ targets:
     platform: iOS
     sources:
       - Tests/VeyrandiAppTests
+      - path: Tests/VeyrandiShellTests/ObservedState.swift
       - path: Tests/VeyrandiIntegrationsTests/Notifications/NativeNotificationListFake.swift
     # The host app links the package products. A second link here makes Xcode build them as dynamic frameworks,
     # and then the resource bundles of the other test bundles are not found.

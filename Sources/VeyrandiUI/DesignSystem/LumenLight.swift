@@ -35,7 +35,9 @@
 
     @MainActor @Observable
     final class LumenCover {
-        var isCovered = false
+        var isDimmed = false
+        var isHidden = false
+        var isCovered: Bool { isDimmed || isHidden }
     }
 
     struct LumenBackdrop: View {
@@ -110,6 +112,7 @@
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.horizontalSizeClass) private var width
         @Environment(\.lumenLightIsReady) private var isReady
+        @Environment(\.lumenPageIsHidden) private var isHidden
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
         @State private var cover = LumenCover()
@@ -149,7 +152,7 @@
                 .scrollContentBackground(.hidden)
                 .background {
                     Group {
-                        LumenPageGround(onChange: { cover.isCovered = $0 }, onSheet: { inSheet = $0 })
+                        LumenPageGround(onChange: { cover.isDimmed = $0 }, onSheet: { inSheet = $0 })
                             .ignoresSafeArea()
                         if inSheet == false, isReady, lit {
                             LumenBackdrop(mood: mood, animated: lights).modifier(LumenHeroLight(scroll: scroll))
@@ -164,6 +167,7 @@
                     hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
                 }
                 .onDisappear { onScreen = false }
+                .onChange(of: isHidden, initial: true) { cover.isHidden = isHidden }
                 .onChange(of: animated, initial: true) { clock.driven = animated }
                 .environment(\.lumenClock, clock)
                 .onReceive(
@@ -247,9 +251,14 @@
     extension EnvironmentValues {
         @Entry var lumenCover: LumenCover?
         @Entry var lumenLightIsReady = true
+        @Entry var lumenPageIsHidden = false
     }
 
     extension View {
+        func lumenPageHidden(_ isHidden: Bool) -> some View {
+            transformEnvironment(\.lumenPageIsHidden) { $0 = $0 || isHidden }
+        }
+
         func lumenPage() -> some View {
             modifier(LumenPageBackdrop(mood: .neutral)).toggleStyle(ShellSwitchStyle())
         }
