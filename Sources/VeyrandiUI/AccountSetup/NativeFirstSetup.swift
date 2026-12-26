@@ -341,6 +341,7 @@
         let locked: Bool
         let advance: () -> Void
         @Environment(SetupFlow.self) private var flow
+        @Environment(\.nativeLongevity) private var longevity
         @Environment(\.locale) private var locale
 
         private var key: LocalizedStringKey {
@@ -354,7 +355,7 @@
 
         var body: some View {
             let reason = flow.blocked(locale)
-            let note = reason ?? (flow.page == .hour ? "8 hours of work are one work day." : nil)
+            let note = reason ?? flow.fact(longevity)
             let identifier = flow.page == .balance ? "native.setup.save" : "native.setup.continue"
             SetupAction(
                 title: key, identifier: identifier, enabled: reason == nil && !locked, note: locked ? nil : note,

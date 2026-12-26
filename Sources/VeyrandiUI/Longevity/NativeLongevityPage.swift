@@ -180,16 +180,10 @@
                 if session.model.count != nil {
                     NativeLongevityOutputs(session: session)
                 }
-            } else if let today, case .failure(let gap) = session.model.estimate(on: today) {
+            } else if let today, case .failure(.ageOutsideTable) = session.model.estimate(on: today) {
                 Section {
-                    Group {
-                        switch gap {
-                        case .unsupportedCountry: Text.shell("No approved data covers this country.")
-                        case .ageOutsideTable: Text.shell("The age is outside the life table.")
-                        case .noProfile: EmptyView()
-                        }
-                    }
-                    .accessibilityIdentifier("native.longevity.unavailable")
+                    Text.shell("The age is outside the life table.")
+                        .accessibilityIdentifier("native.longevity.unavailable")
                 }
             }
         }

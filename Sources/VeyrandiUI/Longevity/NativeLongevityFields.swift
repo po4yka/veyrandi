@@ -37,6 +37,10 @@
             }
         }
 
+        func hasNoTable(in model: NativeLongevityModel) -> Bool {
+            !country.isEmpty && model.sources(for: country).isEmpty
+        }
+
         mutating func follow(_ model: NativeLongevityModel) {
             let sources = model.sources(for: country)
             if !sources.isEmpty, !sources.contains(source) { source = .unitedNations }
@@ -63,7 +67,14 @@
         }
 
         var body: some View {
-            NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear)
+            let note: LocalizedStringKey? =
+                draft.hasNoTable(in: session.model) ? "No estimate for this country." : nil
+            NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear, note: note)
+            if let note {
+                Text.shell(note)
+                    .foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityIdentifier("native.longevity.noTable")
+            }
             if sources.count > 1 {
                 LumenPicker(selection: $draft.source) {
                     ForEach(sources, id: \.self) { source in
