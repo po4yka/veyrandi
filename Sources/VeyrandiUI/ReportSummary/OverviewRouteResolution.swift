@@ -10,14 +10,13 @@ enum OverviewRouteResolution {
 
     static func category(
         _ selector: OverviewRoute.CategorySelector, in snapshot: NativeOverviewSnapshot
-    ) -> Set<EntityID<LedgerEvent>>? {
+    ) -> NativeOverviewCategory? {
         let categories = selector.scope == .week ? snapshot.week.categories : snapshot.categories
         let matches: (NativeOverviewCategory) -> Bool = {
             $0.categoryID?.rawValue == selector.categoryID && $0.isOther == selector.isOther
         }
         let grouped = selector.isOther ? NativeOverviewProjection.chartCategoriesIfAvailable(categories) : nil
-        let match = categories.first(where: matches) ?? grouped?.first(where: matches)
-        return match.map { Set($0.eventIDs) }
+        return categories.first(where: matches) ?? grouped?.first(where: matches)
     }
 
     static func monthChange(

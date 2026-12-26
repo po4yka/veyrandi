@@ -594,6 +594,14 @@ screens. But make them stunning and interesting", and accepted the flow of the t
 ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
 the full-screen life-time form of 2026-12-22.
 
+Owner decision (2026-12-24): the owner asked for a richer Categories area that matches the rest of the app and does
+not look like a default screen. One category has its own page in place of a list of records. The page answers how much,
+when, how this compares with the usual level, and what made up the total. Its lead is the gather mark, which a person
+can touch ([section 5](spec/05-cash-flow-and-chart-language.md),
+[requirement](../specs/native-charts.md), [calculation](../specs/calculation-foundation.md)). The owner did not select
+the form. A comparison of two native sketches on the example book selected it. The owner approved the look on
+2026-12-25.
+
 ## 2026-12-25
 
 Owner decision (2026-12-25): the currency page of the first setup takes three parts of a second currency step that was

@@ -85,8 +85,34 @@ final class NativeAnalyticsRootTests: XCTestCase {
         category.tap()
         XCTAssertTrue(app.shellElement("native.analytics.categorySummary").waitForExistence(timeout: shellTimeout))
         let source = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.source."))
+        XCTAssertTrue(source.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(source.count, 1)
         XCTAssertTrue(source.firstMatch.label.contains("Market"))
+    }
+
+    func testCategoryPageComparesTheSameDaysAndSelectsOneDay() throws {
+        let month = try XCTUnwrap(Calendar.current.dateInterval(of: .month, for: .now)?.start)
+        let previous = try XCTUnwrap(Calendar.current.date(byAdding: .month, value: -1, to: month))
+        let daysAgo = try XCTUnwrap(Calendar.current.dateComponents([.day], from: previous, to: .now).day)
+        let book = NativeTestBook(currency: "EUR").account("Everyday", opening: "50", openedDaysAgo: daysAgo)
+            .category("Groceries").expense("20", category: "Groceries", daysAgo: daysAgo)
+            .expense("4.50", category: "Groceries", note: "Market").expense("3", category: "Groceries")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        selectShellRoot(.analytics, in: app)
+        open("native.analytics.singleCategory", in: app)
+        XCTAssertTrue(app.navigationBars["Groceries"].waitForExistence(timeout: shellTimeout))
+        let gather = app.shellElement("native.category.gather")
+        XCTAssertTrue(gather.waitForExistence(timeout: shellTimeout))
+        let summary = app.shellElement("native.analytics.categorySummary")
+        XCTAssertTrue(summary.label.contains("12.50") && summary.label.contains("less than in"), summary.label)
+        gather.tap()
+        let clear = app.buttons["native.category.clear"]
+        XCTAssertTrue(clear.waitForExistence(timeout: shellTimeout), "A tap on the mark must select a day.")
+        XCTAssertFalse(summary.label.contains("less than in"), summary.label)
+        XCTAssertTrue((gather.value as? String ?? "").contains("2 records"), "The mark must speak the day.")
+        clear.tap()
+        XCTAssertTrue(clear.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(summary.label.contains("less than in"), summary.label)
     }
 
     func testOneCategoryWithoutARateExplainsTheGapAndOpensTheRateEditor() {
@@ -164,8 +190,8 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertEqual(percents.reduce(0, +), 100, "The whole percents must add up to 100: \(percents)")
         first.tap()
         XCTAssertTrue(
-            app.navigationBars["Category"].waitForExistence(timeout: shellTimeout),
-            "A tap on a group must open the records of its category.")
+            app.shellElement("native.category.page").waitForExistence(timeout: shellTimeout),
+            "A tap on a group must open the page of its category.")
         back(in: app)
         XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "The spectrum keeps no selection after the tap.")
     }
@@ -189,7 +215,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         open("native.categories.recordLink.0", in: app)
         XCTAssertTrue(app.shellElement("native.analytics.categorySummary").waitForExistence(timeout: shellTimeout))
         let records = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.source."))
-        XCTAssertTrue(records.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(records.firstMatch, in: app))
         back(in: app)
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(period.label, applied)
@@ -208,7 +234,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
             forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .default,
             thenHoldForDuration: 0.2)
         XCTAssertFalse(
-            app.navigationBars["Category"].waitForExistence(timeout: 1.5),
+            app.shellElement("native.category.page").waitForExistence(timeout: 1.5),
             "A swipe that starts on the fan must open no page.")
         XCTAssertTrue(
             !mark.exists || mark.frame.minY < before.minY - 80,

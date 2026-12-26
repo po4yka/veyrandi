@@ -213,6 +213,10 @@ the decisions here. Each entry names the file that holds the code.
 - On a line after the chip line, the old text fades out before the new text fades in, so two amounts are not at one place. Before the chip, the new words show at once and the old words fade under them, so equal words do not move. (`Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`, `Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
 - The sticker shadow of the trip cover has a radius of 3. The prototype blur is 6 pt, and SwiftUI measures a shadow by its radius, which is half of the blur. (`Sources/VeyrandiUI/DesignSystem/NativeStickerShadow.swift`)
 
+### VeyrandiUI: Gather mark
+
+- The hold and drag of the gather mark is a UIKit long press. A SwiftUI hold behind an exclusive tap starts only when the finger moves, and at that moment the back swipe of the page can take the touch: in a recorded check the page closed in two of three holds. A SwiftUI hold before the tap stopped the tap. The UIKit press starts at 0.25 s, before the movement, and a tap stays a SwiftUI gesture. (`Sources/VeyrandiUI/DesignSystem/LumenGatherMark.swift`)
+
 ### VeyrandiUI: Spectrum
 
 - The math of the spectrum is in a file with no view and no platform condition, so a host test reaches it. (`Sources/VeyrandiPresentation/Charts/LumenSpectrumMath.swift`)

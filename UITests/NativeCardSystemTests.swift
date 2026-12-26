@@ -296,7 +296,8 @@ final class NativeCardSystemTests: XCTestCase {
         let category = app.buttons["native.categories.recordLink.0"]
         revealNativeOverview(category, in: app)
         category.tap()
-        try expectTitleChip(in: app, name: "\(name) category page")
+        XCTAssertTrue(app.shellElement("native.category.gather").waitForExistence(timeout: shellTimeout), name)
+        attach(app, "\(name) category page")
         app.navigationBars.buttons.firstMatch.tap()
 
         let card = app.buttons["native.overview.trip.card"]
