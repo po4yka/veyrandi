@@ -255,12 +255,12 @@ final class NativeTransactionsTests: XCTestCase {
         let hide = openShellMoreMenu(root: .transactions, in: app)
         XCTAssertEqual(hide.label, "Скрыть суммы")
         chooseShellMenuItem(hide, root: .transactions)
-        guard
-            retainEveryFallbackLeaf(
-                ["Запись", "Суммы скрыты"], row: row, in: app)
-        else { return }
+        let hidden = ["Groceries", "Суммы скрыты", "Everyday"]
+        guard retainEveryFallbackLeaf(hidden, row: row, in: app) else { return }
         XCTAssertEqual(rows.count, 1)
-        for privateText in [note, "30,80", "Groceries", "Everyday"] {
+        XCTAssertEqual(
+            row.label, hidden.joined(separator: ", "), "Hidden mode keeps the names and shows no note and no amount.")
+        for privateText in [note, "30,80"] {
             XCTAssertFalse(row.label.contains(privateText))
             XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", privateText)).count, 0)
         }

@@ -74,6 +74,15 @@ When a search or a filter has no result, the page SHALL show "No matching plans"
 - **AND** Clear filters shows each plan again
 - Test: `NativePlansTests.testPlansViewsSearchFilterAndWishlistBought`
 
+### Requirement: The title stays whole during a search
+While a search is open, the Plans page SHALL show its title small, between the Back button and the tools. The title SHALL stay whole while the list scrolls, at each text size. When no search is open, the page SHALL show its large title. When the search field goes away with the last plan, the search SHALL close.
+
+#### Scenario: The list scrolls during a search
+- **WHEN** the text size is the largest and the person scrolls the list of a search a short distance
+- **THEN** the title is not cut and is not below the Back button
+- **AND** the large title comes back when the search closes
+- Test: `NativePlansTests.testLargestPlansTitleStaysWholeWhileASearchScrolls`
+
 ### Requirement: The first template comes from a plan
 When the book has no template, the Templates sheet SHALL show "No templates yet" and each plan that is not archived below Save as template. A selected plan SHALL open the template name. A template row and a plan row of this sheet SHALL have the dashed form of the mark.
 
