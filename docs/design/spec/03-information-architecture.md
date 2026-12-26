@@ -194,6 +194,14 @@ the glass coin with the dollar sign, the selection of 2026-12-05. The bars refra
 the coin, and each bar shows the same slice of it. The mark is blue on the light
 system field and near white on the dark one.
 
+**Owner decision (2026-12-26):** a build that is not a release has its own version
+of the primary icon, so that the owner can tell the installed builds apart. A Debug
+build has white outlines on blue graph paper. A beta build has orange paper and the
+badge BETA, and a release candidate has violet paper and the badge RC. The contract
+[application-icon](../../specs/application-icon.md) owns the behavior, and the
+[icon pipeline](../app-icon/pipeline.md#build-variants-of-the-primary-icon) owns the
+steps to draw them.
+
 **Owner decision (2026-12-05):** the person can select another app icon on iPhone
 and iPad. The glass coin with the dollar sign and the same coin with no sign are no
 longer in the app (owner decision, 2026-12-23), so the spindle is the only other icon.
