@@ -15,16 +15,16 @@
         }
 
         enum LumenLabMonthVariant: String, CaseIterable, Identifiable, Sendable {
-            case a
-            case b
-            case c
+            case first = "a"
+            case second = "b"
+            case third = "c"
 
             var id: String { rawValue }
         }
 
         enum LumenLabMonthLaunch {
             static var variant: LumenLabMonthVariant {
-                LumenLabLaunch.value("-lumen-lab-variant").flatMap(LumenLabMonthVariant.init) ?? .a
+                LumenLabLaunch.value("-lumen-lab-variant").flatMap(LumenLabMonthVariant.init) ?? .first
             }
             static var state: LumenLabMonthState { LumenLabMonthState(rawValue: LumenLabLaunch.state) ?? .calm }
             static var shadow: Bool { ProcessInfo.processInfo.arguments.contains("-lumen-lab-shadow") }
@@ -32,23 +32,22 @@
         }
 
         struct LumenLabMonthText {
-            let ru: Bool
+            let russian: Bool
             let locale: Locale
 
             init(_ locale: Locale) {
                 self.locale = locale
-                ru = locale.language.languageCode?.identifier == "ru"
+                russian = locale.language.languageCode?.identifier == "ru"
             }
 
-            func callAsFunction(_ english: String, _ russian: String) -> String { ru ? russian : english }
+            func callAsFunction(_ english: String, _ russian: String) -> String { self.russian ? russian : english }
 
             func amount(_ value: Double) -> String {
-                Decimal(value.rounded()).formatted(
-                    .currency(code: "EUR").precision(.fractionLength(0)).locale(locale))
+                LumenLabMonthSample.money(value.rounded()).map { Localizer(locale: locale).money($0) } ?? ""
             }
 
             func date(_ day: Int, month: Int = 12) -> String {
-                LumenLabMonthSample.date(day, month: month).formatted(.dateTime.day().month().locale(locale))
+                LumenLabMonthSample.date(day, month: month).formatted(.dateTime.day().month().shown(in: locale))
             }
         }
 
@@ -85,7 +84,9 @@
                 let rest = Self.previousShape.dropFirst(Self.today).reduce(0, +)
                 let head = Self.previousBySameDay / first
                 let tail = (Self.previousMonth - Self.previousBySameDay) / rest
-                return Self.previousShape.enumerated().map { $0.offset < Self.today ? $0.element * head : $0.element * tail }
+                return Self.previousShape.enumerated().map {
+                    $0.offset < Self.today ? $0.element * head : $0.element * tail
+                }
             }
 
             var reserve: LumenReserve {
@@ -97,7 +98,13 @@
             func left(after day: Int) -> Double { Self.limit - budgetCumulative[day] }
 
             static func money(_ value: Double) -> Money? {
-                try? Money(String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value), currency: .eur)
+                let cents = Int((abs(value) * 100).rounded())
+                let text = "\(cents / 100)." + (cents % 100 < 10 ? "0" : "") + "\(cents % 100)"
+                do {
+                    return try Money(text, currency: .eur)
+                } catch {
+                    return nil
+                }
             }
 
             static func date(_ day: Int, month: Int = 12) -> Date {
@@ -131,8 +138,9 @@
                         .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     LumenMoneyText(money: LumenLabMonthSample.money(sample.monthSpent), size: .hero)
                     LumenHeroCurrent(
-                        lit: sample.state == .over ? 4 : 12, mood: .neutral, pace: 0.58, spent: [], refill: 0)
-                        .accessibilityHidden(true)
+                        lit: sample.state == .over ? 4 : 12, mood: .neutral, pace: 0.58, spent: [], refill: 0
+                    )
+                    .accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

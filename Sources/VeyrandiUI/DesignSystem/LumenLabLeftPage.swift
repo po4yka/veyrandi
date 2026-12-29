@@ -18,7 +18,7 @@
                     LumenLabStubChart()
                     LumenLabMonthControls(
                         variant: $variant, state: $state,
-                        names: [.a: "A row", .b: "B a day", .c: "C quiet"])
+                        names: [.first: "A row", .second: "B a day", .third: "C quiet"])
                 }
                 .environment(\.amountsHidden, state == .hidden)
             }
@@ -43,9 +43,9 @@
                 case .noRate: noRate
                 default:
                     switch variant {
-                    case .a: row
-                    case .b: day
-                    case .c: quiet
+                    case .first: row
+                    case .second: day
+                    case .third: quiet
                     }
                 }
             }

@@ -25,9 +25,9 @@
                         }
                         if shadow, canShadow {
                             switch variant {
-                            case .a: EmptyView()
-                            case .b: LumenLabShadowThreads(sample: sample).transition(.opacity)
-                            case .c: LumenLabShadowTable(sample: sample).transition(.opacity)
+                            case .first: EmptyView()
+                            case .second: LumenLabShadowThreads(sample: sample).transition(.opacity)
+                            case .third: LumenLabShadowTable(sample: sample).transition(.opacity)
                             }
                         }
                     }
@@ -36,15 +36,15 @@
                             .font(Font.allo(.body, weight: .medium))
                         LumenLabColumns(
                             current: sample.monthDaily,
-                            previous: variant == .a && shadow && canShadow ? sample.previousDaily : nil,
+                            previous: variant == .first && shadow && canShadow ? sample.previousDaily : nil,
                             highlight: nil)
-                        if variant == .a, shadow, canShadow { LumenLabShadowLegend() }
+                        if variant == .first, shadow, canShadow { LumenLabShadowLegend() }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .lumenCard()
                     LumenLabMonthControls(
                         variant: $variant, state: $state,
-                        names: [.a: "A columns", .b: "B threads", .c: "C table"])
+                        names: [.first: "A columns", .second: "B threads", .third: "C table"])
                     Toggle(isOn: $shadow) { Text(verbatim: "Shadow") }.lumenCard()
                 }
                 .environment(\.amountsHidden, state == .hidden)
@@ -84,9 +84,11 @@
                         "Сравнение с \(period) неполное: нет курса для RUB.")
                 }
                 let amount = text.amount(abs(sample.difference))
-                return sample.difference >= 0
-                    ? text("\(amount) more than in November by this day.", "На \(amount) больше, чем в ноябре к этому дню.")
-                    : text("\(amount) less than in November by this day.", "На \(amount) меньше, чем в ноябре к этому дню.")
+                let more = text(
+                    "\(amount) more than in November by this day.", "На \(amount) больше, чем в ноябре к этому дню.")
+                let less = text(
+                    "\(amount) less than in November by this day.", "На \(amount) меньше, чем в ноябре к этому дню.")
+                return sample.difference >= 0 ? more : less
             }
         }
 
@@ -180,11 +182,7 @@
                         let today = LumenLabMonthSample.today - 1
                         let upper = point(today, now[today])
                         let lower = point(today, before[today])
-                        var gap = Path()
-                        gap.move(to: upper)
-                        gap.addLine(to: lower)
-                        context.stroke(gap, with: .color(ink), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                        context.fill(Path(ellipseIn: CGRect(x: upper.x - 4, y: upper.y - 4, width: 8, height: 8)), with: .color(ink))
+                        Self.mark(&context, from: upper, to: lower, ink: ink)
                     }
                     .frame(height: 120)
                     .accessibilityHidden(true)
@@ -193,12 +191,25 @@
                         start: LumenLabMonthSample.date(1), end: LumenLabMonthSample.date(31),
                         fraction: Double(LumenLabMonthSample.today) / Double(LumenLabMonthSample.days))
                     }
+                    let until = text.amount(LumenLabMonthSample.previousBySameDay)
+                    let whole = text.amount(LumenLabMonthSample.previousMonth)
                     Text(verbatim: text(
-                        "November by the 18th: \(text.amount(LumenLabMonthSample.previousBySameDay)). Whole November: \(text.amount(LumenLabMonthSample.previousMonth)).",
-                        "Ноябрь к 18-му: \(text.amount(LumenLabMonthSample.previousBySameDay)). Весь ноябрь: \(text.amount(LumenLabMonthSample.previousMonth))."))
+                        "November by the 18th: \(until). Whole November: \(whole).",
+                        "Ноябрь к 18-му: \(until). Весь ноябрь: \(whole)."))
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+        }
+
+        extension LumenLabShadowThreads {
+            static func mark(_ context: inout GraphicsContext, from upper: CGPoint, to lower: CGPoint, ink: Color) {
+                var gap = Path()
+                gap.move(to: upper)
+                gap.addLine(to: lower)
+                context.stroke(gap, with: .color(ink), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                let dot = CGRect(x: upper.x - 4, y: upper.y - 4, width: 8, height: 8)
+                context.fill(Path(ellipseIn: dot), with: .color(ink))
             }
         }
 

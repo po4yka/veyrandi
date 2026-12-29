@@ -117,6 +117,13 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **THEN** the cut, dot and readout follow each day directly
 - **AND** release or cancellation clears the temporary selection without opening detail
 - **AND** the budget name still opens the budget
+- **AND** the threads of the Left row on Overview follow the finger in the same way
+
+#### Scenario: Show the previous month as a shadow
+
+- **WHEN** a person taps the month comparison on Overview
+- **THEN** the shadow columns come in with the settle motion, and a second tap during the motion reverses it from its current state
+- **AND** with Reduce Motion the shadow comes and goes at once
 
 #### Scenario: Change the Overview month
 
