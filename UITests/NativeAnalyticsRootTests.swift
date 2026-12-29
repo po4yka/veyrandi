@@ -220,10 +220,22 @@ final class NativeAnalyticsRootTests: XCTestCase {
         open("native.analytics.report.cashFlow", in: app)
         XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        let day = app.sliders["native.overview.daySelection"]
+        reveal(day, in: app)
+        day.adjust(toNormalizedSliderPosition: 1)
+        XCTAssertTrue(app.buttons["native.overview.day.records"].waitForExistence(timeout: shellTimeout))
         open("native.overview.days", in: app)
         XCTAssertTrue(
             app.shellElement("native.analytics.cashFlow").waitForNonExistence(timeout: shellTimeout),
             "The days list must push over the report.")
+        back(in: app)
+        XCTAssertTrue(
+            app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout),
+            "With a selected day, the days list must open one page, so Back returns to the report.")
+        open("native.overview.day.records", in: app)
+        XCTAssertTrue(
+            app.navigationBars["Operations"].waitForExistence(timeout: shellTimeout),
+            "The operations of the day must open with no other page on top.")
         back(in: app)
         XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
         back(in: app)

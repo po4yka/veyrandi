@@ -9,6 +9,7 @@
         let snapshot: NativeOverviewSnapshot
         var motion: NativeOverviewChartMotion?
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
@@ -169,7 +170,9 @@
 
         private var source: some View {
             VStack(alignment: .leading, spacing: 8) {
-                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowRecords(.income))) {
+                Button {
+                    shell.open(ledger.spaceID.overviewRoute(in: routeRoot, .flowRecords(.income)))
+                } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         label("Income", color: colors.positive)
                         LumenMoneyText(
@@ -228,11 +231,10 @@
         private var rows: some View {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(categories.enumerated()), id: \.offset) { index, category in
-                    NavigationLink(
-                        value: ledger.spaceID.overviewRoute(
-                            in: routeRoot,
-                            .categoryRecords(OverviewRouteResolution.selector(for: category, scope: .month)))
-                    ) {
+                    Button {
+                        let selector = OverviewRouteResolution.selector(for: category, scope: .month)
+                        shell.open(ledger.spaceID.overviewRoute(in: routeRoot, .categoryRecords(selector)))
+                    } label: {
                         row(
                             node: node(index: index, color: OverviewColors.category(category)),
                             name: Text(
@@ -245,7 +247,9 @@
                     .buttonStyle(.plain).frame(minHeight: 44)
                 }
                 if shortfall == nil {
-                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowList)) {
+                    Button {
+                        shell.open(ledger.spaceID.overviewRoute(in: routeRoot, .flowList))
+                    } label: {
                         row(
                             node: node(index: categories.count, color: colors.ink),
                             name: Text.shell("Difference"),
