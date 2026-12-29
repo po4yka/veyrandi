@@ -22,7 +22,8 @@ struct MacDebtForm: View {
     private var book: LedgerBook { review.edit.source.ledger }
 
     var body: some View {
-        MacCapitalForm(review: review, complete: draft != nil, prepare: { if let draft { prepare(draft) } }) { fields }
+        MacCapitalForm(
+            review: review, complete: draft != nil, prepare: { if let draft { prepare(draft) } }, fields: { fields })
     }
 
     @ViewBuilder private var fields: some View {

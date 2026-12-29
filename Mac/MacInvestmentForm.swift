@@ -23,7 +23,7 @@ struct MacInvestmentForm: View {
     private var read: FinancialEngineRead { review.edit.source }
 
     var body: some View {
-        MacCapitalForm(review: review, prepare: { review.prepare(checking: issue, prepare) }) { fields }
+        MacCapitalForm(review: review, prepare: { review.prepare(checking: issue, prepare) }, fields: { fields })
     }
 
     @ViewBuilder private var fields: some View {
