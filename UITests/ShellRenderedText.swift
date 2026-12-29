@@ -11,6 +11,27 @@ struct ShellRenderedContent {
 
 @MainActor
 extension XCTestCase {
+    func darkPixels(in frame: CGRect) throws -> Int {
+        let screen = XCUIScreen.main.screenshot().image
+        let scale = screen.scale
+        let pixels = CGRect(
+            x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale)
+        let image = try XCTUnwrap(screen.cgImage?.cropping(to: pixels.integral), "The frame must have pixels.")
+        var gray = [UInt8](repeating: 255, count: image.width * image.height)
+        let drawn = gray.withUnsafeMutableBytes { buffer in
+            guard
+                let context = CGContext(
+                    data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
+                    bytesPerRow: image.width, space: CGColorSpaceCreateDeviceGray(),
+                    bitmapInfo: CGImageAlphaInfo.none.rawValue)
+            else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            return true
+        }
+        XCTAssertTrue(drawn, "The frame must draw into a gray buffer.")
+        return gray.filter { $0 < 128 }.count
+    }
+
     func waitForShellCanvas(in element: XCUIElement, appearance: XCUIDevice.Appearance) async throws -> Bool {
         let initial = element.exists ? element.screenshot().image.cgImage.flatMap(ShellCanvas.read) : nil
         let predicate = NSPredicate { _, _ in

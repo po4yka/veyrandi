@@ -23,12 +23,14 @@
         @State private var failed = false
         @State private var costAttempt: UInt = 0
         @State private var sheet: NativeTripSheet?
+        @State private var planning = false
         private var trip: NativeOverviewTrip? { content?.value?.trips.first { $0.id == tripID } }
         var body: some View {
             NativeOverviewTripCostView(trip: trip, attempt: costAttempt) { current, loading in
                 screen(projection: current, loading: loading)
             }
             .lumenPage()
+            .sheet(isPresented: $planning) { if let trip { NativeTripCategoryPlanEditor(trip: trip) } }
             .nativeTripZoomDestination(tripID, in: zoom)
         }
 
@@ -38,7 +40,7 @@
                     if let trip {
                         Section { NativeOverviewContextCover(trip: trip, today: today).listRowInsets(EdgeInsets()) }
                         facts(trip, projection: projection, loading: loading)
-                        NativeTripCategoryPlanSection(trip: trip)
+                        NativeTripCategoryPlanSection(trip: trip, editing: $planning)
                         sources(trip, projection: projection)
                         NativeTripTravelSection(trip: trip) { sheet = $0 }
                         NativeTripBalanceSection(trip: trip) { sheet = $0 }

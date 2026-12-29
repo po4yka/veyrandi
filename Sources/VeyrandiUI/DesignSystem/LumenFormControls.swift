@@ -55,6 +55,7 @@
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("native.sheet.title")
         }
     }
 

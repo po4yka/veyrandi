@@ -27,6 +27,7 @@
         @State var invalid = false
         @State var askDiscard = false
         @State private var initial: NativePlanningDraftContent?
+        @State private var choosingEnvelope = false
         @State var nameDisplay = NativeRetainedNameInput()
         @FocusState var focused: String?
         @State var typedFields: Set<String> = []
@@ -72,6 +73,11 @@
                     }
                 }
                 .lumenSheetTitle(input.original == nil ? "New budget" : "Edit budget")
+                .modifier(
+                    NativeBudgetEnvelopeChooser(
+                        choosing: $choosingEnvelope, envelopes: $input.envelopes, texts: $envelopeTexts,
+                        focused: $focused)
+                )
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy || removeLocked) { dismiss() }
@@ -200,7 +206,7 @@
         @ViewBuilder var draftSections: some View {
             NativeBudgetEnvelopeSection(
                 envelopes: $input.envelopes, texts: $envelopeTexts, focused: $focused,
-                typedFields: $typedFields, reasons: saveReasons.mapValues(\.row)
+                typedFields: $typedFields, reasons: saveReasons.mapValues(\.row), choosing: $choosingEnvelope
             )
             .disabled(busy || prepared != nil)
             if let warnings {
