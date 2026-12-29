@@ -8,6 +8,8 @@ paths:
   - Sources/VeyrandiApplication/Statistics
   - Sources/VeyrandiIntegrations/Statistics
   - Sources/VeyrandiApplication/Overview/NativeOverviewMonthChange.swift
+  - Sources/VeyrandiPresentation/Charts/NativeOverviewFlowBands.swift
+  - Sources/VeyrandiUI/CashFlowCharts
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthAnswers.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthChangePage.swift
   - Sources/VeyrandiUI/Catalog/PayeesAndRules/NativePayeeRuleList.swift
@@ -1059,6 +1061,19 @@ equivalent lists and original-record navigation.
 #### Scenario: Select and inspect a day
 - **WHEN** the user selects a covered day by touch or the accessible selection control
 - **THEN** the readout shows that day's exact amount and categories, Show operations opens its source records, and Clear selection restores the period readout
+
+#### Scenario: Income on a day with a date label
+- **WHEN** a day with recorded income has a date label on the axis of Over time
+- **THEN** the income dot and the complete label are visible, with the label below the dot
+
+#### Scenario: Flow in a right-to-left language
+- **WHEN** Flow shows in a right-to-left language
+- **THEN** Income is at the right edge, the parts are at the left edge, and one band joins Income to each part that has an amount
+
+#### Scenario: Open the smaller categories
+- **WHEN** the user taps Other in Flow
+- **THEN** one page with the title "Other" shows the period, the total of the group, and the records of the group
+- **AND** with hidden amounts the page shows no total
 
 #### Scenario: Flow and an overspending period
 - **WHEN** recorded expense exceeds income and the user selects Flow

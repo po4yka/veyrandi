@@ -42,7 +42,8 @@ columns of
 the 2026-10-04 decision, because one salary day flattened every other column. A
 dashed rule marks the average expense per covered day, with an "avg" capsule in the
 label gutter. The columns are thin capsules (the column rule below). A dot in the positive color
-under the baseline marks each day with recorded income. The days after today show a
+under the baseline marks each day with recorded income; the date labels are below
+the dots. The days after today show a
 short track stub only and cannot be selected. When the largest day is more than
 twice the next largest day, the scale fits the next largest day. The largest column
 reaches the top of the plot with a break and shows its amount. The readout above the

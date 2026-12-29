@@ -17,6 +17,7 @@ public struct NativeOverviewFlowBands: View {
     var shown: Int?
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.layoutDirection) private var direction
 
     public init(
         anchors: [Int: Anchor<CGRect>], weights: [Double], source: Color,
@@ -43,13 +44,13 @@ public struct NativeOverviewFlowBands: View {
     public var body: some View {
         GeometryReader { geometry in
             if let anchor = anchors[0] {
-                let start = geometry[anchor]
+                let start = leading(geometry[anchor], width: geometry.size.width)
                 let total = weights.reduce(0, +)
                 ForEach(weights.indices, id: \.self) { index in
                     if total > 0, weights[index] > 0, let target = anchors[index + 1] {
                         let top = start.minY + start.height * CGFloat(weights.prefix(index).reduce(0, +) / total)
                         let bottom = top + start.height * CGFloat(weights[index] / total)
-                        let end = geometry[target]
+                        let end = leading(geometry[target], width: geometry.size.width)
                         let shape = band(source: start, top: top, bottom: bottom, target: end)
                         shape.fill(
                             Lumen.flowBand(
@@ -70,6 +71,11 @@ public struct NativeOverviewFlowBands: View {
             }
         }
         .accessibilityHidden(true).allowsHitTesting(false)
+    }
+
+    private func leading(_ rect: CGRect, width: CGFloat) -> CGRect {
+        guard direction == .rightToLeft else { return rect }
+        return CGRect(x: width - rect.maxX, y: rect.minY, width: rect.width, height: rect.height)
     }
 
     private func color(at index: Int) -> Color {

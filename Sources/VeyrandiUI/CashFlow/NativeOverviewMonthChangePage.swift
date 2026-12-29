@@ -32,9 +32,9 @@
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(
                         Text(verbatim: NativeOverviewMonthText.change(month, locale: locale, spoken: true)))
-                NativeOverviewMonthTotal(
+                NativeOverviewRecordsTotal(
                     period: month.comparisonPeriod, total: month.previousTotal, estimated: month.estimates.previous)
-                NativeOverviewMonthTotal(
+                NativeOverviewRecordsTotal(
                     period: month.period, total: month.total, estimated: month.estimates.current)
             }
         }
@@ -171,25 +171,6 @@
         }
     }
 
-    private struct NativeOverviewMonthTotal: View {
-        let period: FinancialDateRange
-        let total: ExactQuantity?
-        let estimated: Bool
-        @Environment(\.locale) private var locale
-
-        var body: some View {
-            LabeledContent {
-                if let money = OverviewPresentation.money(total) {
-                    OverviewAmount(money: money, estimated: estimated)
-                } else {
-                    Text.shell("Unavailable").foregroundStyle(OverviewColors.secondaryLabel)
-                }
-            } label: {
-                Text(verbatim: OverviewPresentation.period(period, locale: locale))
-            }
-        }
-    }
-
     struct NativeOverviewMonthChangeRecords: View {
         let month: NativeOverviewMonthChange
         let category: NativeOverviewMonthChange.Category
@@ -225,7 +206,7 @@
             }
             .sorted(by: NativeTransactionQuery.newestFirst)
             return Section {
-                if !hidden { NativeOverviewMonthTotal(period: period, total: total, estimated: estimated) }
+                if !hidden { NativeOverviewRecordsTotal(period: period, total: total, estimated: estimated) }
                 ForEach(events, id: \.id) { event in
                     NavigationLink(
                         value: ShellRoute.transactionEvent(

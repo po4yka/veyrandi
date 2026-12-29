@@ -20,7 +20,10 @@ final class NativeAnalyticsRootTests: XCTestCase {
         let bars = [app.tabBars.firstMatch]
         func clear() -> Bool {
             guard element.exists, element.isHittable else { return false }
-            let top = bars.filter { $0.exists && !$0.frame.isEmpty }.map(\.frame.minY).min() ?? .infinity
+            let window = app.windows.firstMatch.frame
+            let top =
+                bars.filter { $0.exists && !$0.frame.isEmpty && $0.frame.minY > window.midY }.map(\.frame.minY).min()
+                ?? window.maxY
             return element.frame.maxY <= top
         }
         for _ in 0..<15 {
@@ -265,6 +268,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         back(in: app)
         XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
         assertTheChartSelectsADayAndKeepsThePage(in: app)
+        assertTheSmallerCategoriesOpenOnePage(in: app)
         back(in: app)
         XCTAssertTrue(
             app.shellElement("native.analytics.report.cashFlow").waitForExistence(timeout: shellTimeout),
@@ -286,6 +290,19 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(
             app.shellElement("native.analytics.cashFlow").exists, "A hold and a drag do not close the pushed page.")
         XCTAssertNotEqual(day.value as? String, tapped, "The drag moves the selection.")
+    }
+
+    private func assertTheSmallerCategoriesOpenOnePage(in app: XCUIApplication) {
+        let flow = app.segmentedControls["native.overview.mode"].buttons["Flow"]
+        for _ in 0..<5 where !flow.isHittable { app.swipeDown() }
+        flow.tap()
+        let other = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Other, ")).firstMatch
+        reveal(other, in: app)
+        other.tap()
+        XCTAssertTrue(app.navigationBars["Other"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.overview.sources.total").label.contains("118.00"))
+        back(in: app)
+        XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
     }
 
     func testStoryCashFlowLinkMovesTheScopeToTheStoryMonth() {
