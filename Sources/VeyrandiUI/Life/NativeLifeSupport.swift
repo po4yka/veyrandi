@@ -203,10 +203,10 @@
                     if text.isEmpty {
                         Text.shell(title).foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                     }
-                    field { Text(verbatim: "") }.accessibilityLabel(Text.shell(title))
+                    field { Text(verbatim: "").foregroundStyle(Lumen.secondaryInk) }
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .accessibilityLabel(Text.shell(title))
                 }
-                .contentShape(Rectangle())
-                .onTapGesture { focused = true }
             } else {
                 field { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
             }
@@ -220,9 +220,10 @@
                         if let replacement = display.replace(value, hidden: hidden, focused: focused) {
                             text = replacement
                         }
-                    }),
-                label: prompt
-            )
+                    })
+            ) {
+                prompt()
+            }
             .fieldKeyboard(keyboard)
             .focused($focused)
             .onChange(of: focused) { display.reset() }
