@@ -49,6 +49,7 @@ struct MacLedgerWindow: View {
     @State var capitalSelection = MacCapitalSelection()
     @State var widgetLink: SystemSurfaceLink?
     @State var selectedUnit: EntityID<AccountUnit>?
+    @State private var tripSheet: MacTripSheet?
 
     var body: some View {
         commandWindow
@@ -69,6 +70,11 @@ struct MacLedgerWindow: View {
             .sheet(isPresented: $converter) {
                 MacConverter(ledger: ledger).modifier(MacSheetPrivacy())
             }
+            .sheet(item: $tripSheet) { item in
+                MacTripEditor(ledger: ledger, edit: item.edit, request: item.request, saved: item.saved)
+                    .modifier(MacSheetPrivacy())
+            }
+            .environment(\.macTripSheet, $tripSheet)
             .sheet(item: $capture) { request in
                 if let source = ledger.session {
                     MacCapture(ledger: ledger, source: source, start: request, account: selectedUnit)

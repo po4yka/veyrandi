@@ -8,7 +8,7 @@ struct MacTrips: View {
     let request: MacReport.Request
     let showRecords: MacShowRecords
     @State private var selected: UUID?
-    @State private var editor: MacTripEdit?
+    @Environment(\.macTripSheet) private var sheet
     @State private var includeClosed = false
     @State private var search = ""
     @State private var failed = false
@@ -24,22 +24,22 @@ struct MacTrips: View {
                 ContentUnavailableView("Unavailable", systemImage: "suitcase")
             }
         }
-            .sheet(item: $editor) { edit in
-                MacTripEditor(ledger: ledger, edit: edit, request: request) { selected = $0 }
-                    .modifier(MacSheetPrivacy())
+        .confirmationDialog(
+            "Remove this trip and keep its records?",
+            isPresented: Binding(
+                get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing
+        ) { edit in
+            Button("Remove", role: .destructive) {
+                Task { failed = !(await ledger.saveTrip(nil, replacing: edit)) }
             }
-            .confirmationDialog(
-                "Remove this trip and keep its records?",
-                isPresented: Binding(
-                    get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing
-            ) { edit in
-                Button("Remove", role: .destructive) {
-                    Task { failed = !(await ledger.saveTrip(nil, replacing: edit)) }
-                }
-            }
-            .alert("The book changed. Review the latest data and try again.", isPresented: $failed) {
-                Button("Reload Overview settings") { Task { await ledger.loadDashboard() } }
-            }
+        }
+        .alert("The book changed. Review the latest data and try again.", isPresented: $failed) {
+            Button("Reload Overview settings") { Task { await ledger.loadDashboard() } }
+        }
+    }
+
+    private func open(_ edit: MacTripEdit) {
+        sheet?.wrappedValue = MacTripSheet(edit: edit, request: request) { selected = $0 }
     }
 
     @ViewBuilder private func table(_ value: NativeOverviewState, read: FinancialEngineRead) -> some View {
@@ -50,14 +50,14 @@ struct MacTrips: View {
             TextField("Search", text: $search).frame(maxWidth: 280)
             Toggle("Include closed trips", isOn: $includeClosed)
             Spacer()
-            Button("New trip or event", systemImage: "plus") { editor = .init(value: value, read: read, trip: nil) }
+            Button("New trip or event", systemImage: "plus") { open(.init(value: value, read: read, trip: nil)) }
                 .disabled(!ledger.canSave).accessibilityIdentifier("newTrip")
         }
         if value.trips.isEmpty {
             ContentUnavailableView {
                 Label("No trips or events yet", systemImage: "suitcase")
             } actions: {
-                Button("New trip or event") { editor = .init(value: value, read: read, trip: nil) }
+                Button("New trip or event") { open(.init(value: value, read: read, trip: nil)) }
                     .disabled(!ledger.canSave)
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
@@ -78,7 +78,7 @@ struct MacTrips: View {
                 let edit = MacTripEdit(value: value, read: read, trip: trip)
                 VStack {
                     HStack {
-                        Button("Edit") { editor = edit }.disabled(trip.isClosed)
+                        Button("Edit") { open(edit) }.disabled(trip.isClosed)
                         Button(trip.isClosed ? "Reopen" : "Close trip or event") {
                             guard let next = trip.togglingClosedIfAvailable() else { failed = true; return }
                             Task { failed = !(await ledger.saveTrip(next, replacing: edit)) }
@@ -99,6 +99,17 @@ struct MacTrips: View {
             if !ids.contains(where: { $0 == selected }) { selected = ids.first }
         }
     }
+}
+
+struct MacTripSheet: Identifiable {
+    let edit: MacTripEdit
+    let request: MacReport.Request
+    let saved: (UUID) -> Void
+    var id: UUID { edit.id }
+}
+
+extension EnvironmentValues {
+    @Entry var macTripSheet: Binding<MacTripSheet?>?
 }
 
 struct MacTripEdit: Identifiable {
