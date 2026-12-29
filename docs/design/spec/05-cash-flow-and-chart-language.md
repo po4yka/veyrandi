@@ -410,7 +410,8 @@ records and indicate missing or stale valuation/rate inputs.
   with digits of equal width. **Owner decision (2026-11-08):** no merchant
   logos in the first release; this replaces the logo disc of the decision of
   2026-10-07. Every item shows the category glyph in the on-identity color on a
-  disc in the category color (section 9). The ring of a planned occurrence stays in
+  disc in the category color (section 9); a subscription of a known service shows
+  its service mark there (section 2). The ring of a planned occurrence stays in
   the list rows. Today shows its number in the on-tint color on the tint pill. Days
   outside the month stay muted and empty. The selected day has a keyline in the
   label color, 1.5 pt wide (2 pt with Increase Contrast). Move this line when

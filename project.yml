@@ -151,9 +151,11 @@ targets:
           - SurfacePreviews.swift
           - TripLiveActivity.swift
       - Sources/VeyrandiPresentation/VeyrandiTypography.swift
+      - Sources/VeyrandiPresentation/Marks/NativeServiceGlyph.swift
       - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
       - Sources/VeyrandiPresentation/Resources/Colors.xcassets
       - Sources/VeyrandiPresentation/Resources/Symbols.xcassets
+      - Sources/VeyrandiPresentation/Resources/ServiceMarks.json
       - Sources/VeyrandiPresentation/Resources/Fonts
       - Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt
     dependencies:
@@ -271,9 +273,11 @@ targets:
       - path: Widgets
         excludes: [Info.plist]
       - Sources/VeyrandiPresentation/VeyrandiTypography.swift
+      - Sources/VeyrandiPresentation/Marks/NativeServiceGlyph.swift
       - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
       - Sources/VeyrandiPresentation/Resources/Colors.xcassets
       - Sources/VeyrandiPresentation/Resources/Symbols.xcassets
+      - Sources/VeyrandiPresentation/Resources/ServiceMarks.json
       - Sources/VeyrandiPresentation/Resources/Fonts
       - Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt
     dependencies:
@@ -470,9 +474,11 @@ targets:
       - path: Widgets
         excludes: [Info.plist, VeyrandiWidgetBundle.swift, VeyrandiWidgets.entitlements, PrivacyInfo.xcprivacy, InfoPlist.xcstrings]
       - Sources/VeyrandiPresentation/VeyrandiTypography.swift
+      - Sources/VeyrandiPresentation/Marks/NativeServiceGlyph.swift
       - Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift
       - Sources/VeyrandiPresentation/Resources/Colors.xcassets
       - Sources/VeyrandiPresentation/Resources/Symbols.xcassets
+      - Sources/VeyrandiPresentation/Resources/ServiceMarks.json
       - Sources/VeyrandiPresentation/Resources/Fonts
       - Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt
     dependencies:
