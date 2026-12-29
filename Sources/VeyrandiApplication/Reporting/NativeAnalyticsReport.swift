@@ -159,6 +159,7 @@ public struct NativeAnalyticsReport: Hashable, Sendable {
     public var hasUndatedRecords: Bool { gaps.contains { $0.hasPrefix("report-date:") } }
     public let life: NativeLifeTimeReportParts
     public let holdsImported: Bool
+    public let timeline: NativeAnalyticsSpendingTimeline
 }
 
 public enum NativeAnalyticsProjection {
@@ -191,7 +192,20 @@ public enum NativeAnalyticsProjection {
             missingRateRows: complete
                 ? [] : report.rows.filter { $0.value == nil && ($0.income || $0.expense || $0.refund) },
             life: .init(report: report),
-            holdsImported: report.holdsImported)
+            holdsImported: report.holdsImported,
+            timeline: .init(
+                isInProgress: input.filter.period == nil && input.scope.status(today: input.today) == .inProgress,
+                current: report, earlier: earlier(input)))
+    }
+
+    private static func earlier(_ input: NativeAnalyticsInput) throws -> FinancialReport? {
+        guard input.filter.period == nil, input.scope.status(today: input.today) != .upcoming,
+            input.scope.period.start.year > 1
+        else { return nil }
+        return try report(
+            input, period: input.scope.stepped(by: -1).period,
+            selection: input.filter.selection(in: input.read.ledger.spaceID)
+        ).value
     }
 
     private static func report(

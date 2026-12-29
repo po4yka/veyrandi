@@ -44,12 +44,18 @@ extension XCTestCase {
 
     func revealInSheet(_ element: XCUIElement, in app: XCUIApplication, upward: Bool = false) {
         let form = app.collectionViews["native.purchases.inputForm"]
+        let done = app.buttons["native.purchases.check.price.done"].firstMatch
+        if done.exists {
+            _ = pollUntil(timeout: 3, holding: 3) {
+                let keyboard = app.keyboards.firstMatch
+                return keyboard.exists && keyboard.frame.intersects(app.windows.firstMatch.frame)
+            }
+        }
         revealInForm(element, in: form, upward: upward, attempts: 20, horizontalPosition: 0.02) {
             var visible = app.windows.firstMatch.frame
             if let keyboard = try? app.keyboards.firstMatch.snapshot(), keyboard.frame.intersects(visible) {
                 visible.size.height = keyboard.frame.minY - visible.minY
             }
-            let done = app.buttons["native.purchases.check.price.done"].firstMatch
             if let bar = try? done.snapshot(), bar.frame.intersects(visible) {
                 visible.size.height = bar.frame.minY - visible.minY
             }

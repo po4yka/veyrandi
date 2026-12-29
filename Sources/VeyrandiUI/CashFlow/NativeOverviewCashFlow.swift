@@ -132,16 +132,19 @@
 
         @ViewBuilder private var listLink: some View {
             if mode == .overTime {
-                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .days(.month))) {
-                    Text.shell("Show days as a list")
-                }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.days")
+                link("Show days as a list", to: .days(.month)).accessibilityIdentifier("native.overview.days")
             } else {
-                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowList)) {
-                    Text.shell("Show flow as a list")
-                }
-                .buttonStyle(.actionCapsule)
+                link("Show flow as a list", to: .flowList)
             }
+        }
+
+        private func link(_ title: LocalizedStringKey, to route: OverviewRoute) -> some View {
+            Button {
+                shell.open(ledger.spaceID.overviewRoute(in: routeRoot, route))
+            } label: {
+                Text.shell(title)
+            }
+            .buttonStyle(.actionCapsule)
         }
 
     }
@@ -153,10 +156,7 @@
             let count = Text.shell("\(snapshot.days.first { $0.date == day }?.eventIDs.count ?? 0) records")
                 .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             let buttons = Group {
-                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day))) {
-                    Text.shell("Show operations")
-                }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.day.records")
+                link("Show operations", to: .dayRecords(day)).accessibilityIdentifier("native.overview.day.records")
                 Button {
                     selected = nil
                 } label: {

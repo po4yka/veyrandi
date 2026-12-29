@@ -1,6 +1,7 @@
 #if canImport(UIKit)
     import Testing
     import UIKit
+    import VeyrandiApplication
     import VeyrandiPresentation
 
     @testable import VeyrandiUI
@@ -23,6 +24,17 @@
                 Issue.record("No symbol for \(command)"); return
             }
             #expect(UIImage(systemName: name) != nil, "No symbol \(name)")
+        }
+
+        @Test("Every row icon loads", arguments: SettingsIcon.allCases)
+        func rowIconLoads(icon: SettingsIcon) {
+            let image = UIImage(named: icon.rawValue, in: .presentation, with: nil)
+            #expect(image?.isSymbolImage == true, "No symbol \(icon.rawValue)")
+        }
+
+        @Test("Every release note has a row icon", arguments: NativeReleaseNotes.catalog.values.flatMap { $0 })
+        func releaseNoteHasRowIcon(note: NativeReleaseNote) {
+            #expect(SettingsIcon(rawValue: note.symbol) != nil, "No row icon \(note.symbol)")
         }
 
         @Test("Each data-path glyph loads", arguments: [NativeDataPath.device, .cloud])

@@ -247,7 +247,8 @@
                 ForEach(Array(facts.enumerated()), id: \.offset) { _, item in
                     VStack(alignment: .leading, spacing: 4) {
                         NativeIncomeFactText(fact: item.fact, table: item.table)
-                        Text(verbatim: "\(item.table.source.localizedPublisher(in: locale)), \(item.table.year)")
+                        let year = item.table.year.formatted(.number.grouping(.never).locale(locale))
+                        Text(verbatim: "\(item.table.source.localizedPublisher(in: locale)), \(year)")
                             .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         Button {
                             Task { await session.retain(item.fact, from: item.table) }

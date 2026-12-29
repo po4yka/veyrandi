@@ -15,7 +15,8 @@
                     ForEach(value.facts.sorted { $0.savedAt > $1.savedAt }) { fact in
                         VStack(alignment: .leading, spacing: 4) {
                             NativeIncomeFactText(fact: fact.fact, source: fact.source, geography: fact.geography)
-                            Text(verbatim: "\(fact.source.localizedPublisher(in: locale)), \(fact.year)")
+                            let year = fact.year.formatted(.number.grouping(.never).locale(locale))
+                            Text(verbatim: "\(fact.source.localizedPublisher(in: locale)), \(year)")
                                 .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             let time = fact.savedAt.formatted(
                                 Date.FormatStyle(date: .abbreviated, time: .omitted).shown(in: locale))

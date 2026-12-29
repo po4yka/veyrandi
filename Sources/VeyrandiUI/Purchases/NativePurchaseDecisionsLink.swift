@@ -32,7 +32,7 @@
                     }
                     figures(purchases)
                     NavigationLink(value: route) {
-                        NativePlanningLinkLabel(title: "Purchase decisions", symbol: "cart") {
+                        NativePlanningLinkLabel(title: "Purchase decisions", icon: .decisions) {
                             if pending > 0 { Text.shell("Wallet payments to review: \(pending)") }
                         }
                     }

@@ -29,6 +29,10 @@ the decisions here. Each entry names the file that holds the code.
 
 - The legend does not fit one line of the 140-point column. The income key takes its own line. (`Widgets/CashFlowWidget.swift`)
 
+### Larger text
+
+- `SurfaceFittedRows` measures the rows only above the Large text size. At Large and below, the rows use a part of the content margins, so a measurement would remove a row that the design shows. (`Widgets/SurfaceParts.swift`)
+
 ### Live Activity
 
 - The host app projects the trip content for privacy before it submits it to the Live Activity. (`Widgets/Shared/TripActivityAttributes.swift`)

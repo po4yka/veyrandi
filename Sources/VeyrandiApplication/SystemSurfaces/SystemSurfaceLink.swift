@@ -9,6 +9,7 @@ public enum SystemSurfaceLink: Hashable, Sendable {
     case capital(spaceID: UUID)
     case accounts(spaceID: UUID)
     case account(spaceID: UUID, unitID: UUID)
+    case goal(spaceID: UUID, goalID: UUID)
     case trip(spaceID: UUID, tripID: UUID)
     case record(spaceID: UUID, eventID: UUID)
     case subscription(spaceID: UUID, subscriptionID: UUID)
@@ -33,6 +34,7 @@ public enum SystemSurfaceLink: Hashable, Sendable {
             case .capital(let space): ("capital", space, nil)
             case .accounts(let space): ("accounts", space, nil)
             case .account(let space, let id): ("account", space, id)
+            case .goal(let space, let id): ("goal", space, id)
             case .trip(let space, let id): ("trip", space, id)
             case .record(let space, let id): ("record", space, id)
             case .subscription(let space, let id): ("subscription", space, id)
@@ -92,6 +94,7 @@ public enum SystemSurfaceLink: Hashable, Sendable {
         case ("/capital", nil): self = .capital(spaceID: space)
         case ("/accounts", nil): self = .accounts(spaceID: space)
         case ("/account", let id?): self = .account(spaceID: space, unitID: id)
+        case ("/goal", let id?): self = .goal(spaceID: space, goalID: id)
         case ("/trip", let id?): self = .trip(spaceID: space, tripID: id)
         case ("/record", let id?): self = .record(spaceID: space, eventID: id)
         case ("/subscription", let id?): self = .subscription(spaceID: space, subscriptionID: id)
@@ -114,5 +117,45 @@ public enum SystemSurfaceLink: Hashable, Sendable {
             let year = Int(parts[0]), let month = Int(parts[1])
         else { return nil }
         return FinancialDate(checkedYear: year, month: month, day: 1)
+    }
+}
+
+public struct SystemSurfaceSearchName: Hashable, Sendable {
+    public enum Kind: Hashable, Sendable { case account, goal }
+
+    public let kind: Kind
+    public let name: String
+    public let link: SystemSurfaceLink
+
+    public init(kind: Kind, name: String, link: SystemSurfaceLink) {
+        self.kind = kind
+        self.name = name
+        self.link = link
+    }
+}
+
+public enum SystemSurfaceSearchNames {
+    public static func names(of book: LedgerBook, amountsHidden: Bool) -> [SystemSurfaceSearchName] {
+        let space = book.spaceID.rawValue
+        var accounts: Set<EntityID<Account>> = []
+        let units = book.units.compactMap { unit -> SystemSurfaceSearchName? in
+            guard unit.metadata.state.isActive, accounts.insert(unit.account.id).inserted,
+                let account = book.accounts.first(where: { $0.id == unit.account.id }),
+                account.metadata.state.isActive
+            else { return nil }
+            return .init(
+                kind: .account, name: account.name, link: .account(spaceID: space, unitID: unit.id.rawValue))
+        }
+        let goals = book.planning.goals.compactMap { goal -> SystemSurfaceSearchName? in
+            guard goal.metadata.state.isActive,
+                let target = book.planning.targets.first(where: { $0.id == goal.target.id })
+            else { return nil }
+            return .init(kind: .goal, name: target.name, link: .goal(spaceID: space, goalID: goal.id.rawValue))
+        }
+        return (units + goals).compactMap { item in
+            let name = amountsHidden ? String(item.name.map { $0.isNumber ? "•" : $0 }) : item.name
+            guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            return .init(kind: item.kind, name: name, link: item.link)
+        }
     }
 }

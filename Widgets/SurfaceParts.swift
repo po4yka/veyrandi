@@ -90,7 +90,7 @@ struct SurfaceFigurePair: View {
                     .font(VeyrandiTypography.allo(.subheadline, weight: .medium))
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
                     .privacySensitive(isSensitive)
             }
         }
@@ -98,8 +98,10 @@ struct SurfaceFigurePair: View {
 }
 
 struct SurfaceRow: View {
+    @ScaledMetric(relativeTo: .footnote) private var scale: CGFloat = 1
     let symbol: String
     var asset: String?
+    var service: NativeServiceBrand?
     var glyphColor: Color = .secondary
     var isPlanned = false
     let name: String
@@ -135,7 +137,9 @@ struct SurfaceRow: View {
             Circle().fill(.quaternary)
             if isPlanned { Circle().strokeBorder(glyphColor, lineWidth: 1.5) }
             Group {
-                if let asset {
+                if let service {
+                    NativeServiceGlyph(service: service, size: 15 * min(scale, 1.3), isGlass: false)
+                } else if let asset {
                     Image(asset, bundle: Bundle.presentation)
                 } else {
                     Image(systemName: symbol)
@@ -144,6 +148,22 @@ struct SurfaceRow: View {
             .font(VeyrandiTypography.allo(.footnote, weight: .medium)).foregroundStyle(glyphColor)
         }
         .frame(width: 26, height: 26)
+    }
+}
+
+struct SurfaceFittedRows<Content: View>: View {
+    let page: SurfacePage
+    let limit: Int
+    @ViewBuilder let content: (Int) -> Content
+
+    var body: some View {
+        if page.typeSize <= .large {
+            content(limit)
+        } else {
+            ViewThatFits(in: .vertical) {
+                ForEach((1...limit).reversed(), id: \.self) { content($0) }
+            }
+        }
     }
 }
 

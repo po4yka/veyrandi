@@ -199,6 +199,7 @@
     private struct SetupCurrencyAnswer: View {
         @Bindable var account: NativeAccountDraft
         @State private var listing = false
+        @AccessibilityFocusState private var focused: Bool
         @Environment(SetupFlow.self) private var flow
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
@@ -225,10 +226,12 @@
             }
             SetupRow(title: "All currencies", value: chosen) { listing = true }
                 .accessibilityValue(Text(verbatim: textSize.isAccessibilitySize ? name : ""))
+                .accessibilityFocused($focused)
                 .accessibilityIdentifier("native.setup.currency")
-                .sheet(isPresented: $listing) {
-                    SetupCurrencies(selected: account.currency) { account.choose($0) }
-                }
+                .sheet(
+                    isPresented: $listing, onDismiss: { focused = true },
+                    content: { SetupCurrencies(selected: account.currency) { account.choose($0) } }
+                )
             if flow.route.pages.first == .currency { SetupRestore() }
         }
     }

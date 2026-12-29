@@ -21,6 +21,7 @@ paths:
   - Sources/VeyrandiUI/Preferences/NativeLifeLine.swift
   - Sources/VeyrandiUI/Automation/NativeConnectionsPage.swift
   - Sources/VeyrandiUI/Automation/NativeChannelMap.swift
+  - Widgets/SurfaceSample.swift
 ---
 # service-models Specification
 
@@ -1536,15 +1537,15 @@ Native Add SHALL provide the chosen entry default, method chooser, manual forms,
 - **THEN** the affected route explains the denial and manual or supported file entry remains usable
 
 ### Requirement: Personal facts at first sight
-Personal facts SHALL show the values that the person has set: the money value of 1 hour, the time to financial independence, the range of the life-time estimate, and the numbers of saved facts and sources. A number that is not read SHALL NOT show as zero. The money value of 1 hour is the hourly rate itself, so it SHALL stay in money in each display unit, with the wording "$25.00 an hour". When the estimate is available and its count is on, the page SHALL start with a life line: the age today, the range from the 10th to the 90th percentile, the median, and a flag at the age of financial independence. The life line SHALL be a thread mark: solid to today and dashed after today, with a tick at each end of the range and a longer tick at the median. The pole of the flag SHALL stand at its age. The text below the line SHALL name the population and SHALL say that this is not a forecast. At an accessibility text size the rows SHALL have no symbol, and the life line and its text SHALL be below the rows of the estimate.
+Personal facts SHALL show the values that the person has set: the money value of 1 hour, the time to financial independence, the range of the life-time estimate, and the numbers of saved facts and sources. A number that is not read SHALL NOT show as zero. The money value of 1 hour is the hourly rate itself, so it SHALL stay in money in each display unit, with the wording "$25.00 an hour". When the estimate is available and its count is on, the page SHALL start with a life line: the age today, the range from the 10th to the 90th percentile, the median, and a sunrise mark at the age of financial independence. The life line SHALL be a thread mark: solid to today and dashed after today, with a tick at each end of the range and a longer tick at the median. The center of the sunrise mark SHALL be at its age. The text below the line SHALL name the population and SHALL say that this is not a forecast. At an accessibility text size the rows SHALL have no symbol, and the life line and its text SHALL be below the rows of the estimate.
 
 #### Scenario: Change the independence scenario
 - **WHEN** the person saves a higher yearly saving and returns to Personal facts
-- **THEN** the flag moves one time to the earlier age, and the row shows the new time
+- **THEN** the sunrise mark moves one time to the earlier age, and the row shows the new time
 
 #### Scenario: Hidden amounts or no estimate
 - **WHEN** amounts are hidden
-- **THEN** the line has no flag, and a row with a set value shows the hidden mark and not the money value or the time to independence
+- **THEN** the line has no sunrise mark, and a row with a set value shows the hidden mark and not the money value or the time to independence
 - **AND** with no estimate, or with the count off, the line does not show
 
 ### Requirement: Connections at first sight
@@ -2149,6 +2150,21 @@ When hidden mode or the app lock comes on, the app SHALL remove the system surfa
 - **WHEN** the person turns on the app lock while a widget shows amounts
 - **THEN** the app removes the snapshot and requests a reload of all widget timelines
 - **AND** the next render of the widget shows its name, the lock symbol, and Locked
+
+### Requirement: Widget gallery sample
+
+When the widget gallery shows a Veyrandi widget and no readable system surface snapshot exists, the widget SHALL show a sample with made-up names and amounts of the current month. The sample SHALL use the currency and the formats of the device language. Its amounts SHALL fit the currency: each amount, chart line and total SHALL be multiplied by one power of ten for the currency, such as 100 for rubles and yen and 1 for euros and dollars, so that a rent of 650 EUR shows as 65 000 RUB (owner decision 34, 2026-12-29). The factor SHALL be at most 100, so that each sample amount of a small widget fits its line in full. The sample SHALL use no exchange rate. When a readable snapshot exists, the gallery SHALL show the widget from that snapshot.
+
+#### Scenario: Gallery with an empty store
+
+- **WHEN** the app is installed and was never opened, and the person opens Add Widget > Veyrandi
+- **THEN** each widget shows sample figures, for example the budget Monthly with its amount left and its days left
+- **AND** no widget shows only grey bars or "No space yet"
+
+#### Scenario: Gallery after the first open
+
+- **WHEN** the app wrote a snapshot and the person opens the widget gallery
+- **THEN** each widget shows its state from the snapshot, such as Locked or the real figures
 
 ### Requirement: Trip Live Activity by choice
 

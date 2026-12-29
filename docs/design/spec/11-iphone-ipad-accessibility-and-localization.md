@@ -152,8 +152,9 @@ the first release; a new language enters with its translation.
     the person gives, such as Arabic-Indic digits in `ar_SA` and `ar_EG`. The
     system font draws the glyphs that Allo does not have. The app does not force
     the digits 0-9. A view gives a number to `Text` with a format, because
-    `String(_:)` always writes the digits 0-9. A calendar year uses the number
-    format with no grouping separator.
+    `String(_:)` and an interpolation in `verbatim:` text always write the digits
+    0-9. The lint rule does not see the interpolation, so a review checks it. A
+    calendar year uses the number format with no grouping separator.
   - Allo has no Hebrew letters. The system font draws them. Hebrew uses the
     digits 0-9 and the Gregorian calendar. An arrow that shows "from, then to"
     inside a sentence points left in a right-to-left language.

@@ -55,6 +55,7 @@ A personal book without accounts SHALL open the first setup. The setup SHALL ask
 - **WHEN** a person opens All currencies and types a code or a localized name
 - **THEN** the list shows the currencies that match, and a selection returns to the page with that currency
 - **AND** the All currencies row shows the code and the localized name of the selection
+- **AND** VoiceOver returns to that row and reads it
 
 #### Scenario: Change the currency
 

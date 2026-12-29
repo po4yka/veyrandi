@@ -68,9 +68,10 @@ owns the scope and platform gates.
   share strip has its rows as the legend. The trend line keeps the tinted current
   period with its heavier stroke and end dot. A list row is 34 points high. It has the glyph on a neutral circle, the name, a
   secondary line, and the amount, with no hairline. A planned item keeps its ring. A row of the
-  Upcoming widget has the glyph of its category. A subscription with no category has the
-  loop, and another item with no category has the calendar. With masked names each row has
-  the loop or the calendar, because a category glyph can tell the name.
+  Upcoming widget has the mark of its service (section 2), or the glyph of its category
+  when it has no service. A subscription with no service and no category has the loop, and
+  another item with no category has the calendar. With masked names each row has the loop or
+  the calendar, because a mark or a category glyph can tell the name.
 - Surface and color: the system widget background in both appearances, concentric
   corners, no gradient, and no glass drawn by the app. Color marks meaning only:
   category colors on glyphs, bars, and the strip, the positive color on income, the
@@ -122,7 +123,10 @@ owns the scope and platform gates.
   secondary actions stay in the app.
 - Larger text: the figure and the caption stay. A small widget drops its bar, its
   secondary figures, and its status. A list shortens to the rows that fit. Nothing
-  truncates to an unreadable fragment.
+  truncates to an unreadable fragment. At a text size above Large, a row with a
+  glyph is as tall as its text, and the list of a medium or large widget keeps at
+  least one row. The count in the caption is the count of the shown rows. The large
+  Cash flow widget adds the categories that it does not show to Other.
 - Accessibility: each widget is one VoiceOver element. Its string gives the name,
   the space, the exact figure, the caption, and the status. It also summarizes the
   chart or the list in one phrase. Each colored element keeps its text or symbol

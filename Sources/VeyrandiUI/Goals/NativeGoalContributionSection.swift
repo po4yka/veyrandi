@@ -64,7 +64,7 @@
                 } label: {
                     HStack(alignment: .center, spacing: 8) {
                         rowText(entry, book: book).foregroundStyle(Color.primary)
-                        Image(systemName: "ellipsis.circle").foregroundStyle(.tint)
+                        Image(systemName: "ellipsis").foregroundStyle(.tint)
                             .accessibilityHidden(true)
                     }
                     .contentShape(.rect)

@@ -20,11 +20,18 @@ final class NativeEntryCategoryTests: XCTestCase {
         let conflict = app.shellElement("native.entry.category.conflict")
         XCTAssertEqual(conflict.label, "“Food” isn’t available for income.")
         XCTAssertTrue(app.shellElement("native.entry.category").isHittable)
+        let reason = app.shellElement("native.entry.saveReason")
+        XCTAssertTrue(
+            reason.waitForNonExistence(timeout: shellTimeout), "The conflict is in view, so Save repeats no reason.")
         let template = app.shellElement("native.entry.saveTemplate")
         XCTAssertTrue(app.shellElement("native.entry.payee").label.contains("Payer"))
         showCoreControl(template, in: app)
         XCTAssertTrue(template.exists)
         XCTAssertFalse(template.isEnabled)
+        let form = app.shellElement("native.entry.form")
+        for _ in 0..<4 where !reason.exists { form.swipeUp() }
+        XCTAssertTrue(reason.exists, "The conflict is out of view, so Save names the reason.")
+        captureCore(app, "Entry form end with a category conflict")
         showCoreControl(kind, in: app, searchUpward: true)
         kind.tap(); app.buttons["Expense"].tap()
         XCTAssertTrue(clear.waitForNonExistence(timeout: shellTimeout))

@@ -214,22 +214,7 @@
                         selection = near == selection ? nil : near
                     }
                 )
-                .gesture(LumenGatherHold { selection = stop($0) ?? selection })
-        }
-    }
-
-    private struct LumenGatherHold: UIGestureRecognizerRepresentable {
-        let moved: (CGPoint) -> Void
-
-        func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
-            let recognizer = UILongPressGestureRecognizer()
-            recognizer.minimumPressDuration = 0.25
-            return recognizer
-        }
-
-        func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
-            guard recognizer.state == .began || recognizer.state == .changed else { return }
-            moved(context.converter.localLocation)
+                .gesture(LumenHold { selection = stop($0) ?? selection })
         }
     }
 #endif

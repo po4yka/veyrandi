@@ -14,7 +14,7 @@
         var body: some View {
             if life != nil {
                 NavigationLink(value: ShellRoute.plans(root: .planning, spaceID: ledger.spaceID.rawValue)) {
-                    NativePlanningLinkLabel(title: "Plans", symbol: "map", count: count) {}
+                    NativePlanningLinkLabel(title: "Plans", icon: .plans, count: count) {}
                 }
                 .accessibilityIdentifier("native.plans.open")
             }

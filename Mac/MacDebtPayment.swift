@@ -22,8 +22,8 @@ struct MacDebtPayment: View {
 
     var body: some View {
         MacCapitalForm(
-            review: review, complete: account != nil && !needsConsent, prepare: { prepare(confirmed: false) }
-        ) { fields }
+            review: review, complete: account != nil && !needsConsent, prepare: { prepare(confirmed: false) },
+            fields: { fields })
     }
 
     @ViewBuilder private var fields: some View {

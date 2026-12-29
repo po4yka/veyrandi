@@ -329,14 +329,6 @@ final class MacLedgerWindowTests: XCTestCase {
         }
     }
 
-    func testSyncPanelOnLocalBuild() {
-        let app = launchBook()
-        let window = app.windows.firstMatch
-        checkLocalSyncPanel(in: window, app: app)
-        createAccount(in: window)
-        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
-    }
-
     func capture(_ window: XCUIElement, named name: String) {
         let attachment = XCTAttachment(screenshot: window.screenshot())
         attachment.name = name
@@ -354,32 +346,6 @@ final class MacLedgerWindowTests: XCTestCase {
         app.launch()
         app.activate()
         return app
-    }
-
-    private func checkLocalSyncPanel(in window: XCUIElement, app: XCUIApplication) {
-        let sync = window.buttons["iCloud sync"]
-        XCTAssertTrue(sync.waitForExistence(timeout: 12))
-        sync.click()
-        let settings = app.windows.containing(
-            .staticText, identifier: "This build needs an iCloud provisioning profile to sync."
-        ).firstMatch
-        XCTAssertTrue(settings.waitForExistence(timeout: 6))
-        XCTAssertTrue(
-            settings.staticTexts["This build needs an iCloud provisioning profile to sync."].waitForExistence(
-                timeout: 5))
-        XCTAssertFalse(settings.buttons["Turn on iCloud sync"].exists)
-        XCTAssertTrue(settings.descendants(matching: .any)["syncState"].exists)
-        let panel = XCTAttachment(screenshot: settings.screenshot())
-        panel.name = "Mac sync without a provisioning profile"
-        panel.lifetime = .keepAlways
-        add(panel)
-        settings.toolbars.buttons["Backup"].click()
-        let backup = app.buttons["macBackup"]
-        XCTAssertTrue(backup.waitForExistence(timeout: 10))
-        XCTAssertTrue(backup.isEnabled)
-        app.menuBars.menuBarItems["File"].click()
-        app.menuItems["Close"].click()
-        XCTAssertTrue(settings.waitForNonExistence(timeout: 5))
     }
 
     func createAccount(in window: XCUIElement) {

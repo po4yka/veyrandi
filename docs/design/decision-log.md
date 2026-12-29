@@ -550,6 +550,21 @@ several screens got new drawings at the same time ([section 9](spec/09-visual-sy
 Owner decision (2026-12-24): the AI analysis row in the root of Settings has a drawn icon in place of the Thinking Orb.
 The orb stays the AI mark in each other place ([section 7](spec/07-reports-facts-and-ai-dialogue.md)).
 
+Owner decision (2026-12-24): the Categories report gets a new visualization in place of the share strip of 2026-11-11.
+The strip stays in the Categories block of Overview. The report now answers three questions: where the money went, on
+which days, and what changed from the earlier period. The owner asked for a richer screen in the thread language and did
+not select the form, so the form is a design default until the owner accepts it ([section 5](spec/05-cash-flow-and-chart-language.md),
+[section 10](spec/10-motion-and-feedback.md), [requirement](../specs/app-shell.md)). Three forms ran in SwiftUI with the
+example book:
+
+- The cloth, selected: one mark shows the total, the categories, the days, and the earlier period, and one touch selects a
+  category or moves the end of the period.
+- One cumulative line in each row: it shows the earlier period of each category, but each line has its own scale and no
+  mark shows the total.
+- A grid of days and categories: it shows the days only and repeats the rows.
+
+The threads stay in the ink color, as in the spectrum (2026-12-21). A form with threads in the category colors also ran.
+
 Owner decision (2026-12-24): "Welcome with choice. One screen: own data or example; the life-time form moves to the
 end of setup". The first launch opens a welcome, not the example. The owner compared three SwiftUI variants on the
 Simulator, in light, in dark, and at the largest text size: a drawn thread, a card with example amounts, and two cards
@@ -622,6 +637,12 @@ icons; the bus stays a side view. One object has one drawing, and one action has
 Add sheet and of the menus keep SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [section 16](spec/16-widgets.md), [iconography](../iconography.md)).
 
+The same approval covers the rows of Planning, Connections, Personal facts, batch edit, and What's new: each row has a
+glass thread in the label color, in place of a gray system symbol. A new object has a drawing in `row-symbols/`; an
+object that is also a category uses the category drawing, so the setup guides are the book and purchases and access is the
+shopping bag. The map of Connections and the life line of Personal facts show the drawings of the rows below them. The page
+Shortcuts and Siri keeps SF Symbols, because its rows are App Intents.
+
 Owner decision (2026-12-25): the mark of a subscription is the Veyrandi drawing of the current official logo of its
 service, and about 300 services get a drawing. The owner saw the app screens with four forms of the mark and answered:
 "use our interpretation (in our design) of the current official logos of the services". A service with no drawing keeps
@@ -645,6 +666,12 @@ direction, asked for a check of the corrections in the app, and then said "Вн�
 
 The names of the four palettes stay.
 
+Owner decision (2026-12-25): the marks of the cloth fill its plot. The owner found too much empty space in it. The
+plot had space for the days that did not come, for months before the first record, and for the earlier period after the
+compared days, and a selected category kept the scale of the total. The plot now covers the counted days, a selected
+category has its own scale, and a plain fill shows the difference below the earlier line. A version that kept the other
+categories dim behind the selected one was noisy and is not used ([section 5](spec/05-cash-flow-and-chart-language.md)).
+
 Owner decision (2026-12-25): the Mac Settings window has seven native tabs: General, Space, Currencies, Notifications,
 iCloud sync, Backup, and Connections. The Settings window uses "space", as iPhone does
 ([section 17](spec/17-mac.md#settings)).
@@ -658,3 +685,8 @@ Owner decision (2026-12-26): separate versions of the app icon for the Debug, be
 blueprint style of the examples that the owner sent. The colors, the badge texts, and the outline width are design
 defaults. The bright paper is for these builds only; the palette rules of the primary and the alternate icons stay
 ([section 3](spec/03-information-architecture.md), [requirement](../specs/application-icon.md)).
+
+## 2026-12-29
+
+Owner decision (2026-12-29): a row of the Upcoming widget shows the service mark of its subscription, as the app does.
+With masked names the row shows no service ([section 16](spec/16-widgets.md)).

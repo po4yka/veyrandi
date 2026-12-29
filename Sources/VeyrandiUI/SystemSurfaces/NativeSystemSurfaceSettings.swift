@@ -103,4 +103,20 @@
                 })
         }
     }
+
+    struct NativeSearchNamesSettings: View {
+        @Bindable var session: NativeSystemSurfaceSession
+
+        var body: some View {
+            Section {
+                Toggle(isOn: $session.preferences.searchNames) {
+                    Text.shell("Show names in Search")
+                }
+                .accessibilityIdentifier("native.settings.searchNames")
+            } footer: {
+                Text.shell(
+                    "Account and goal names, with no amounts. Not shown while “Require authentication” is on.")
+            }
+        }
+    }
 #endif

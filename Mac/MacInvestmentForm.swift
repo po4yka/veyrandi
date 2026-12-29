@@ -23,7 +23,7 @@ struct MacInvestmentForm: View {
     private var read: FinancialEngineRead { review.edit.source }
 
     var body: some View {
-        MacCapitalForm(review: review, prepare: { review.prepare(checking: issue, prepare) }) { fields }
+        MacCapitalForm(review: review, prepare: { review.prepare(checking: issue, prepare) }, fields: { fields })
     }
 
     @ViewBuilder private var fields: some View {
@@ -68,7 +68,7 @@ struct MacInvestmentForm: View {
         TextField("Symbol (optional)", text: $symbol)
         TextField("Unit name", text: $unitName)
         Stepper(value: $precision, in: 0...38) {
-            LabeledContent("Decimal places", value: String(precision))
+            LabeledContent("Decimal places", value: precision, format: .number)
         }
     }
 

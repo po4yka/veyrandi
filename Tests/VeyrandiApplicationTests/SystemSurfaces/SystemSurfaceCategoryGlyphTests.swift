@@ -22,7 +22,7 @@ struct SystemSurfaceCategoryGlyphTests {
         #expect(row.icon == nil)
     }
 
-    @Test func anUpcomingRowCarriesTheGlyphOfItsCategoryUntilNamesAreMasked() throws {
+    @Test func anUpcomingRowCarriesItsCategoryAndItsServiceUntilNamesAreMasked() throws {
         let fixture = try SystemSurfaceFixture()
         let home = try stored("Home", icon: .house, in: fixture)
         let sport = try stored("Sport", icon: .dumbbell, in: fixture)
@@ -30,6 +30,7 @@ struct SystemSurfaceCategoryGlyphTests {
             spaceID: fixture.space, accounts: [fixture.pace.account], units: [fixture.pace.unit],
             events: [try rent(home, in: fixture)], catalog: .init(categories: [home, sport]),
             planning: .init(subscriptions: [
+                try subscription("Films", day: 27, category: sport, service: "netflix", in: fixture),
                 try subscription("Gym", day: 28, category: sport, in: fixture),
                 try subscription("Music", day: 29, category: nil, in: fixture),
             ]))
@@ -40,10 +41,12 @@ struct SystemSurfaceCategoryGlyphTests {
             appLocked: false)
         let snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
         let items = try #require(snapshot.spaces.first?.upcoming.items)
-        #expect(items.map(\.title) == ["Gym", "Music", "Rent"])
-        #expect(items.map(\.icon) == ["dumbbell", nil, "house"])
+        #expect(items.map(\.title) == ["Films", "Gym", "Music", "Rent"])
+        #expect(items.map(\.icon) == ["dumbbell", "dumbbell", nil, "house"])
+        #expect(items.map(\.service) == ["netflix", nil, nil, nil])
         let masked = try #require(snapshot.widgetSpaces.first?.upcoming.items)
-        #expect(masked.map(\.icon) == [nil, nil, nil])
+        #expect(masked.map(\.icon) == [nil, nil, nil, nil])
+        #expect(masked.map(\.service) == [nil, nil, nil, nil])
     }
 
     private func stored(
@@ -66,7 +69,8 @@ struct SystemSurfaceCategoryGlyphTests {
     }
 
     private func subscription(
-        _ name: String, day: Int, category: VeyrandiCore.Category?, in fixture: SystemSurfaceFixture
+        _ name: String, day: Int, category: VeyrandiCore.Category?, service: String? = nil,
+        in fixture: SystemSurfaceFixture
     ) throws -> SubscriptionPlan {
         let plans = try NativeSubscriptionPlanFixture(space: fixture.space)
         let plan = try plans.steady(name, .monthly(every: 1, day: day), "9.99", through: plans.day(2027, 9, 23))
@@ -74,7 +78,8 @@ struct SystemSurfaceCategoryGlyphTests {
         return try SubscriptionPlan(
             subscription: Subscription(
                 id: source.id, metadata: source.metadata, name: source.name, recurrence: source.recurrence,
-                profile: .init(category: category.map { .init(spaceID: fixture.space, id: $0.id) })),
+                profile: .init(
+                    service: service, category: category.map { .init(spaceID: fixture.space, id: $0.id) })),
             rule: plan.rule, recurrences: plan.recurrences, terms: plan.terms, access: plan.access,
             reportingCurrency: plan.reportingCurrency, horizon: plan.horizon)
     }

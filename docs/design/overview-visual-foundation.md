@@ -595,6 +595,8 @@ hem of the net worth history); `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
 `LumenRowPressStyle`, `LumenDueChip` (Accounts and
 Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);
+`LumenCloth`, `LumenClothPose`, `LumenClothMark`, `LumenDayTrace` (the Categories
+report); `LumenPeriodAxis` (the reserve and the cloth);
 `LumenSpectrum`, `LumenSpectrumPart`, `LumenSpectrumLayout`,
 `LumenSpectrumShares` (the spectrum, the hero mark of the Analytics root; it
 uses the hero kit, and the [spectrum record](lumen-elements-spectrum.md) has
