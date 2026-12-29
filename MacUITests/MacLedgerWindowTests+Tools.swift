@@ -153,8 +153,7 @@ extension MacLedgerWindowTests {
         let app = launchBook()
         let window = app.windows.firstMatch
         createAccount(in: window)
-        window.staticTexts["Planning"].firstMatch.click()
-        openPlanSection("Purchase decisions", in: app)
+        openPlanning("Purchase decisions", in: window)
         let name = app.textFields["checkName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
         name.click()
@@ -173,10 +172,14 @@ extension MacLedgerWindowTests {
         interest.click()
         interest.typeText("3")
         XCTAssertTrue(check.isEnabled)
-        reveal(check, in: app.windows.firstMatch)
+        reveal(check, in: window.scrollViews.containing(.button, identifier: "purchaseCheck").firstMatch)
         check.click()
         let save = app.buttons["Save installment plan"]
-        reveal(save, in: app.windows.firstMatch)
+        reveal(
+            save,
+            in: window.scrollViews.containing(
+                NSPredicate(format: "label == %@", "Save installment plan")
+            ).firstMatch)
         XCTAssertTrue(save.waitForExistence(timeout: 8))
         save.click()
         XCTAssertTrue(app.staticTexts["Installment plan saved"].waitForExistence(timeout: 8))
@@ -296,6 +299,8 @@ extension MacLedgerWindowTests {
         XCTAssertFalse(app.sheets.firstMatch.exists)
         let add = window.buttons["newTrip"]
         XCTAssertTrue(add.waitForExistence(timeout: 6))
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: add)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 6), .completed)
         add.click()
         let name = app.textFields["tripName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
