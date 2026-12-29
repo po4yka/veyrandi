@@ -630,3 +630,10 @@ direction, asked for a check of the corrections in the app, and then said "Вн�
   capsule.
 
 The names of the four palettes stay.
+
+## 2026-12-26
+
+Owner decision (2026-12-26): separate versions of the app icon for the Debug, beta, and release candidate builds, in the
+blueprint style of the examples that the owner sent. The colors, the badge texts, and the outline width are design
+defaults. The bright paper is for these builds only; the palette rules of the primary and the alternate icons stay
+([section 3](spec/03-information-architecture.md), [requirement](../specs/application-icon.md)).
