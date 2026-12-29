@@ -215,7 +215,6 @@
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @Environment(\.dynamicTypeSize) private var textSize
         @State private var creating = false
         @State private var selection: Int?
 
@@ -256,7 +255,7 @@
                             HStack(alignment: .firstTextBaseline, spacing: 12) { figure(lead, day: day, over: over) }
                             VStack(alignment: .leading, spacing: 4) { figure(lead, day: day, over: over) }
                         }
-                        if textSize.isAccessibilitySize, let end = NativeFinancialDay.display(lead.pace.period.end) {
+                        if let end = NativeFinancialDay.display(lead.pace.period.end) {
                             Text.shell("Until \(end.formatted(.dateTime.day().month().shown(in: locale)))")
                                 .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                         }
@@ -277,10 +276,8 @@
                 if hidden {
                     Text(verbatim: NativeNameMask.name(name, hidden: hidden))
                 } else if let date = day.flatMap({ NativeFinancialDay.display($0.day) }) {
-                    Text(verbatim: [
-                        Localizer(locale: locale)(over ? "Over" : "Left"),
-                        date.formatted(.dateTime.day().month().shown(in: locale)),
-                    ].joined(separator: " · "))
+                    let shown = date.formatted(.dateTime.day().month().shown(in: locale))
+                    Text.shell(over ? "Over · \(shown)" : "Left · \(shown)")
                 } else {
                     Text.shell(over ? "Over in the budget: \(name)" : "Left in the budget: \(name)")
                 }
