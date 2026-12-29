@@ -26,9 +26,8 @@
         @State private var parts: [NativeOverviewCategory] = []
         @State private var conversion = false
         @State private var addRate = false
-        private var mode: NativeOverviewCashFlowMode {
-            content?.value?.cashFlowMode ?? .overTime
-        }
+        @State private var shadow = false
+        private var mode: NativeOverviewCashFlowMode { content?.value?.cashFlowMode ?? .overTime }
 
         private var summary: DifferenceSummary? {
             do {
@@ -59,7 +58,7 @@
                     )
                     .returnSheetFocus(destination: .overview, origin: "summary.difference")
                 }
-                if lead { NativeOverviewMonthAnswers(snapshot: snapshot) }
+                if lead { NativeOverviewMonthAnswers(snapshot: snapshot, shadow: offersShadow ? $shadow : nil) }
                 if simple {
                     NativeOverviewRecentRecords(snapshot: snapshot)
                 } else {
@@ -95,7 +94,9 @@
         private func resetSelection() {
             selected = nil
             preview = nil
+            shadow = false
         }
+        private var offersShadow: Bool { !simple && mode == .overTime }
 
         private func handle(_ intent: DifferenceCardIntent) {
             switch intent {
@@ -121,7 +122,8 @@
             if mode == .overTime {
                 readout
                 NativeOverviewDailyChart(
-                    snapshot: snapshot, selection: $selected, preview: $preview, parts: $parts, motion: motion
+                    snapshot: snapshot, selection: $selected, preview: $preview, parts: $parts, motion: motion,
+                    shadow: shadow
                 )
                 readoutParts
                 if let selected { selectionActions(selected) }

@@ -17,6 +17,7 @@ final class NativeReportTests: XCTestCase {
         let source = sources.firstMatch
         XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(sources.count, 1)
+        await assertAmount("12.50", on: source)
         let sourceIdentity = source.identifier
         let sourceReady = await waitForNativeAction(source, in: app)
         XCTAssertTrue(sourceReady)
@@ -119,13 +120,10 @@ final class NativeReportTests: XCTestCase {
         difference.press(forDuration: 1)
         let list = app.buttons["Show as list"]
         XCTAssertTrue(list.waitForExistence(timeout: shellTimeout)); list.tap()
-        XCTAssertTrue(app.navigationBars["Daily expense"].waitForExistence(timeout: shellTimeout))
-        let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "12.50")).firstMatch
-        XCTAssertTrue(day.waitForExistence(timeout: shellTimeout)); day.tap()
-        let records = app.buttons["native.overview.day.records"]
-        XCTAssertTrue(records.waitForExistence(timeout: shellTimeout))
-        revealNativeOverview(records, in: app); records.tap()
-        XCTAssertTrue(app.shellElement("native.overview.sources").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.shellElement("native.overview.sources").waitForExistence(timeout: shellTimeout),
+            "With records on one day only, Show as list must open the records of the period.")
+        XCTAssertTrue(app.navigationBars["Operations"].exists, "The records page must show its title.")
     }
 
     private func correctAmount(in app: XCUIApplication) async {

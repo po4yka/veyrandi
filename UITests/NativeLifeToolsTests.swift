@@ -1,3 +1,4 @@
+import Vision
 import XCTest
 
 @MainActor
@@ -166,7 +167,7 @@ final class NativeLifeToolsTests: XCTestCase {
         lifeRetain("Weekend dates at the largest text size", in: app)
     }
 
-    func testLargestRussianTextKeepsFormTitlesChoicesAndValuesWhole() {
+    func testLargestRussianTextKeepsFormTitlesChoicesAndValuesWhole() throws {
         let title = "Новый список покупок"
         let all = "Все категории"
         let app = launchShell(
@@ -187,6 +188,9 @@ final class NativeLifeToolsTests: XCTestCase {
             .firstMatch
         lifeReveal(value, in: app, inSheet: true)
         lifeRetain("Picker value at the largest text size", in: app)
+        try assertRenderedShellText(
+            app.shellElement("native.sheet.title"), iconFrame: nil, equals: "Новый бюджет выходных",
+            language: "ru-RU", appearance: .light)
         value.tap()
         XCTAssertTrue(app.buttons[all].waitForExistence(timeout: shellTimeout), "The options open as a menu.")
         app.buttons[all].tap()
@@ -226,10 +230,35 @@ final class NativeLifeToolsTests: XCTestCase {
         lifeRetain("Sheet title at the default text size", in: app)
     }
 
+    func testLongRussianPriceHintIsWholeAtTheDefaultTextSize() throws {
+        let app = launchShell(
+            ShellLaunch.russian + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        openPlanningLink("native.life.open", page: "native.life.tools", in: app)
+        lifeTap(app.buttons["native.life.new.list"], in: app)
+        lifeType("Дом", into: app.textFields["native.life.list.name"], in: app)
+        lifeTap(app.buttons["native.life.list.save"], in: app)
+        lifeTap(lifeRow("native.life.list.row.", containing: "Дом", in: app), in: app)
+        lifeTap(app.buttons["native.life.item.add"], in: app)
+        let price = app.shellElement("native.life.item.price")
+        XCTAssertTrue(price.waitForExistence(timeout: shellTimeout))
+        lifeRetain("Price hint at the default text size", in: app)
+        let row = app.cells.containing(.any, identifier: "native.life.item.price").firstMatch
+        XCTAssertTrue(row.exists, "The price field must be in a form row.")
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        request.recognitionLanguages = ["ru-RU"]
+        let image = try XCTUnwrap(row.screenshot().image.cgImage)
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        let read = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+        XCTAssertTrue(read.lowercased().contains("необязательно"), "The whole hint must be readable: \(read)")
+        XCTAssertFalse(read.contains("…") || read.contains("..."), "The hint must not end with an ellipsis: \(read)")
+    }
+
     private func addItem(_ name: String, price: String?, in app: XCUIApplication) {
         lifeTap(app.buttons["native.life.item.add"], in: app)
         lifeType(name, into: app.textFields["native.life.item.name"], in: app)
-        if let price { lifeType(price, into: app.textFields["native.life.item.price"], in: app) }
+        if let price { lifeType(price, into: app.shellElement("native.life.item.price"), in: app) }
         lifeTap(app.buttons["native.life.item.save"], in: app)
         XCTAssertTrue(
             app.buttons["native.life.item.save"].waitForNonExistence(timeout: shellTimeout),

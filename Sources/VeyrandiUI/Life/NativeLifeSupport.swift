@@ -192,11 +192,27 @@
         @Binding var text: String
         let identifier: String
         var keyboard: UIKeyboardType = .decimalPad
+        var wrapsHint = false
         @Environment(\.amountsHidden) private var hidden
         @FocusState private var focused: Bool
         @State private var display = NativeRetainedNameInput()
 
         var body: some View {
+            if wrapsHint {
+                ZStack(alignment: .topLeading) {
+                    if text.isEmpty {
+                        Text.shell(title).foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
+                    }
+                    field { Text(verbatim: "").foregroundStyle(Lumen.secondaryInk) }
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .accessibilityLabel(Text.shell(title))
+                }
+            } else {
+                field { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
+            }
+        }
+
+        private func field(prompt: () -> Text) -> some View {
             TextField(
                 text: Binding(
                     get: { display.text(text, hidden: hidden, focused: focused) },
@@ -206,7 +222,7 @@
                         }
                     })
             ) {
-                Text.shell(title).foregroundStyle(Lumen.secondaryInk)
+                prompt()
             }
             .fieldKeyboard(keyboard)
             .focused($focused)

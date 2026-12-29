@@ -12,6 +12,8 @@
             case aurora
             case dayCount
             case historyMark
+            case left
+            case shadow
 
             var id: String { rawValue }
 
@@ -24,6 +26,8 @@
                 case .aurora: "The light only"
                 case .dayCount: "Overview: the day-count block"
                 case .historyMark: "Analytics: the imported-history mark"
+                case .left: "Overview: left for each day"
+                case .shadow: "Overview: last month as a shadow"
                 }
             }
         }
@@ -238,6 +242,8 @@
                 case .aurora: Color.clear.frame(height: 320)
                 case .dayCount: LumenLabDayCountPage()
                 case .historyMark: LumenLabHistoryMarkPage()
+                case .left: LumenLabLeftPage()
+                case .shadow: LumenLabShadowPage()
                 }
             }
 
