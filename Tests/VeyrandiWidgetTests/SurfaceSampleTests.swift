@@ -21,6 +21,13 @@ struct SurfaceSampleTests {
         #expect(snapshot?.lifeTime != nil)
     }
 
+    @Test func theExtensionCarriesTheMarksOfTheServices() throws {
+        let marks = Set(NativeServiceCatalog.all.compactMap(\.mark))
+        #expect(marks.count >= 300)
+        #expect(marks.allSatisfy { ServiceMarks.outline($0) != nil })
+        #expect(ServiceMarks.outline(NativeServiceGlyph.letterFrame) != nil)
+    }
+
     @Test func hidesEveryAmountWhenAsked() throws {
         let moment = try Date("2026-02-10T12:00:00Z", strategy: .iso8601)
         let budget = try #require(

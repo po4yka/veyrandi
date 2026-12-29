@@ -134,7 +134,8 @@ struct SystemSurfaceContentParts {
                 id: item.id, date: item.date, title: item.title,
                 amount: amount.map { .init($0, isEstimated: item.isEstimated) },
                 kind: item.kind == .subscription ? .subscription : .recorded, eventID: item.eventID?.rawValue,
-                subscriptionID: item.subscriptionID?.rawValue, accountName: accountName, icon: icon(of: item)?.rawValue)
+                subscriptionID: item.subscriptionID?.rawValue, accountName: accountName, icon: icon(of: item)?.rawValue,
+                service: service(of: item)?.id)
         }.sorted { ($0.date, $0.title, $0.id) < ($1.date, $1.title, $1.id) }
         let amounts = items.compactMap(\.amount)
         let complete =
@@ -142,6 +143,11 @@ struct SystemSurfaceContentParts {
         return .init(
             horizonEnd: try today.adding(days: 13),
             total: try complete ? Self.sum(amounts, currency: reporting) : nil, items: items)
+    }
+
+    private func service(of item: NativeOverviewUpcoming) -> NativeServiceBrand? {
+        if case .subscription(_, let service) = item.identity { return service }
+        return nil
     }
 
     private func icon(of item: NativeOverviewUpcoming) -> CategoryIcon? {

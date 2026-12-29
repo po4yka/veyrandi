@@ -685,3 +685,8 @@ Owner decision (2026-12-26): separate versions of the app icon for the Debug, be
 blueprint style of the examples that the owner sent. The colors, the badge texts, and the outline width are design
 defaults. The bright paper is for these builds only; the palette rules of the primary and the alternate icons stay
 ([section 3](spec/03-information-architecture.md), [requirement](../specs/application-icon.md)).
+
+## 2026-12-29
+
+Owner decision (2026-12-29): a row of the Upcoming widget shows the service mark of its subscription, as the app does.
+With masked names the row shows no service ([section 16](spec/16-widgets.md)).

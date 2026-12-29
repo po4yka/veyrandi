@@ -38,7 +38,8 @@ extension SystemSurfaceContent {
                     .init(
                         id: item.id, date: item.date, title: name(item.title, index), amount: nil, kind: item.kind,
                         eventID: item.eventID, subscriptionID: item.subscriptionID,
-                        accountName: space == nil ? item.accountName : nil, icon: space == nil ? item.icon : nil)
+                        accountName: space == nil ? item.accountName : nil, icon: space == nil ? item.icon : nil,
+                        service: space == nil ? item.service : nil)
                 }),
             netWorth: netWorth.map { .init(value: nil, change: nil, changeSince: $0.changeSince, trend: []) },
             trips: trips.enumerated().map { index, trip in

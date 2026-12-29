@@ -15,7 +15,7 @@ that custom icon animations are implemented or tested.
 | Widget blocks | Veyrandi surface symbols | The header of each other widget, the Budget widget on the Lock Screen, the trip cover, and the trip Live Activity |
 | Actions | SF Symbols | Toolbars, menus, search, Add, Edit, Delete, and other commands |
 | Categories and contexts | Lucide | Category identity, category breakdowns, trips, and other life contexts |
-| Subscription services | Veyrandi service marks | A subscription of a known service in the rows, the calendar, the subscription page, Transactions, and the choice of a service |
+| Subscription services | Veyrandi service marks | A subscription of a known service in the rows, the calendar, the subscription page, Transactions, the Upcoming widget, and the choice of a service |
 | Page rows | Veyrandi settings symbols and row symbols, and the category symbol of the same object, such as `tag`, `wallet`, `book`, or `scale` | On iPhone and iPad: the rows of the Settings root, Setup guides, Connections, Personal facts, batch edit, and What's new, and the link rows of Planning |
 
 Keep native navigation and control behavior. A category picker can show a Lucide
