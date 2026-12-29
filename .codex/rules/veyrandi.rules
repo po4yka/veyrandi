@@ -40,6 +40,7 @@ PYTHON_TOOLS = [
     "tools/lucide_symbol.py",
     "tools/run-python-tests.py",
     "tools/screen_text_lint.py",
+    "tools/service_marks.py",
     "tools/skill_trigger_eval.py",
     "tools/snapshot_environment.py",
     "tools/stage-ui-fixtures.py",
