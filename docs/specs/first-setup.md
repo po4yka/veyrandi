@@ -28,7 +28,8 @@ A personal book without accounts SHALL open the first setup. The setup SHALL ask
 - **WHEN** a person gives the missing answer
 - **THEN** the space of the line stays free at each text size
 - **AND** on the currency page and on the account type page the title, the answers, and the primary action stay in place, also at the largest text size
-- **AND** the country row grows only when the name of the country needs more space than the row keeps free
+- **AND** the country row and the All currencies row keep one free line below the title, and a row grows only when a name needs more than that line
+- **AND** at the default text size the name of each common currency fits that line in each interface language
 - **AND** VoiceOver reads no line that does not show
 
 #### Scenario: Tap an action two times
@@ -53,6 +54,19 @@ A personal book without accounts SHALL open the first setup. The setup SHALL ask
 
 - **WHEN** a person opens All currencies and types a code or a localized name
 - **THEN** the list shows the currencies that match, and a selection returns to the page with that currency
+- **AND** the All currencies row shows the code and the localized name of the selection
+
+#### Scenario: Change the currency
+
+- **WHEN** a person selects another currency
+- **THEN** the rosette takes the form of the new code, and no two supported codes have the same form
+
+#### Scenario: Read a currency at an accessibility text size
+
+- **WHEN** the text size is an accessibility size
+- **THEN** each row of the currency list has the name below the code
+- **AND** a word that is wider than the row gets smaller and does not break
+- **AND** the All currencies row shows only the code, so that a selection moves nothing, and VoiceOver reads the name
 
 ### Requirement: The account is saved once and before the optional questions
 

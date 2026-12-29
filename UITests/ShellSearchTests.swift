@@ -67,7 +67,8 @@ final class ShellSearchTests: XCTestCase {
         field.typeText("\n")
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         XCTAssertEqual(field.value as? String, "xyz", "Submitting Search must preserve the exact query.")
-        let clear = app.buttons["Clear search and filters"].firstMatch
+        XCTAssertFalse(app.buttons["Clear search and filters"].exists, "A search with text only has no filter row.")
+        let clear = app.buttons["Clear text"].firstMatch
         let clearReady = await waitForNativeAction(clear, in: app)
         XCTAssertTrue(clearReady)
         clear.tap()
@@ -77,6 +78,41 @@ final class ShellSearchTests: XCTestCase {
         XCTAssertEqual(field.value as? String, "abc", "Explicit clearing must remove the prior query.")
         cancelSearch(label: "close", in: app)
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout))
+    }
+
+    func testClearRemovesTheFilterAndTheSearchText() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        selectShellRoot(.transactions, in: app)
+        app.shellElement("shell.toolbar.search").tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.typeText("xyz\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        let clear = app.buttons["Clear search and filters"].firstMatch
+        XCTAssertFalse(clear.exists, "A search with text only has no filter row.")
+
+        app.buttons["native.transactions.filters"].firstMatch.tap()
+        let apply = app.buttons["native.transactions.applyFilters"]
+        XCTAssertTrue(apply.waitForExistence(timeout: shellTimeout))
+        let state = app.buttons["native.transactions.filter.state"]
+        for _ in 0..<5 where !state.isHittable { app.swipeUp() }
+        state.tap()
+        app.buttons["Planned"].tap()
+        apply.tap()
+        XCTAssertTrue(apply.waitForNonExistence(timeout: shellTimeout))
+        let token = app.buttons["native.transactions.token.state"]
+        XCTAssertTrue(token.waitForExistence(timeout: shellTimeout), "The filter must show in its row.")
+        XCTAssertEqual(field.value as? String, "xyz", "A filter must keep the query.")
+
+        let clearReady = await waitForNativeAction(clear, in: app)
+        XCTAssertTrue(clearReady)
+        clear.tap()
+        XCTAssertTrue(token.waitForNonExistence(timeout: shellTimeout), "Clear must remove the filter.")
+        XCTAssertFalse(clear.exists)
+        field.tap()
+        field.typeText("abc")
+        XCTAssertEqual(field.value as? String, "abc", "Clear must also remove the query.")
+        cancelSearch(label: "close", in: app)
     }
 
     func testRussianSearchMessageAndCancelLabel() async {

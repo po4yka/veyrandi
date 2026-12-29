@@ -51,6 +51,10 @@ struct Localizer {
             .replacingOccurrences(of: "-", with: "\u{2212}")
     }
 
+    func wholeMoney(_ money: Money) -> String {
+        money.amount.decimalValue.formatted(moneyStyle(money.currency, signed: false).precision(.fractionLength(0)))
+    }
+
     func spokenMoney(_ money: Money, signed: Bool = false) -> String {
         LumenFigureParts.spoken(money, signed: signed, locale: locale)
     }

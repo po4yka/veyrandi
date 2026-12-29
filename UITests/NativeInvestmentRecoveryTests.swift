@@ -32,12 +32,12 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.investment.asset.review"].exists)
         attach(app, named: "Discarded review returns to the kept input")
 
-        app.terminate(); app.launchArguments = ShellLaunch.english + store; app.launch()
+        restartShell(app, ShellLaunch.english + store)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         reach(app.buttons["native.settings.data"], in: app)
         XCTAssertFalse(
             app.buttons["native.settings.reviews"].exists, "A discarded review leaves no unfinished change.")
-        app.terminate(); app.launchArguments = ShellLaunch.english + store; app.launch()
+        restartShell(app, ShellLaunch.english + store)
         openHolding(in: app)
         openHoldingAction("Edit asset details", in: app)
         XCTAssertNotEqual(
@@ -58,14 +58,14 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         assertValue("native.investment.asset.corrected.symbol", includes: "CORR", in: app)
         attach(app, named: "Asset details save failure keeps the reviewed correction")
 
-        app.terminate(); app.launchArguments = language + store; app.launch()
+        restartShell(app, language + store)
         openRetainedReview(hidden: true, in: app)
         assertHidden("native.investment.asset.corrected.symbol", original: ["CORR"], in: app)
         assertHidden("native.investment.asset.original.name", original: ["500"], in: app)
         assertValue("native.investment.asset.original.name", includes: "Editable asset •••", in: app)
         attach(app, named: "Hidden retained asset details review")
 
-        app.terminate(); app.launchArguments = language + store; app.launch()
+        restartShell(app, language + store)
         openRetainedReview(hidden: false, in: app)
         assertValue("native.investment.asset.original.name", includes: "Editable asset 500", in: app)
         assertValue("native.investment.asset.corrected.symbol", includes: "CORR", in: app)
@@ -73,7 +73,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         attach(app, named: "Recovered original and proposed asset details")
         guard confirmRetainedReview(in: app) else { return }
 
-        app.terminate(); app.launchArguments = language + store; app.launch()
+        restartShell(app, language + store)
         assertCash("500", in: app)
         openHolding(in: app)
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
@@ -121,13 +121,13 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
         let tradeRows =
             ["gross", "afterCost", "afterCash"] + (trade.gain == nil ? [] : ["gain"])
-        app.terminate(); app.launchArguments = language + store; app.launch()
+        restartShell(app, language + store)
         openRetainedReview(hidden: true, in: app)
         let values = [trade.gross, trade.afterCost, trade.afterCash] + (trade.gain.map { [$0] } ?? [])
         for row in tradeRows { assertHidden("native.investment.trade.review." + row, original: values, in: app) }
         attach(app, named: "Hidden retained trade review")
 
-        app.terminate(); app.launchArguments = language + store; app.launch()
+        restartShell(app, language + store)
         openRetainedReview(hidden: false, in: app)
         for (row, value) in [
             ("quantity", trade.quantity), ("gross", trade.gross), ("fee", trade.fee),
@@ -139,7 +139,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         attach(app, named: "Recovered original trade review")
         guard confirmRetainedReview(in: app) else { return }
 
-        app.terminate(); app.launchArguments = language + store; app.launch()
+        restartShell(app, language + store)
         assertCash(trade.afterCash, in: app)
         openHolding(in: app)
         assertValue("native.investment.currentQuantity", includes: trade.afterQuantity, in: app)

@@ -57,7 +57,7 @@ final class NativeCurrencyTests: XCTestCase {
         XCTAssertTrue(rateReady)
         saveRate.tap()
         XCTAssertTrue(app.shellElement("native.settings.manualRate.value").waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("currency", in: app)

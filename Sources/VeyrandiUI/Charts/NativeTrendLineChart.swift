@@ -91,7 +91,7 @@
                     }
                 }
                 if let endPoint {
-                    mark(endPoint, diameter: NativeChartStyle.endDotDiameter, style: AnyShapeStyle(.tint))
+                    mark(endPoint, diameter: NativeChartStyle.endDotDiameter, style: AnyShapeStyle(Lumen.tint(palette)))
                 }
                 if let selectedPoint, let value = selectedPoint.value,
                     let date = selectedPoint.day.chartDate
@@ -150,7 +150,7 @@
             ForEach(Array(points.enumerated()), id: \.element.id) { index, point in
                 if let value = point.value, let date = point.day.chartDate {
                     LineMark(x: .value("Date", date), y: .value("Value", value), series: .value("Series", series))
-                        .foregroundStyle(current ? AnyShapeStyle(.tint) : AnyShapeStyle(colors.neutral))
+                        .foregroundStyle(current ? Lumen.tint(palette) : colors.neutral)
                         .lineStyle(
                             .init(
                                 lineWidth: current

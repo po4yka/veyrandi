@@ -103,6 +103,7 @@
                         } label: {
                             Text.shell("Add part")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.record.split.add")
                     }
                     remainderLine
@@ -214,6 +215,7 @@
                 } label: {
                     Text.shell("Use remainder")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityLabel(Text.shell("Use remainder, part \(index + 1)"))
                 .accessibilityIdentifier("native.record.split.remainder.\(index)")
                 categoryRow(part, index: index)
@@ -226,6 +228,7 @@
                     } label: {
                         Text.shell("Remove part")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityLabel(Text.shell("Remove part \(index + 1)"))
                 }
             } header: {

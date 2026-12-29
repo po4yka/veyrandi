@@ -8,13 +8,13 @@ enum SurfaceBlock: Hashable, Sendable {
 
     var image: Image {
         switch self {
-        case .cashFlow: Image(systemName: "chart.bar")
-        case .budget: Image(systemName: "chart.pie")
+        case .cashFlow: Image("surface-cashflow", bundle: .presentation)
+        case .budget: Image("surface-budget", bundle: .presentation)
         case .accounts: Image("tab-capital", bundle: .presentation)
         case .upcoming: Image("tab-planning", bundle: .presentation)
-        case .netWorth: Image(systemName: "chart.line.uptrend.xyaxis")
-        case .trip: Image(systemName: "map")
-        case .lifeTime: Image(systemName: "calendar")
+        case .netWorth: Image("surface-networth", bundle: .presentation)
+        case .trip: Image("surface-trip", bundle: .presentation)
+        case .lifeTime: Image("surface-lifetime", bundle: .presentation)
         }
     }
 

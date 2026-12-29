@@ -203,7 +203,7 @@ struct MacShoppingEditor: View {
                 TextField("Unit price", text: $price).accessibilityIdentifier("shoppingPrice")
                 TextField("Discount", text: $discount)
                 TextField("Tax, %", text: $tax)
-                Toggle("In basket", isOn: $basket).toggleStyle(.checkbox)
+                Toggle("In basket", isOn: $basket).toggleStyle(.checkbox).macSolidTint()
             }.formStyle(.grouped)
             if failed { Text("Check the quantity, price, discount and tax.") }
             HStack {

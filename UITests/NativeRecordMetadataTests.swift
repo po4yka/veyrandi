@@ -41,7 +41,7 @@ final class NativeRecordMetadataTests: XCTestCase {
         app.buttons["native.recordMetadata.save"].tap()
         XCTAssertTrue(app.shellElement("native.recordMetadata.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.recordMetadata.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         app.shellRootControl(.transactions).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         let retained = app.shellElement("native.transaction.counterparty")

@@ -12,7 +12,6 @@
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.verticalSizeClass) private var height
-        @Environment(\.nativePalette) private var palette
         @State private var draft: NativeIndependenceDraft?
         @State private var cost = ""
         @State private var yearly = false
@@ -64,7 +63,7 @@
                     .safeAreaInset(edge: .top, spacing: 0) {
                         if pinned { pinnedLead }
                     }
-                    .safeAreaBar(edge: .bottom) {
+                    .lumenDock {
                         VStack(spacing: 0) {
                             if savable {
                                 VStack(alignment: .leading, spacing: 0) {
@@ -108,7 +107,7 @@
                 Task { await save() }
             } label: {
                 Text.shell("Save")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

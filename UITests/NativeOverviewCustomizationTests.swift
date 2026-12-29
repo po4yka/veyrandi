@@ -40,7 +40,7 @@ extension NativeOverviewTests {
         capture(app, name: "Overview order after native List drag")
         app.buttons["native.overview.customize.done"].tap()
         XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         app.buttons["shell.toolbar.more"].tap()
         app.buttons["native.overview.customize"].tap()

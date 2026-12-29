@@ -44,7 +44,7 @@ With three or more complete snapshots, the net worth history SHALL show the hem.
 
 ### Requirement: The net worth line is the trend line
 
-The net worth line SHALL follow the trend-line rule: the current period has the palette tint, a heavier stroke, and an end dot. The earlier periods SHALL be neutral in light and dark appearance. The current period and its end dot SHALL be the only parts of the hem with a color. A snapshot with no net worth SHALL break the line and the light, and SHALL have a dashed vertical.
+The net worth line SHALL follow the trend-line rule: the current period has the palette mark, a heavier stroke, and an end dot. The earlier periods SHALL be neutral in light and dark appearance. The current period and its end dot SHALL be the only parts of the hem with a color. A snapshot with no net worth SHALL break the line and the light, and SHALL have a dashed vertical.
 
 #### Scenario: Incomplete snapshot
 

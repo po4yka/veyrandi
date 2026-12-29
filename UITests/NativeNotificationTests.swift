@@ -153,7 +153,7 @@ final class NativeNotificationTests: XCTestCase {
     private func verifyRestoredSchedule(in app: XCUIApplication, pendingLabel: String, off: String) {
         let optIn = app.shellElement("native.settings.dailyLogging")
         let pending = app.shellElement("native.settings.notificationSchedule")
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("notifications", in: app)

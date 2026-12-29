@@ -187,7 +187,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); setShellSwitch(hide, to: "0")
         XCTAssertEqual(hide.value as? String, "0"); app.buttons["shell.sheet.close"].tap()
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(avatar.label.contains(savedName))
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         assertOpenSpace(savedName, in: app)
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
@@ -549,9 +549,16 @@ extension NativeBackupTests {
         recover.tap()
         let copy = damaged.buttons["native.data.restore.automatic"].firstMatch
         XCTAssertTrue(copy.waitForExistence(timeout: shellTimeout))
-        let name = damaged.textFields["native.data.restore.name"]
-        name.tap(); name.typeText("Recovered\n")
         copy.tap()
+        XCTAssertTrue(copy.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let name = damaged.textFields["native.data.restore.name"]
+        guard focusTextField(name, in: damaged) else { return }
+        name.typeText("Recovered\n")
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(copy.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        XCTAssertEqual(name.value as? String, "Recovered")
         for identifier in ["review", "confirm", "openAccepted"] {
             let action = damaged.buttons["native.data.restore." + identifier]
             repeatAction(8, while: !action.exists || !action.isHittable) { damaged.swipeUp() }

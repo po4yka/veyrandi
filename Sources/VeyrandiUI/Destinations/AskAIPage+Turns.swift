@@ -14,6 +14,7 @@
                     } label: {
                         Text.shell("Currency and rates")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.analysis.addRate")
                 }
                 if cardScope?.spending.period.workComparison != nil, session?.failure == .request(.staleReview) {
@@ -23,6 +24,7 @@
                     } label: {
                         Text.shell("Overview")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(busy)
                 } else if let session, let recovery = session.recovery, case .request(let reason) = session.failure {
                     NativeAnalysisRecoveryButton(recovery: recovery, failure: reason, action: recover).disabled(busy)

@@ -60,6 +60,7 @@
                     } label: {
                         Text.shell("Show amounts")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
                 Group {
                     costSection
@@ -128,6 +129,7 @@
                 } label: {
                     Text.shell("Reload saved Overview")
                 }
+                .buttonStyle(.actionCapsule)
                 if let current = content?.value, current.revision != editRevision {
                     NavigationLink {
                         NativeOverviewWorkInsightDetail()
@@ -139,6 +141,7 @@
                     } label: {
                         Text.shell("Use current version for these inputs")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }

@@ -173,7 +173,7 @@
                 NativePlanningDraftFailure(recovery: recovery)
             }
             .accessibilityIdentifier("native.goal.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 if !usesCompactInputActions { inputActions }
             }
         }

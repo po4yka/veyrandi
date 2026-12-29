@@ -32,6 +32,7 @@
                     } label: {
                         Text.shell("Keep the other change")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(entry.busy)
                     .accessibilityIdentifier("native.entry.conflict.keepOther")
                 } header: {

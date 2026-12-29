@@ -161,6 +161,7 @@
                 } label: {
                     Text.shell("Add expected money")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.scenario.receipt.add").nativeWriteControl()
             } header: {
                 Text.shell("Expected money")

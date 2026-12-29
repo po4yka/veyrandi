@@ -93,7 +93,9 @@
                 }
             } footer: {
                 if let url = source.attributionURL {
-                    Link(destination: url) { Text.shell("Source: \(source.localizedPublisher(in: locale))") }.font(
+                    Link(destination: url) {
+                        Text.shell("Source: \(source.localizedPublisher(in: locale))").underline()
+                    }.font(
                         Font.allo(.footnote))
                 }
             }
@@ -117,7 +119,8 @@
             }
             if let table = state.table {
                 LabeledContent {
-                    Text(verbatim: String(table.year)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    Text(table.year, format: .number.grouping(.never)).monospacedDigit()
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Year of the data")
                 }
@@ -132,6 +135,7 @@
             } label: {
                 Text.shell("Update now")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(session.isSaving || session.reading.contains(source))
         }
 
@@ -199,6 +203,7 @@
                 } label: {
                     Text.shell("Save")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(profile == nil || profile == value.profile || session?.isSaving == true)
                 .accessibilityIdentifier("native.statistics.saveProfile")
             } footer: {
@@ -249,7 +254,7 @@
                         } label: {
                             Text.shell("Save this fact")
                         }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.statistics.retain.\(item.table.source.rawValue)")
                     }
                     .accessibilityIdentifier("native.statistics.fact.\(item.table.source.rawValue)")

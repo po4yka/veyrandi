@@ -1,6 +1,5 @@
 import Foundation
 import VeyrandiApplication
-import VeyrandiCore
 
 enum NativeBudgetWarningNotificationCodec {
     static let base = "dev.po4yka.veyrandi.budget-warning."

@@ -191,7 +191,7 @@
 
         private var frame: CGSize {
             let scene = NativeCountryScene.size
-            let scale = min((size.width - 40) / scene.width, size.height * 0.76 / scene.height)
+            let scale = min(size.width / scene.width, size.height * 0.76 / scene.height)
             return CGSize(width: scene.width * scale, height: scene.height * scale)
         }
 
@@ -204,7 +204,7 @@
         }
 
         var body: some View {
-            ZStack(alignment: .bottom) {
+            ZStack(alignment: .bottomTrailing) {
                 Color.clear
                 if let staged {
                     NativeCountrySceneView(

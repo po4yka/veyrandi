@@ -49,9 +49,7 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         discard.tap()
         XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(opener.waitForExistence(timeout: shellTimeout))
-        app.terminate()
-        app.launchArguments = args
-        app.launch()
+        restartShell(app, args)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         setShellSwitch(app.shellElement("shell.settings.amounts"), to: "0")
         app.buttons["shell.sheet.close"].tap()

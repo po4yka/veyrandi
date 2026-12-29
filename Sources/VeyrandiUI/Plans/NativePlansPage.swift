@@ -17,6 +17,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @State var view = NativePlanDiscovery.View.all
         @State private var search = ""
+        @State private var searching = false
         @State private var filters = NativePlanDiscovery.Filters()
         @State private var wishlistOnly = false
         @State private var filtering = false
@@ -44,16 +45,19 @@
                     } label: {
                         Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                     .lumenOpenRows()
                 } else {
                     LumenWaitRows()
                 }
             }
             .navigationTitle(Text.shell("Plans"))
+            .toolbarTitleDisplayMode(searching ? .inline : .automatic)
             .accessibilityIdentifier("native.plans")
             .background {
                 if hasPlans {
-                    Color.clear.searchable(text: $search, prompt: Text.shell("Search plans"))
+                    Color.clear
+                        .searchable(text: $search, isPresented: $searching, prompt: Text.shell("Search plans"))
                         .searchPresentationToolbarBehavior(.avoidHidingContent)
                 }
             }
@@ -67,6 +71,7 @@
                 if let purchases { NativePurchaseCheckForm(session: purchases) }
             }
             .onChange(of: life?.book?.plans.isEmpty) { _, empty in if empty == true { clear() } }
+            .onChange(of: hasPlans) { _, shown in if !shown { searching = false } }
             .onChange(of: ledger.spaceID) { _, _ in
                 clear()
                 undo = nil
@@ -155,7 +160,7 @@
                 .accessibilityIdentifier("native.plans.view")
                 if view == .purchases {
                     Toggle(isOn: $wishlistOnly) { Text.shell("Wishlist") }
-                        .toggleStyle(.button)
+                        .toggleStyle(ShellChipToggleStyle())
                         .frame(minHeight: 44)
                         .accessibilityHint(Text.shell("Shows the purchases you still want or postponed."))
                         .accessibilityIdentifier("native.plans.wishlist")
@@ -170,6 +175,7 @@
             } label: {
                 Text.shell("Clear filters")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.plans.clear")
         }
 

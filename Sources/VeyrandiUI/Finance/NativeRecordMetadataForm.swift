@@ -102,7 +102,7 @@
                 } label: {
                     Text.shell("Review changes")
                 }
-                .disabled(busy).accessibilityIdentifier("native.recordMetadata.review")
+                .buttonStyle(.actionCapsule).disabled(busy).accessibilityIdentifier("native.recordMetadata.review")
             }
         }
 
@@ -156,17 +156,15 @@
                         submission?.retentionFailed == true
                             ? "Retry review"
                             : failure == nil ? "Save reviewed changes" : "Retry original save")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(busy || failure == .conflict).accessibilityIdentifier("native.recordMetadata.save")
+                }.buttonStyle(.actionCapsule)
+                    .disabled(busy || failure == .conflict).accessibilityIdentifier("native.recordMetadata.save")
                 if failure != .unknownOutcome {
                     Button {
                         Task { await returnToEditing() }
                     } label: {
                         Text.shell("Keep editing")
                     }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(busy)
+                    .buttonStyle(.actionCapsule).disabled(busy)
                 }
             }
         }
@@ -191,8 +189,7 @@
                 } label: {
                     Text.shell("Done")
                 }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.recordMetadata.done")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.recordMetadata.done")
             }
         }
 
@@ -210,8 +207,7 @@
                     } label: {
                         Text.shell("Review current record")
                     }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(busy)
+                    .buttonStyle(.actionCapsule).disabled(busy)
                 }
             }
         }

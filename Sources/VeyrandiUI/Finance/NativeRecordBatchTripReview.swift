@@ -31,6 +31,7 @@
                 } label: {
                     Text.shell(failed ? "Retry" : "Apply")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(saving || records.isEmpty)
                 .accessibilityIdentifier("native.record.batch.applyTrip")
             }

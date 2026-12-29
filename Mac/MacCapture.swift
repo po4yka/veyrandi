@@ -73,7 +73,7 @@ struct MacCapture: View {
                 Spacer()
                 if safe, let session, session.phase == .review {
                     Button("Save selected") { save(session) }
-                        .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                        .macPrimaryAction().keyboardShortcut(.defaultAction)
                         .disabled(!ledger.canSave || busy || session.selectedReadyCount == 0 || today == nil)
                 }
             }

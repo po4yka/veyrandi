@@ -103,7 +103,7 @@ Verdicts: **keep** (no change), **refit** (same role, new drawing), **merge** (o
 | --- | --- | --- |
 | `LumenPressStyle`, `LumenTilePressStyle` with `lumenTileMotion`, `LumenTripPressStyle`, `PressedRegionStyle` | `LumenSurface.swift`, `LumenTileMotion.swift`, `LumenTripCover.swift`, `SummaryCard/DifferenceCard.swift` | Merge into one surface press ([R3](#r3-one-press)) |
 | `LumenRowPressStyle` | `LumenRowPressStyle.swift` | Keep as the row press |
-| `ActionCapsuleButtonStyle` | `Chrome/ActionCapsuleButtonStyle.swift` | Keep: it is a control, not a surface |
+| `ActionCapsuleButtonStyle` | `DesignSystem/ActionCapsuleButtonStyle.swift` | Keep: it is a control, not a surface |
 
 ### 1.3 The shared grammar
 

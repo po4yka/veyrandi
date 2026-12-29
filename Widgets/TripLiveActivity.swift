@@ -45,7 +45,7 @@ struct TripLiveActivity: Widget {
     }
 
     private func suitcase(_ model: TripActivityModel) -> some View {
-        Image(systemName: "suitcase.rolling.fill").accessibilityLabel(Text(verbatim: model.title))
+        SurfaceBlock.trip.image.accessibilityLabel(Text(verbatim: model.title))
     }
 }
 

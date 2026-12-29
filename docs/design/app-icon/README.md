@@ -11,6 +11,8 @@ This directory holds the rules, the tools, the technique, the method, and the hi
 | Coin behind glass | `App/VeyrandiCoinBars.icon` | Primary icon: a round coin with no sign behind three clear glass bars | 2026-12-23 |
 | Spindle | `App/VeyrandiSpindle.icon` | Alternate icon: a bundle of 11 thin threads that spreads and gathers again, with no glass body (the contract says "about ten") | 2026-12-06 |
 
+The primary icon also has three build variants: `App/VeyrandiCoinBarsDebug.icon`, `App/VeyrandiCoinBarsBeta.icon` and `App/VeyrandiCoinBarsRC.icon`. A release shows none of them. See [Build variants of the primary icon](pipeline.md#build-variants-of-the-primary-icon).
+
 The owner removed the Glass coin (`App/VeyrandiCoin.icon`, with the dollar sign) and the Plain coin (`App/VeyrandiCoinPlain.icon`, with no sign) from the app on 2026-12-23. The commit `164ef65ad` of `main` holds the two documents and their previews. The other files of this directory keep their facts, because they are measured examples of a coin made of SVG layers.
 
 No icon was inspected on a physical device. [Open points](open-points.md) lists this gap and each other gap.
@@ -20,6 +22,7 @@ No icon was inspected on a physical device. [Open points](open-points.md) lists 
 | Task | Read |
 | --- | --- |
 | Add an alternate icon, replace the art of an icon, run the checks, record the evidence | [Icons in the app and the production pipeline](pipeline.md) |
+| Draw the Debug, beta and release candidate icons again, or add a build variant | [Build variants of the primary icon](pipeline.md#build-variants-of-the-primary-icon) |
 | Decide what an icon can show, or check a drawing against the taste of the owner | [Owner rules in force](owner-rules.md) |
 | Write or change `icon.json`, prepare SVG layers, render with `ictool`, find the cause of a render fault | [Apple rules, Icon Composer and the renderer](icon-composer.md) |
 | Draw threads, a coin, a sign, or a ground; select widths, counts, and colours; prepare the Dark and monochrome layers | [Drawing technique](technique.md) |

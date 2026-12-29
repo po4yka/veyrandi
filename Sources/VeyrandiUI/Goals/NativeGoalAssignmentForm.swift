@@ -183,7 +183,7 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.goal.assignment.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 if !usesCompactInputActions { inputActions }
             }
         }
@@ -242,6 +242,7 @@
                     } label: {
                         Text.shell("Done")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.goal.assignment.done")
                 }
             }

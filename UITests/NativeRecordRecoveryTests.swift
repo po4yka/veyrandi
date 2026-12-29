@@ -74,7 +74,7 @@ extension NativeEntryTests {
         try await assertEntryFailureFeedback(in: app, retryLabel: "Retry")
         XCTAssertFalse(app.shellElement("native.entry.saved").exists)
 
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         assertCash("500.00", in: app)
         app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
@@ -92,7 +92,7 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
 
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         assertCash("487.50", in: app)
         app.shellElement("shell.toolbar.add").tap()
@@ -144,7 +144,7 @@ extension NativeEntryTests {
         discard.tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("shell.toolbar.add").isHittable)
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))

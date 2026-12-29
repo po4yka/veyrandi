@@ -193,6 +193,7 @@ Times of day are left out. Quotes are in the subject rules above. Rows that come
 | 2026-12-23 | "Доводи 3Г и 4Г" (the plain round coin behind three clear bars, and the open leaf of four blades with soft ends; the answer to the question which mark to bring to a finished icon) | Direction |
 | 2026-12-23 | "Сделай 3Г основной" (the answer to the question whether to add 3Г and 4Г as alternate icons or to make one of them the primary icon) | Primary icon on iPhone, iPad and Mac. The leaf 4Г has no role in the app |
 | 2026-12-23 | "Удали иконки Dollar Sign и No Sign" (the names of the two rows in Appearance settings) | The Glass coin and the Plain coin are not in the app. The Spindle is the only alternate icon |
+| 2026-12-26 | "Я также хочу создать отдельные версии иконки для debug builds, beta, RC и т.д." (with a picture of blueprint icons in blue, violet and orange) | Build variants of the primary icon. The palette rules above do not apply to them, because no release shows them |
 
 ## Conflicts between sources
 

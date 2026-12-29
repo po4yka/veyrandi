@@ -90,6 +90,7 @@
                     } label: {
                         Text.shell("Use this model")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.busy != nil || session.blocker(provider, model: model.id) != nil)
                     .accessibilityIdentifier("native.ai.modelDetail.use")
                 }

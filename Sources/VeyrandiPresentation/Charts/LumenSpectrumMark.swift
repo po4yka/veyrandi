@@ -18,7 +18,7 @@ public struct LumenSpectrumMark: View {
 
     public var body: some View {
         let kit = LumenThreadPaint(
-            ink: Color("ShellChartInk", bundle: .presentation), tint: Color("ShellTint", bundle: .presentation),
+            ink: Color("ShellChartInk", bundle: .presentation), tint: Color("ShellMark", bundle: .presentation),
             dark: scheme == .dark, plain: contrast == .increased, line: min(line, LumenSpectrumLayout.pitch - 0.5))
         let figure = LumenSpectrumFigure(
             layout: layout, vector: LumenSpectrumFigure.vector(layout: layout), colors: colors)

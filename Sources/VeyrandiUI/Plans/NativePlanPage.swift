@@ -126,6 +126,7 @@
                     } label: {
                         Text.shell("Mark bought")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(life?.isSaving != false || ledger.book == nil)
                     .accessibilityIdentifier("native.plan.wishlist.bought")
                 }
@@ -168,6 +169,7 @@
             } label: {
                 Text.shell(title)
             }
+            .buttonStyle(.actionCapsule)
             .disabled(life?.isSaving != false || ledger.book == nil)
             .accessibilityIdentifier("native.plan.wishlist.\(id)")
         }
@@ -206,6 +208,7 @@
                 } label: {
                     Text.shell("Edit")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityFocused($editFocused)
                 .accessibilityIdentifier("native.plan.edit").nativeWriteControl()
                 Button {
@@ -213,18 +216,21 @@
                 } label: {
                     Text.shell("Duplicate")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.duplicate").nativeWriteControl()
                 Button {
                     savingTemplate = true
                 } label: {
                     Text.shell("Save as template")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.template").nativeWriteControl()
                 Button {
                     Task { await archive(!plan.archived) }
                 } label: {
                     Text.shell(plan.archived ? "Restore" : "Archive")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(life?.isSaving != false)
                 .accessibilityIdentifier(plan.archived ? "native.plan.restore" : "native.plan.archive")
             }

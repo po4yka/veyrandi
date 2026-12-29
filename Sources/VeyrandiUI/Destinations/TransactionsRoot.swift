@@ -9,15 +9,14 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
         @Environment(\.locale) var locale
+        @Environment(\.nativePalette) var palette
         @Environment(\.nativeCurrencySession) var currency
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativeBookWritable) var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
         @Environment(NativeRecordUndoNotice.self) var undoNotice: NativeRecordUndoNotice?
-        @Environment(\.verticalSizeClass) var verticalSizeClass
         @Figures private var figures
         var besideRecordPane = false
-        @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var filtersPresented = false
@@ -58,8 +57,6 @@
         var monthDate: Date { shell.month(reference: referenceDate) }
         var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
         var isSearchPresented: Bool { shell.transactions.isSearchPresented }
-        var selecting: Bool { shell.transactions.selecting }
-        var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
 
         private var records: some View {
             @Bindable var shell = shell
