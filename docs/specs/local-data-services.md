@@ -335,11 +335,18 @@ before export. The recovery code SHALL NOT appear in the ordinary database,
 encrypted artifact, logs or diagnostic reflection. The app SHALL show the code
 in groups of four characters with no added character. A copy of the code SHALL
 hold the complete code, stay on this device and expire after two minutes.
+The restore form SHALL NOT cause the system to offer to save the code as a
+password.
 
 #### Scenario: Copy the recovery code
 - **WHEN** the person copies the recovery code and puts it in the restore field, with or without spaces between the groups
 - **THEN** the code opens the backup
 - **AND** the copy does not go to other devices and leaves the clipboard after two minutes
+
+#### Scenario: Leave the restore form without a restore
+- **WHEN** the person enters the recovery code and the name of the new space, then closes the form or changes the text size
+- **THEN** the system does not offer to save the recovery code as a password
+- **AND** the code field hides its text
 
 #### Scenario: Discard a prepared file
 - **WHEN** the person confirms the deletion of a prepared file that is not in delivery
