@@ -21,6 +21,7 @@ paths:
   - Sources/VeyrandiUI/Preferences/NativeLifeLine.swift
   - Sources/VeyrandiUI/Automation/NativeConnectionsPage.swift
   - Sources/VeyrandiUI/Automation/NativeChannelMap.swift
+  - Widgets/SurfaceSample.swift
 ---
 # service-models Specification
 
@@ -2145,6 +2146,21 @@ When hidden mode or the app lock comes on, the app SHALL remove the system surfa
 - **WHEN** the person turns on the app lock while a widget shows amounts
 - **THEN** the app removes the snapshot and requests a reload of all widget timelines
 - **AND** the next render of the widget shows its name, the lock symbol, and Locked
+
+### Requirement: Widget gallery sample
+
+When the widget gallery shows a Veyrandi widget and no readable system surface snapshot exists, the widget SHALL show a sample with made-up names and amounts of the current month. The sample SHALL use the currency and the formats of the device language. When a readable snapshot exists, the gallery SHALL show the widget from that snapshot.
+
+#### Scenario: Gallery with an empty store
+
+- **WHEN** the app is installed and was never opened, and the person opens Add Widget > Veyrandi
+- **THEN** each widget shows sample figures, for example the budget Monthly with its amount left and its days left
+- **AND** no widget shows only grey bars or "No space yet"
+
+#### Scenario: Gallery after the first open
+
+- **WHEN** the app wrote a snapshot and the person opens the widget gallery
+- **THEN** each widget shows its state from the snapshot, such as Locked or the real figures
 
 ### Requirement: Trip Live Activity by choice
 

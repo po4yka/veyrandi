@@ -98,6 +98,7 @@ struct SurfaceWidgetView<Ready: View>: View {
     @ViewBuilder let ready: (SurfacePage) -> Ready
     @Environment(\.widgetFamily) private var family
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.locale) private var locale
 
     private var isAccessory: Bool { family.isSurfaceAccessory }
 
@@ -112,6 +113,7 @@ struct SurfaceWidgetView<Ready: View>: View {
         #if DEBUG
             if let preview = entry.previewSnapshot { return preview }
         #endif
+        if entry.isSample { return SurfaceSample.snapshot(on: entry.date, localeIdentifier: locale.identifier) }
         return entry.isPlaceholder ? nil : SystemSurfaceSnapshotReader.read()
     }
 

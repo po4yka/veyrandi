@@ -119,6 +119,12 @@ struct SystemSurfaceHost: ViewModifier {
                 others = read
                 publish()
             }
+            .modifier(
+                SystemSurfaceSearchHost(
+                    book: input.ledger?.financialRead, enabled: session.preferences.searchNames,
+                    appLocked: input.lock.preference.isEnabled, hidden: input.shell.amountsHidden,
+                    example: input.example)
+            )
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in publish() }
             .onReceive(Self.timeChange) { _ in publish() }
     }
@@ -129,6 +135,7 @@ struct SystemSurfaceHost: ViewModifier {
         else { return }
         #if DEBUG
             NativeAutomationTesting.submitOnce(book: book, namespace: input.namespace)
+            NativeAutomationTesting.saveOnce(book: book, namespace: input.namespace)
         #endif
         let requests = entryRequests.take(spaceID: book.spaceID.rawValue)
         guard !requests.isEmpty else { return }
