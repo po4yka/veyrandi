@@ -195,6 +195,7 @@ struct MacPurchaseAnswer: View {
     let noBudgets: Bool
     let setBudget: (() -> Void)?
     @Environment(\.locale) private var locale
+    @Environment(\.amountsHidden) private var hidden
 
     private var offersBudget: Bool {
         check.answer == .gap(.noBudget) || (noBudgets && check.answer == .gap(.chooseCategory))
@@ -211,7 +212,7 @@ struct MacPurchaseAnswer: View {
     }
 
     private func money(_ amount: Money) -> Text {
-        Text(LumenFigureParts.parts(amount, currency: amount.currency, hidden: false, signed: false, locale: locale))
+        Text(LumenFigureParts.parts(amount, currency: amount.currency, hidden: hidden, signed: false, locale: locale))
     }
 
     @ViewBuilder private var sentence: some View {
