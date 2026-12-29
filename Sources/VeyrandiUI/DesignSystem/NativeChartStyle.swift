@@ -3,7 +3,7 @@
     import VeyrandiPresentation
 
     struct NativeChartValueMarker: View {
-        static let diameter: CGFloat = 24
+        nonisolated static let diameter: CGFloat = 24
         static let dotDiameter: CGFloat = 7
         nonisolated static let guideDash = NativeChartStyle.guideDash
 
