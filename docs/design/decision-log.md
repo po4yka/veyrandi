@@ -651,3 +651,10 @@ plot had space for the days that did not come, for months before the first recor
 compared days, and a selected category kept the scale of the total. The plot now covers the counted days, a selected
 category has its own scale, and a plain fill shows the difference below the earlier line. A version that kept the other
 categories dim behind the selected one was noisy and is not used ([section 5](spec/05-cash-flow-and-chart-language.md)).
+
+## 2026-12-26
+
+Owner decision (2026-12-26): separate versions of the app icon for the Debug, beta, and release candidate builds, in the
+blueprint style of the examples that the owner sent. The colors, the badge texts, and the outline width are design
+defaults. The bright paper is for these builds only; the palette rules of the primary and the alternate icons stay
+([section 3](spec/03-information-architecture.md), [requirement](../specs/application-icon.md)).

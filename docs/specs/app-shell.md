@@ -5,6 +5,7 @@ paths:
   - Sources/VeyrandiUI/Analytics/NativeChangeBridgeMark.swift
   - Sources/VeyrandiUI/ReportMarks/NativeReportMarks.swift
   - Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsList.swift
+  - Sources/VeyrandiUI/OverviewContent/NativeOverviewTripLinkPicker.swift
   - Sources/VeyrandiUI/OverviewContent/NativeTripYearLine.swift
   - Sources/VeyrandiUI/Marks/NativeTimeRing.swift
   - Sources/VeyrandiUI/Chrome
@@ -214,7 +215,7 @@ A system surface link with a month SHALL select Overview, clear its stack, and s
 
 ### Requirement: Root toolbar
 
-Every root SHALL show a system large title. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
+Every root SHALL show a system large title, except Transactions during a search ([Clear native search navigation](#requirement-clear-native-search-navigation)). Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
 
 #### Scenario: Toolbar on every root
 
@@ -417,6 +418,14 @@ While Search is active, the first result rows SHALL come before the summary of t
 - **WHEN** the person types a payee in Search on an iPhone and the keyboard is open
 - **THEN** the first matching record shows between the field and the keyboard
 - **AND** the summary of the results follows the last record
+
+#### Scenario: Clear a search and its filter
+
+- **WHEN** a search has text and no filter
+- **THEN** no row of filter tokens shows, and the clear button of the field removes the text
+- **WHEN** the person adds a filter to that search and selects Clear in the row of filter tokens
+- **THEN** the filter and the text go away
+- Test: `ShellSearchTests.testClearRemovesTheFilterAndTheSearchText`
 
 #### Scenario: Compact search cancellation
 
@@ -2216,6 +2225,27 @@ The Trips and events page SHALL start with a line of twelve months, from five mo
 - **WHEN** the book has no trip
 - **THEN** the page shows the twelve months, says that there are no trips or events, and offers New trip or event
 
+### Requirement: Records to link to a trip
+
+The Link existing records page of the trip editor SHALL show each active record one time, in this order: the records that were linked when the page opened, the other records inside the dates of the trip, and all other records. The linked records SHALL be in one section, newest first, with their dates, and Unlink unavailable record SHALL be at its end. The other two parts SHALL have the days, the day headers, and the rows of Transactions, newest first. The part inside the dates SHALL have the dates of the trip as its title when the trip is longer than one day. The last part SHALL have the title Other records only when a part is above it. The page SHALL have a native search field that matches as Search on Transactions does and keeps the order of the parts. While amounts are hidden, an amount in the search field SHALL match no record, and the page SHALL say so.
+
+#### Scenario: Link a record from the last week
+
+- **WHEN** the person opens the page for a trip in a book with many older records
+- **THEN** the linked records and the records inside the dates of the trip are above all other records
+- **AND** the other records start with the newest day
+
+#### Scenario: Switch a record on or off
+
+- **WHEN** the person links or unlinks a record on the page
+- **THEN** the record keeps its place until the page opens again
+
+#### Scenario: No record to show
+
+- **WHEN** no record matches the search text
+- **THEN** the page says No matching records and shows no unavailable link
+- **AND** a book with no active record shows No records yet
+
 ### Requirement: Consistent analytics publication
 Analytics SHALL publish totals with their corresponding selection. Independent secondary failures SHALL preserve usable spending totals.
 
@@ -2666,7 +2696,13 @@ All native first-account test fixtures that type into native.setup.opening SHALL
 
 ### Requirement: Clear native search navigation
 
-Active Transactions search SHALL keep its native sidebar control and title separate at regular width, including accessibility text sizes. The search field SHALL retain one native cancellation action.
+Active Transactions search SHALL show the native inline title at every width and text size. A large title scrolls with the results during a search and stops cut under the status bar. At regular width, the title and the native sidebar control SHALL stay separate, including at accessibility text sizes. The search field SHALL retain one native cancellation action.
+
+#### Scenario: Title while the results scroll
+
+- **WHEN** a person drags the results of a Transactions search on an iPhone, with the software keyboard open or closed
+- **THEN** the complete title stays between the status bar and the search field
+- **AND** this is true for a search with no result and at the largest text size
 
 #### Scenario: Large text with a sidebar
 

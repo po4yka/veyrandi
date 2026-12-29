@@ -32,6 +32,93 @@ keeps its source, area, year and release; a newer release, another area or a sou
 that is off marks it as old. Eurostat and World Bank results say that Veyrandi
 computed them and that the publisher is not responsible for them.
 
+## Average earnings by country
+
+Owner decision 2026-12-25: the app uses the OECD series for 41 countries and the
+Geostat series for Georgia. Each other row is a candidate. Read date of each source
+in this section: 2026-12-25.
+
+### Country selection
+
+The app has two selections, and they do not know each other.
+
+- **Country of residence** in the life-time profile: the first setup,
+  Settings › Privacy › Personal facts › Life-time estimate, and the Mac app. It
+  changes the life table with its sources and choices, the healthy years
+  (28 countries), the hours table (21 countries), and the scene.
+- **Area** of the Eurostat source in Personal facts › Sources. It changes the
+  decile table only. The areas of Geostat (Georgia) and the World Bank (Russia)
+  are fixed.
+
+Income comparison has no country. It accepts EUR, GEL, and RUB, so it has no
+result for the United States or the United Kingdom. It can read the profile
+country on the device. But the Eurostat request names one area, so a prefilled
+area sends a profile input to a server. The profile rules do not permit that. A
+bundled table, or one request for all countries, keeps the country on the device.
+
+### Sources compared
+
+Coverage is the count of the 237 entries that have a life table.
+
+| Source and series | Measure | Coverage and latest year | Access without an account | Rights |
+| --- | --- | --- | --- | --- |
+| OECD [`AV_AN_WAGE`](https://sdmx.oecd.org/public/rest/dataflow/OECD.ELS.SAE/DSD_EARNINGS@AV_AN_WAGE/1.0) | Mean [gross](https://www.oecd.org/en/publications/oecd-employment-outlook-2025_194a947b-en/full-report/component-10.html) wage a year for each full-time equivalent employee; national accounts; national currency | 41 (17 %): 33 for 2025, 6 for 2024, 2 for 2023. US, UK, 25 EU members. Not Cyprus, Malta, Georgia, Russia | One GET for all, 11 KB | [OECD terms](https://www.oecd.org/en/about/terms-conditions.html): any use, also commercial, with the citation; some datasets have third-party limits |
+| ILOSTAT [`EAR_EMTM_SEX_NB_A`](https://rplumber.ilo.org/data/indicator/?id=EAR_EMTM_SEX_NB_A&sex=SEX_T&latestyear=TRUE&format=.csv) | Median earnings a month, main job, from household surveys; the label says gross | 151 (64 %): 91 for 2023 or later, 40 for years before 2021. US, UK, all EU, Georgia (2023). Not Russia, China, Japan, Ukraine | One GET for all, 11 KB, or 44 KB with currency labels | [CC BY 4.0](https://www.ilo.org/rights-and-permissions) for data from 2023-05-03; credit the ILO |
+| Eurostat `nama_10_fte`; `ilc_di03` | Mean full-time salary a year; median equivalised net household income | 26; 34. Both 2025 | GET, 4 KB; 6 KB | CC BY 4.0, [rights](../research/data-feed-rights.md) |
+| World Bank PIP | Income or consumption of a person a day, 2021 PPP dollars; not earnings | 171, but 103 of 174 rows are consumption | One GET for all, 157 KB | CC BY 4.0, see below |
+| US BLS `LEU0252881500` | Median usual weekly earnings, full-time: USD 1,204 (2025) | 1 | API v1, 2 KB, [25 queries a day](https://www.bls.gov/developers/api_faqs.htm) | [Public domain](https://www.bls.gov/bls/linksite.htm); cite BLS |
+| UK ONS [ASHE](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2025) | Median gross pay a year, full-time: GBP 39,039 (April 2025; a 2026 release exists) | 1 | Bulletin page; no small series tested | OGL v3.0; name the ONS |
+| Geostat `Wages_Nace2.px` | Mean nominal earnings of employees a month: GEL 2,165.2 (2025) | 1 | PX-Web POST, 1 KB | As for `income.px`, [rights](../research/data-feed-rights.md) |
+
+### Findings that decide the selection
+
+- The ILOSTAT label "gross" is not reliable for each country, and the response has
+  no tax flag. Its mean for 2025 is 0.79 to 0.87 of the OECD mean in the US, the UK,
+  Canada, and Switzerland, but 0.61 in France and 0.59 in Portugal. The French
+  survey has a [net wage variable](https://www.insee.fr/fr/statistiques/fichier/2415221/contenu_eec12_eei12_1.pdf)
+  (dictionary of 2012).
+  The tax basis in Portugal is not confirmed.
+- For Georgia in 2023, the ILOSTAT mean is GEL 867 and the Geostat mean is
+  GEL 1,767. A person in Georgia would see a value that is half of the known one.
+- The ILOSTAT "local currency" is EUR for Poland, Czechia, Sweden, and other
+  countries that do not use the euro.
+- Russia has no current earnings series here. PIP gives income for each person,
+  which is a different measure.
+
+### Selected sources
+
+The OECD series gives 41 countries and the Geostat series gives Georgia:
+42 entries (18 %). The OECD values have one definition, one tax basis, and recent
+years. The Geostat value has a different basis, so its row names its own measure.
+ILOSTAT stays the candidate for wide coverage. If the owner selects it later, the
+text must say that the value can be before or after tax. Do not use ILOSTAT to fill
+the gaps of the OECD table: 155 entries would then have two measures below one name.
+
+The [life-time estimate specification](../specs/life-time-estimate.md) owns the
+behavior: a section below the country card on the Life-time estimate page.
+
+| State | Text |
+| --- | --- |
+| Data | "Average pay a year", £46,511. Below: "OECD, 2025. Full-time work, before tax." |
+| Georgia | "Average pay a month", GEL 2,165. Below: "Geostat, 2025. All employees." |
+| Old data: the year is more than three years before the current year | The same row, and "This data is more than three years old." above the source. No entry has this state today. Chile and Costa Rica (2023) get it in 2027 if no newer value comes |
+| No data | "Not available: No approved data covers this country" |
+
+The app shows the published period and currency. It does not convert a currency,
+a month to a year, or a price level. It shows no rank, no comparison of two
+countries, and no ratio to the income of the person.
+
+**First version:** `AveragePay.json` holds 42 rows (3 KB). `tools/average_pay.py`
+makes it from the two downloaded responses and rounds each value half-even to a
+whole unit. The section is on iPhone and iPad, and the About page has the
+attribution. The app sends no request, so it needs no switch and no disclosure. A
+new app version brings new values, one time a year.
+
+**Open before release:** the OECD terms and definition pages refused an automated
+read. Their text here comes from search extracts, the API metadata, and
+[Rights and attribution](#rights-and-attribution). The owner must read the terms.
+The tax basis of the Geostat series is not confirmed, so its row does not state one.
+
 ## Candidate sources and access
 
 | Institution and channel | Candidate use | Important boundary |
@@ -52,7 +139,7 @@ All rows remain candidates for implementation. Country, year, cohort, and metric
 | --- | --- | --- |
 | Income or consumption distribution | PIP selected statistics request succeeded; WID selected/bulk routes documented | Distinguish welfare type. Require the needed threshold grid and compatible unit before ranking; no grid was retrieved in this audit. |
 | Net wealth distribution | WID metadata and methodology reviewed; bulk transfer not tested | Exact country/cohort/release and observed or imputed status required; reuse clearance remains unresolved. |
-| Wage or earnings | ILOSTAT/OECD routes documented; no endpoint sample tested | Select mean/median, gross/net, employee population and hours basis; missing eligible cohorts remain unavailable. |
+| Wage or earnings | ILOSTAT, OECD, BLS, and Geostat samples read on 2026-12-25; see [the selected sources](#average-earnings-by-country) | Select mean/median, gross/net, employee population and hours basis; missing eligible cohorts remain unavailable. |
 | CPI | WDI selected observation retrieved | Require matching index definition, country, reference period and base. A general index cannot supply an item's price movement. |
 | Population | WDI total population retrieved | Use only a compatible denominator. No adult or household count is inferred from the total. |
 | Currency and PPP context | WDI GDP PPP and annual official exchange rate retrieved | Reject incompatible purposes. [Household/NPISH final-consumption PPP](https://data.worldbank.org/indicator/PA.NUS.PRVT.PP) is a separate candidate with reviewed label and CC BY 4.0 metadata, not a tested value or an automatic substitute for source-specific welfare PPP. |

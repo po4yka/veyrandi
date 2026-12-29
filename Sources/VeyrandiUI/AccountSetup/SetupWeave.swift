@@ -1,5 +1,4 @@
 import CoreGraphics
-import Foundation
 
 enum WeaveCurve: String, CaseIterable, Hashable, Sendable {
     case bank, cash, savings, deposit, credit, investment

@@ -1,4 +1,4 @@
-import Foundation
+import CoreGraphics
 
 struct WorkSpool: Hashable, Sendable {
     static let day = 8.0
