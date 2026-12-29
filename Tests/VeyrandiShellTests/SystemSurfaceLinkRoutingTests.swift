@@ -25,6 +25,7 @@ struct SystemSurfaceLinkRoutingTests {
                 .account(spaceID: space, unitID: item),
                 .route(.accountUnit(root: .capital, spaceID: space, unitID: item))
             ),
+            (.goal(spaceID: space, goalID: item), .route(.goal(root: .planning, spaceID: space, goalID: item))),
             (.trip(spaceID: space, tripID: item), .route(.overview(spaceID: space, .trip(tripID: item)))),
             (
                 .record(spaceID: space, eventID: item),
@@ -149,6 +150,7 @@ struct SystemSurfaceLinkRoutingTests {
             (.account(spaceID: space, unitID: item), .capital),
             (.record(spaceID: space, eventID: item), .transactions),
             (.budget(spaceID: space, budgetID: item), .planning),
+            (.goal(spaceID: space, goalID: item), .planning),
         ]
         for (link, root) in missing {
             state.selection = .overview

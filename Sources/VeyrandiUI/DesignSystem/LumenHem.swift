@@ -64,7 +64,7 @@
 
         @Binding var selection: Int?
         let hidden: Bool
-        @GestureState private var hold: CGPoint?
+        @State private var hold: CGPoint?
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -152,21 +152,15 @@
                         guard !hidden, let near = index(tap.location) else { return }
                         selection = near == selection ? nil : near
                     }
-                    .exclusively(
-                        before: LongPressGesture(minimumDuration: 0.25)
-                            .sequenced(before: DragGesture(minimumDistance: 0))
-                            .updating($hold) { value, state, _ in
-                                if !hidden, case .second(true, let drag?) = value {
-                                    let start = drag.startLocation
-                                    state = state ?? CGPoint(x: origin.x + start.x, y: origin.y + start.y)
-                                }
-                            }
-                            .onChanged { value in
-                                guard !hidden, case .second(true, let drag?) = value, let near = index(drag.location)
-                                else { return }
-                                selection = near
-                            }
-                    ))
+                )
+                .gesture(
+                    LumenHold { point in
+                        guard !hidden else { return }
+                        hold = hold ?? CGPoint(x: origin.x + point.x, y: origin.y + point.y)
+                        selection = index(point) ?? selection
+                    } ended: {
+                        hold = nil
+                    })
         }
     }
 #endif

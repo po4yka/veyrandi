@@ -17,6 +17,7 @@ struct LifeTimeWidget: Widget {
 struct LifeTimeEntry: TimelineEntry {
     let date: Date
     let isPlaceholder: Bool
+    var isSample = false
     #if DEBUG
         var previewSnapshot: SystemSurfaceSnapshot?
     #endif
@@ -30,8 +31,8 @@ struct LifeTimeProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: TimelineProviderContext, completion: @escaping (LifeTimeEntry) -> Void) {
-        let placeholder = context.isPreview && SystemSurfaceSnapshotReader.read() == nil
-        completion(LifeTimeEntry(date: .now, isPlaceholder: placeholder))
+        let sample = context.isPreview && SystemSurfaceSnapshotReader.read() == nil
+        completion(LifeTimeEntry(date: .now, isPlaceholder: false, isSample: sample))
     }
 
     func getTimeline(in context: TimelineProviderContext, completion: @escaping (Timeline<LifeTimeEntry>) -> Void) {
@@ -61,6 +62,7 @@ struct LifeTimeWidgetView: View {
         #if DEBUG
             if let preview = entry.previewSnapshot { return preview }
         #endif
+        if entry.isSample { return SurfaceSample.snapshot(on: entry.date, localeIdentifier: locale.identifier) }
         return entry.isPlaceholder ? nil : SystemSurfaceSnapshotReader.read()
     }
 

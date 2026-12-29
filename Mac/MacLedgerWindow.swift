@@ -140,8 +140,11 @@ extension MacLedgerWindow {
     private var ledgerSurface: some View {
         surface
             .toolbar { ToolbarItemGroup { tools.labelStyle(.titleAndIcon) } }
-            .searchable(text: covered ? .constant("") : $query.text, placement: .toolbar)
-            .searchFocused($searching)
+            .background {
+                Color.clear
+                    .searchable(text: covered ? .constant("") : $query.text, placement: .toolbar)
+                    .searchFocused($searching)
+            }
             .onChange(of: query.text) { _, text in
                 if !text.isEmpty && page != .transactions && acceptsNavigation { page = .transactions }
             }

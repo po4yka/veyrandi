@@ -86,7 +86,8 @@ day, each week start of the person's setting, and today.
 
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day.
 The native build gates the drag with a touch and hold when it competes with the
-scroll view. A pointer that hovers previews a day without a selection, and leaving
+scroll view. On a pushed page the hold wins over the back swipe. A pointer that
+hovers previews a day without a selection, and leaving
 the plot restores the previous state. The Selected card then shows the record count
 of the day, Show operations, and Clear selection. List rows make the same selection.
 
@@ -267,6 +268,18 @@ records and indicate missing or stale valuation/rate inputs.
   The complete earlier period is a thin, solid, neutral line. The current period is
   a heavier solid line in the palette mark up to today, with an end dot at today. A
   label shows the difference at today. Keep the totals table.
+- **Owner decision (2026-12-24):** the gather mark is the lead of the page of one
+  category. It is the period comparison above with the current period as threads: 24
+  threads in the ink are the total, and each thread leaves the bundle on the day on
+  which the total passed its part and runs to today. A thread has a head in the
+  category color on that day, so the form and not the hue tells the days apart. The
+  quiet track with a thin neutral edge behind the threads is the usual level, which
+  is the median of the same days of three earlier periods or more, or the previous
+  period when there are fewer. The track has its name in the space after today. A tap
+  selects a day, shows the glass marker, and keeps the records of that day on the
+  page. With hidden amounts, the time unit, a missing rate, or a total that is not
+  above zero, the mark is the axis with one equal tick for each day with records. The
+  [requirement](../../specs/native-charts.md) has the states.
 - A signed delta names its comparison period, for example "+12% vs August" or
   "€40 less than last week". A signed transaction amount is a value, not a delta.
 - Analytics reports use a Week, Month, and Year control and the period row of

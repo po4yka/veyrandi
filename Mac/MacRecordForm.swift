@@ -32,7 +32,7 @@ struct MacRecordForm: View {
                     } else {
                         Group {
                             if draft.original == nil && draft.planPayment == nil {
-                                Button("Receipt, document or text…", systemImage: "doc.text.viewfinder") {
+                                Button("Receipt, document or text…", systemImage: "doc.viewfinder") {
                                     capture = MacCaptureStart(file: nil)
                                 }.accessibilityIdentifier("captureEntry")
                             }

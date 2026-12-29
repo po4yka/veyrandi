@@ -64,21 +64,10 @@
                         get: { chosen.contains(item.id) },
                         set: { if $0 { chosen.insert(item.id) } else { chosen.remove(item.id) } })
                 ) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: NativeNameMask.name(item.name, hidden: hidden))
-                        if hidden {
-                            Text.shell("Amounts are hidden").font(Font.allo(.footnote))
-                        } else {
-                            Text(verbatim: Localizer(locale: locale).money(item.latest))
-                                .font(Font.allo(.footnote)).monospacedDigit()
-                        }
-                        Text(
-                            item.dates.compactMap(NativeFinancialDay.display).map {
-                                $0.formatted(.dateTime.shown(in: locale).day().month())
-                            }, format: .list(type: .and)
-                        )
-                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        if item.candidate.uncertain { Text.shell("The price varied.").font(Font.allo(.footnote)) }
+                    HStack(spacing: 12) {
+                        NativeEntityMark(
+                            identity: .subscription(nil, service: NativeServiceCatalog.named(item.name)))
+                        facts(item)
                     }
                 }
                 .accessibilityIdentifier("native.subscription.found.\(item.name)")
@@ -90,6 +79,25 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .font(Font.allo(.footnote))
+            }
+        }
+
+        private func facts(_ item: NativeSubscriptionFound) -> some View {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: NativeNameMask.name(item.name, hidden: hidden))
+                if hidden {
+                    Text.shell("Amounts are hidden").font(Font.allo(.footnote))
+                } else {
+                    Text(verbatim: Localizer(locale: locale).money(item.latest))
+                        .font(Font.allo(.footnote)).monospacedDigit()
+                }
+                Text(
+                    item.dates.compactMap(NativeFinancialDay.display).map {
+                        $0.formatted(.dateTime.shown(in: locale).day().month())
+                    }, format: .list(type: .and)
+                )
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                if item.candidate.uncertain { Text.shell("The price varied.").font(Font.allo(.footnote)) }
             }
         }
 

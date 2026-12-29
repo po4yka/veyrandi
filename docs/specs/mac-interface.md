@@ -134,6 +134,9 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 - **WHEN** a person types the digits of an amount one at a time and presses Return
 - **THEN** the app saves the amount that the field shows, for a new record and for an edit
 - **AND** each other form that Return confirms reads its fields when the person presses the key
+- **AND** the search field of the window does not take Return from a form in the inspector or in a sheet
+- **AND** Return in a field that adds an item to a list, such as a new category or a person, adds the item
+- **AND** the fields of a form do not show through the bar with its commands
 
 #### Scenario: Normal save
 
@@ -161,6 +164,12 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 
 - **WHEN** a person types an amount and then selects another sidebar item
 - **THEN** the draft stays available with the typed amount
+
+#### Scenario: First account
+
+- **WHEN** the person opens a new book
+- **THEN** the account form starts with one sentence about the app, and the name and opening balance fields show their edges and the examples Main card and 0
+- **AND** an empty opening balance counts as 0, so the name is the only field that Create account needs
 
 ### Requirement: Inspector shows and edits the selection
 
@@ -282,6 +291,7 @@ A selection of more than one record SHALL offer the batch commands of iPhone Tra
 
 - **WHEN** a person selects two records and exports them
 - **THEN** the file holds the two records with their exact amounts and currencies, and the book does not change
+- **AND** the save panel says that the file holds the selected records; with no selection it says that the file holds the records that the list shows now
 
 ### Requirement: Undo and Redo for record changes
 
@@ -325,6 +335,11 @@ Each command of the Mac app SHALL be in the menu bar. A command that cannot run 
 
 - **WHEN** a person presses Command-2
 - **THEN** the window shows Transactions
+
+#### Scenario: Help menu
+
+- **WHEN** the person opens the Help menu
+- **THEN** it has the system search field and no command that ends in "Help isn't available"
 
 #### Scenario: Space that the person cannot change
 
@@ -387,12 +402,12 @@ The Review item SHALL show the proposal queue and the entry to history import. A
 
 ### Requirement: Settings window
 
-The Mac app SHALL show its settings in the Settings window of the app, with the scopes and the row names of the iPhone Settings. Sync and backup and Agent access SHALL be rows of that window. A setting that the Mac cannot apply SHALL NOT show.
+The Mac app SHALL show its settings in the Settings window of the app, with the row names of the iPhone Settings. The window SHALL have native tabs in this order: General, Space, Currencies, Notifications, iCloud sync, Backup, and Connections. A tab SHALL have no Done, Close, or back button. The Settings window SHALL use "space" for the space, as iPhone does. Backup, export, and restore SHALL be the Backup tab. Agent access SHALL be in the Connections tab. A setting that the Mac cannot apply SHALL NOT show. A setting that cannot be used SHALL say why.
 
 #### Scenario: Display settings apply to all spaces
 
-- **WHEN** the person opens the group for all spaces
-- **THEN** Sync and backup is first, followed by Appearance and language
+- **WHEN** the person opens Settings
+- **THEN** the General tab shows Hide amounts and the menu bar, quick entry and widget switches, followed by appearance and language
 - **WHEN** the person picks a theme, palette, interface language, region or start of the week
 - **THEN** the book, Settings and menu bar summary use the saved choices across launches
 - **AND** the system setting restores the Mac preference without a change to a record or its financial date
@@ -411,7 +426,19 @@ The Mac app SHALL show its settings in the Settings window of the app, with the 
 #### Scenario: Sync state in the toolbar
 
 - **WHEN** a person selects the sync state in the toolbar of a book window
-- **THEN** the Settings window shows Sync and backup
+- **THEN** the Settings window shows the iCloud sync tab, and its first row is the sync status, On or Off
+
+#### Scenario: Back up from Settings
+
+- **WHEN** the person opens the Backup tab with amounts shown
+- **THEN** the tab shows backup and export, and restore, with no second window
+- **WHEN** amounts are hidden
+- **THEN** the tab shows Amounts hidden and Show amounts, and no data of the book
+
+#### Scenario: Notifications in a test book
+
+- **WHEN** the book is a test book
+- **THEN** the Notifications tab says that notifications are off in a test book
 
 ### Requirement: Local notifications on Mac
 
@@ -692,7 +719,7 @@ Save PDF SHALL use the same export checks as CSV. Transactions SHALL use the sel
 
 ### Requirement: Catalog and reuse on Mac
 
-File and Settings SHALL open a catalog with templates, categories, tags, payees and rules. The editor SHALL use the same preparation and version checks as the iPhone. A review SHALL be read-only until the person chooses Edit or Save. Hide amounts SHALL keep the input and hide its values. The File command SHALL also open a template or a recent record as a new draft.
+File and Settings SHALL open a catalog with templates, categories, tags, payees and rules. An empty list SHALL name what it lacks, such as No templates, and a category row SHALL show its icon in its color. The editor SHALL use the same preparation and version checks as the iPhone. A review SHALL be read-only until the person chooses Edit or Save. Hide amounts SHALL keep the input and hide its values. The File command SHALL also open a template or a recent record as a new draft.
 
 #### Scenario: Use a template
 
@@ -707,6 +734,29 @@ File and Settings SHALL open a catalog with templates, categories, tags, payees 
 ### Requirement: Capital positions in a book window
 
 Capital SHALL keep the net worth chart above the account, debt, investment, or other position table. Each window SHALL keep its own table and row selection. A position inspector SHALL use the selected identifier in the current book. The editor SHALL check the read basis and retain a reviewed command before a save. The privacy cover SHALL also cover the sheet and its accessibility elements.
+
+#### Scenario: A rate or a price is missing
+
+- **WHEN** one asset has no price and one account has no exchange rate
+- **THEN** Capital and Overview show net worth, assets and liabilities from the known values, with "Known amounts only", as iPhone does
+- **AND** each position with a missing price has Add price, which opens the price editor of that investment
+- **AND** each position with a missing rate has Add a rate, which opens the Currencies tab of Settings with that currency selected
+- **AND** the currency converter with no rate for the pair has Add a rate
+
+#### Scenario: Net worth with no comparable change
+
+- **WHEN** the shown range of the net worth history has no comparable change
+- **THEN** the net worth card shows only the dates of the range below the chart: no change and no sentence about the missing comparison
+
+#### Scenario: Empty position table
+
+- **WHEN** the book has no debt, investment or other position
+- **THEN** the table of that kind says No debts, No investments or No other positions
+
+#### Scenario: Error in a position editor
+
+- **WHEN** a value in the investment, trade, account or other position editor cannot be used
+- **THEN** Review changes shows one sentence that names the field and the reason, such as "Enter a number in Quantity." or "The date is in the future."
 
 #### Scenario: Inspect the capital of a book
 
@@ -747,6 +797,7 @@ Capital SHALL keep the net worth chart above the account, debt, investment, or o
 
 - **WHEN** the person records an amount owed, reviews the terms, edits them and saves
 - **THEN** the debt appears in Capital and account balances stay the same
+- **AND** each form of a position keeps Review changes in the bar below the form, next to Cancel, while the fields scroll
 - **WHEN** the person records a payment from an account in the same currency
 - **THEN** the inspector shows the new principal and payment history, and cash changes once
 
@@ -959,7 +1010,12 @@ The Mac SHALL use the Overview store for the selected book and owner. The editor
 - **THEN** Transactions shows the dates and records of that week
 - **AND** Top spending uses weekly shares and Categories shows monthly shares with two decimal places
 - **AND** Assets and Liabilities each open their own positions
-- **AND** a missing comparison has a separate explanation from a missing price, rate, or opening date
+- **AND** a missing comparison shows only the dates of the range, and a missing price, rate, or opening date has its own explanation
+
+#### Scenario: Hide amounts keeps the page shape
+
+- **WHEN** the person hides amounts on the default Overview
+- **THEN** the same blocks show in the same places, with their amounts masked, and no block is added
 
 #### Scenario: Upcoming payments keep their own dates
 

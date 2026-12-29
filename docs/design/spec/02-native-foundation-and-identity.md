@@ -209,6 +209,14 @@ With Increase Contrast the line is plain and has its full color.
 Uncategorized is a question mark in a circle, a transfer is two opposite arrows, and a
 subscription is two arrows in a loop.
 
+**Owner decision (2026-12-25, service marks):** a subscription of a known service shows
+the Veyrandi drawing of the current official logo of that service, as a glass thread
+with no color of the brand. The mark replaces the two arrows in each place that shows
+the subscription, and in a transaction that is linked to it. A service with no drawing
+shows its first letter in a rounded square. When amounts are hidden, the mark of a
+subscription shows no service. A disc of a subscription chart or of the review shows
+the mark directly, or the first letter of the name when there is no drawing.
+
 **Owner decision (2026-12-23, tab symbols):** each tab symbol shows the object of its
 screen with one solid part: four tiles, a list, a calendar page, a bank building, and
 a line chart. It is flat, so it is different from a category icon. The Accounts and
@@ -216,11 +224,14 @@ Upcoming widgets and the notification of a due payment use the same bank and cal
 App Intents accept system symbols only and keep the system calendar.
 
 **Owner decision (2026-12-25, one family):** an icon that names an object in a row is a
-glass thread: Setup guides have the same icons as the Settings root. A widget header and
+glass thread: Setup guides, Connections, Personal facts, batch edit, What's new, and the
+link rows of Planning have the same icons as the Settings root. A widget header and
 Review in the Mac sidebar have a flat symbol with one solid part, as the tabs do. An
 action keeps its SF Symbol. One object has one drawing in the app: the gift of What's new
-is the category gift, a trip is a suitcase in the widgets, life time is an hourglass, and
-a budget is a pie. One action has one symbol on each platform.
+is the category gift, the setup guides are the category book, purchases and access is the
+category shopping bag, a purchase decision is the scale, a trip is a suitcase in the
+widgets, batch edit, and What's new, life time is an hourglass, financial independence is
+a sunrise, and a budget is a pie. One action has one symbol on each platform.
 
 An icon supports a readable name; it does not carry essential meaning through
 shape, color, or movement alone. Match optical size, stroke weight, and alignment

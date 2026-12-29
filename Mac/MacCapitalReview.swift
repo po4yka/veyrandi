@@ -19,10 +19,12 @@ struct MacCapitalSheet: View {
         ZStack {
             Lumen.page
             if let session = ledger.session, session.spaceID == edit.source.ledger.spaceID {
-                MacCapitalEditor(review: MacCapitalReview(edit: edit, ledger: ledger, session: session)) { saved in
-                    selection.saved = saved
-                    selection.edit = nil
-                }
+                MacCapitalEditor(
+                    review: MacCapitalReview(edit: edit, ledger: ledger, session: session) { saved in
+                        selection.saved = saved
+                        selection.edit = nil
+                    }
+                )
                 .disabled(covered || hidden)
                 .opacity(covered || hidden ? 0 : 1)
                 .accessibilityHidden(covered || hidden)
@@ -52,6 +54,7 @@ final class MacCapitalReview {
     let edit: MacCapitalEdit
     let ledger: MacLedger
     let session: NativeLedgerSession
+    private let finish: (Bool) -> Void
     private(set) var submission: NativeCorrectionSubmission?
     private(set) var working = false
     var invalid = false
@@ -59,10 +62,13 @@ final class MacCapitalReview {
     var ready: Bool { submission != nil }
     var stale: Bool { ledger.read?.basis != edit.source.basis || session !== ledger.session }
 
-    init(edit: MacCapitalEdit, ledger: MacLedger, session: NativeLedgerSession) {
+    init(
+        edit: MacCapitalEdit, ledger: MacLedger, session: NativeLedgerSession, finish: @escaping (Bool) -> Void
+    ) {
         self.edit = edit
         self.ledger = ledger
         self.session = session
+        self.finish = finish
     }
 
     func prepare(at now: Date = Date(), _ make: (UUID, Date) throws -> LedgerCommand) {
@@ -94,7 +100,12 @@ final class MacCapitalReview {
         }
     }
 
-    func save(_ finish: @escaping (Bool) -> Void) {
+    func refuse(_ reason: Text?) {
+        issue = reason
+        invalid = reason != nil
+    }
+
+    func save() {
         guard let submission, !working, ledger.canSave, session === ledger.session,
             !stale || submission.failure == .unknownOutcome
         else { return }
@@ -111,7 +122,7 @@ final class MacCapitalReview {
         }
     }
 
-    func abandon(close: Bool, finish: @escaping (Bool) -> Void) {
+    func abandon(close: Bool) {
         guard !working else { return }
         guard let submission else { finish(false); return }
         working = true
@@ -142,44 +153,12 @@ final class MacCapitalReview {
 
 private struct MacCapitalEditor: View {
     @State var review: MacCapitalReview
-    let finish: (Bool) -> Void
 
     var body: some View {
-        VStack(spacing: 12) {
-            Form {
-                fields
-            }.formStyle(.grouped).scrollContentBackground(.hidden)
-            if review.submission?.failure == .unknownOutcome {
-                Text("Could not confirm the save. Check the book and try again.")
-            } else if review.stale {
-                Text("The book changed. Reopen the editor.")
-            } else if review.submission?.failure != nil {
-                Text("Could not save. Check the book and try again.")
-            } else if review.invalid {
-                review.issue ?? Text("The values could not be prepared. Reopen the editor and try again.")
-            }
-            HStack {
-                Button("Cancel") { review.abandon(close: true, finish: finish) }
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(review.submission?.canClose == false)
-                Spacer()
-                if let submission = review.submission {
-                    Button("Edit") { review.abandon(close: false, finish: finish) }
-                        .disabled(!submission.canClose || review.stale)
-                    Button(submission.failure == nil ? LocalizedStringKey("Save") : "Retry") {
-                        review.save(finish)
-                    }
-                    .macPrimaryAction()
-                    .disabled(!review.ledger.canSave || (review.stale && submission.failure != .unknownOutcome))
-                }
-            }.padding(.horizontal)
-        }
-        .padding(.bottom)
-        .disabled(review.working || review.ledger.changingBook)
-        .onDisappear { review.recoverIfNeeded() }
+        form.onDisappear { review.recoverIfNeeded() }
     }
 
-    @ViewBuilder private var fields: some View {
+    @ViewBuilder private var form: some View {
         switch review.edit.action {
         case .account(let account, let opening):
             MacAccountCorrection(review: review, account: account, opening: opening)
@@ -205,6 +184,51 @@ private struct MacCapitalEditor: View {
     }
 }
 
+struct MacCapitalForm<Fields: View>: View {
+    let review: MacCapitalReview
+    var complete = true
+    let prepare: () -> Void
+    @ViewBuilder let fields: Fields
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Form {
+                fields
+            }.formStyle(.grouped).scrollContentBackground(.hidden)
+            if review.submission?.failure == .unknownOutcome {
+                Text("Could not confirm the save. Check the book and try again.")
+            } else if review.stale {
+                Text("The book changed. Reopen the editor.")
+            } else if review.submission?.failure != nil {
+                Text("Could not save. Check the book and try again.")
+            } else if review.invalid {
+                review.issue ?? Text("The values could not be prepared. Reopen the editor and try again.")
+            }
+            HStack {
+                Button("Cancel") { review.abandon(close: true) }
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(review.submission?.canClose == false)
+                Spacer()
+                if let submission = review.submission {
+                    Button("Edit") { review.abandon(close: false) }
+                        .disabled(!submission.canClose || review.stale)
+                    Button(submission.failure == nil ? LocalizedStringKey("Save") : "Retry") {
+                        review.save()
+                    }
+                    .macPrimaryAction()
+                    .disabled(!review.ledger.canSave || (review.stale && submission.failure != .unknownOutcome))
+                } else {
+                    Button("Review changes", action: prepare)
+                        .macPrimaryAction()
+                        .disabled(!complete || review.stale || !review.ledger.canSave)
+                }
+            }.padding(.horizontal)
+        }
+        .padding(.bottom)
+        .disabled(review.working || review.ledger.changingBook)
+    }
+}
+
 struct MacCapitalCurrency: View {
     @Binding var currency: Currency?
 
@@ -221,5 +245,62 @@ struct MacCapitalCurrency: View {
 extension FinancialDate {
     var macDate: Date? {
         Calendar(identifier: .gregorian).date(from: .init(year: year, month: month, day: day, hour: 12))
+    }
+}
+
+extension MacCapitalReview {
+    func prepare(checking found: Text?, _ make: (UUID, Date) throws -> LedgerCommand) {
+        guard let found else { prepare(make); return }
+        invalid = true
+        issue = found
+    }
+}
+
+enum MacCapitalIssue {
+    static func number(
+        _ text: String, in field: Text, places: Int = 128, locale: Locale, optional: Bool = false
+    ) -> Text? {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if optional && value.isEmpty { return nil }
+        if parsed(value, places: places, locale: locale) != nil { return nil }
+        if places < 128, parsed(value, places: 128, locale: locale) != nil {
+            return places == 0
+                ? Text("Enter a whole number in \(field).") : Text("Use up to \(places) decimal places in \(field).")
+        }
+        return Text("Enter a number in \(field).")
+    }
+
+    static func days(_ text: String, in field: Text) -> Text? {
+        guard let days = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),
+            NoncashDefinition.freshnessRange.contains(days)
+        else {
+            return Text("Enter a whole number in \(field).")
+        }
+        return nil
+    }
+
+    static func percent(_ text: String, in field: Text, places: Int = 128, locale: Locale) -> Text? {
+        if let found = number(text, in: field, places: places, locale: locale) { return found }
+        let value = parsed(text.trimmingCharacters(in: .whitespacesAndNewlines), places: places, locale: locale)
+        guard let value, value.isPositive, value <= ExactDecimal(integer: 100) else {
+            return Text("Enter a percent above 0 and up to 100 in \(field).")
+        }
+        return nil
+    }
+
+    private static func parsed(_ text: String, places: Int, locale: Locale) -> ExactDecimal? {
+        do {
+            return try NativeLocalizedDecimalInput.parse(
+                text, maximumFractionDigits: places, localeIdentifier: locale.identifier)
+        } catch { return nil }
+    }
+
+    static func future(_ date: Date, cutoff: FinancialDate) -> Text? {
+        guard let day = MacFinancialDateText.localDay(date), day > cutoff else { return nil }
+        return Text("The date is in the future.")
+    }
+
+    static func currency(_ currency: Currency?) -> Text? {
+        currency == nil ? Text("Choose a currency in Currency.") : nil
     }
 }

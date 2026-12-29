@@ -38,6 +38,25 @@ struct NativeSubscriptionPaymentTests {
         #expect(try after.applying(prepared.command, at: instant).replayed)
     }
 
+    @Test("A record of a payment has the mark of the service of its subscription")
+    func markOfARecord() throws {
+        for service in ["netflix", nil] {
+            let (owned, plan, unit) = try ownedPlan(service: service)
+            let prepared = try NativeSubscriptionPayment.prepare(
+                plan, paid: paid("7.00", on: fixture.day(2026, 9, 22), unit: unit), read: fixture.read(owned),
+                deviceID: UUID(), at: instant)
+            let after = try owned.applying(prepared.command, at: instant).book
+            let component = try #require(NativeSubscriptionPayment.component(of: prepared))
+            let event = try #require(after.event(containing: component))
+            let other = try #require(after.events.first { $0.id != event.id })
+            let brand = service.flatMap(NativeServiceCatalog.brand)
+            #expect(
+                NativeEntityIdentity.record(event, in: after)
+                    == (brand.map { .subscription(nil, service: $0) } ?? .uncategorized))
+            #expect(NativeEntityIdentity.record(other, in: after) == .uncategorized)
+        }
+    }
+
     @Test("A payment survives an earlier record from another device")
     func concurrentRecord() throws {
         let (owned, plan, unit) = try ownedPlan()
@@ -77,9 +96,12 @@ struct NativeSubscriptionPaymentTests {
         #expect(throws: DomainValidationError.conflict) { try owned.applying(command, at: instant) }
     }
 
-    private func ownedPlan() throws -> (LedgerBook, SubscriptionPlan, ScopedReference<AccountUnit>) {
+    private func ownedPlan(
+        service: String? = nil
+    ) throws -> (LedgerBook, SubscriptionPlan, ScopedReference<AccountUnit>) {
         let book = try engine.expenses([("Shop", "40.00", fixture.day(2026, 9, 20))])
-        let plan = try engine.monthly("News", "7.00")
+        let plan = try NativeSubscriptionEditing.profile(
+            engine.monthly("News", "7.00"), profile: .init(service: service), at: instant)
         let owned = try LedgerBook(
             spaceID: book.spaceID, accounts: book.accounts, units: book.units, openings: book.openings,
             events: book.events, catalog: book.catalog, planning: .init(subscriptions: [plan]))

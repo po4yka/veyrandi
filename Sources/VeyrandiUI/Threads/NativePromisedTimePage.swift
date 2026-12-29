@@ -10,7 +10,7 @@
         var body: some View {
             if let book = ledger.book, NativePromisedTime.hasSource(in: book) {
                 NavigationLink(value: ShellRoute.promisedTime(root: .planning, spaceID: ledger.spaceID.rawValue)) {
-                    NativePlanningLinkLabel(title: "Promised time", symbol: "hourglass") {
+                    NativePlanningLinkLabel(title: "Promised time", icon: .lifeTime) {
                         Text.shell("Next 12 months, planned")
                     }
                 }

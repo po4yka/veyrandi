@@ -21,6 +21,10 @@ struct MacAccountCorrection: View {
     }
 
     var body: some View {
+        MacCapitalForm(review: review, complete: loaded, prepare: prepare) { fields }
+    }
+
+    @ViewBuilder private var fields: some View {
         Section("Edit account") {
             TextField("Account name", text: $name)
             LabeledContent("Currency", value: opening.amount.currency.code)
@@ -49,17 +53,21 @@ struct MacAccountCorrection: View {
                 MacFinancialDateText(day: opening.date)
                 LumenMoneyText(money: opening.amount, size: .row)
             }
-        } else {
-            Button("Review changes") { prepare() }
-                .disabled(!loaded || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || balance == nil)
         }
     }
 
     private func prepare() {
-        guard let balance, let day = MacFinancialDateText.localDay(date) else { review.invalid = true; return }
+        let currency = opening.amount.currency
+        let unreadable =
+            balance == nil
+            ? MacFormIssue.amount(amount, in: Text("Opening balance"), currency: currency, locale: locale) : nil
         let end = expires ? MacFinancialDateText.localDay(expiry) : nil
-        guard !expires || end != nil else { review.invalid = true; return }
-        review.prepare { device, instant in
+        guard let balance, let day = MacFinancialDateText.localDay(date), !expires || end != nil else {
+            review.invalid = true
+            review.issue = MacFormIssue.name(name) ?? unreadable
+            return
+        }
+        review.prepare(checking: MacFormIssue.name(name)) { device, instant in
             try NativeAccountCorrection().prepare(
                 source: .init(account: account, opening: opening, read: review.edit.source),
                 terms: .init(

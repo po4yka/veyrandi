@@ -24,7 +24,9 @@ elsewhere in the repository.
 | `tab-symbols/` | The drawings of the five tab symbols and of Review in the Mac sidebar. `docs/iconography.md` owns the steps from a drawing to a symbol. |
 | `surface-symbols/` | The drawings of the widget symbols. `docs/iconography.md` owns the steps from a drawing to a symbol. |
 | `category-symbols/` | The Veyrandi drawings of category symbols; the other category symbols are Lucide icons. `docs/iconography.md` owns the steps from a drawing to a symbol. |
+| `service-symbols/` | The drawings of the marks of subscription services, and of the frame of the letter. `docs/iconography.md` owns the steps from a drawing to a mark. |
 | `settings-symbols/` | The drawings of the row symbols of the Settings root and of Setup guides. `docs/iconography.md` owns the steps from a drawing to a symbol. |
+| `row-symbols/` | The drawings of the row symbols of Planning, Connections, Personal facts, batch edit, and What's new. `docs/iconography.md` owns the steps from a drawing to a symbol. |
 | `color-tokens.json` | The color token source. Edit values here only; never edit a generated color set by hand. |
 | `README.md` | Map of this directory and the steps to design a screen. |
 

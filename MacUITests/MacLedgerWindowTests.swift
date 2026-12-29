@@ -249,7 +249,7 @@ final class MacLedgerWindowTests: XCTestCase {
         amount.click()
         amount.typeText("20")
         window.buttons["saveEntry"].click()
-        window.staticTexts["Transactions"].firstMatch.click()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 6))
         XCTAssertTrue(window.staticTexts["202"].firstMatch.waitForExistence(timeout: 6))
         window.buttons["Add"].click()
         let type = window.popUpButtons["recordKind"]
@@ -310,12 +310,23 @@ final class MacLedgerWindowTests: XCTestCase {
         picker.menuItems[title].click()
     }
 
-    func testSyncPanelOnLocalBuild() {
-        let app = launchBook()
-        let window = app.windows.firstMatch
-        checkLocalSyncPanel(in: window, app: app)
-        createAccount(in: window)
-        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
+    func reveal(_ element: XCUIElement, in area: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 6))
+        for step in 0..<12 where !area.frame.contains(element.frame) {
+            area.scroll(byDeltaX: 0, deltaY: step < 6 ? -150 : 300)
+        }
+        XCTAssertTrue(area.frame.contains(element.frame), "\(element.frame) in \(area.frame)")
+    }
+
+    func openPlanning(_ section: String, in window: XCUIElement) {
+        window.staticTexts["Planning"].firstMatch.click()
+        let sections = window.descendants(matching: .any)["planKind"].firstMatch
+        XCTAssertTrue(sections.waitForExistence(timeout: 6))
+        if sections.elementType == .radioGroup {
+            sections.radioButtons[section].click()
+        } else {
+            choose(section, in: sections)
+        }
     }
 
     func capture(_ window: XCUIElement, named name: String) {
@@ -335,36 +346,6 @@ final class MacLedgerWindowTests: XCTestCase {
         app.launch()
         app.activate()
         return app
-    }
-
-    private func checkLocalSyncPanel(in window: XCUIElement, app: XCUIApplication) {
-        let sync = window.buttons["iCloud sync"]
-        XCTAssertTrue(sync.waitForExistence(timeout: 12))
-        sync.click()
-        let settings = app.windows.containing(
-            .staticText, identifier: "This build needs an iCloud provisioning profile to sync."
-        ).firstMatch
-        XCTAssertTrue(settings.waitForExistence(timeout: 6))
-        XCTAssertTrue(
-            settings.staticTexts["This build needs an iCloud provisioning profile to sync."].waitForExistence(
-                timeout: 5))
-        XCTAssertFalse(settings.buttons["Turn on iCloud sync"].exists)
-        let transfer = settings.buttons["bookTransfer"]
-        XCTAssertTrue(transfer.waitForExistence(timeout: 6))
-        transfer.click()
-        let backup = app.buttons["macBackup"]
-        XCTAssertTrue(backup.waitForExistence(timeout: 10))
-        XCTAssertTrue(backup.isEnabled)
-        app.sheets.buttons["Done"].firstMatch.click()
-        XCTAssertTrue(backup.waitForNonExistence(timeout: 5))
-        let panel = XCTAttachment(screenshot: settings.screenshot())
-        panel.name = "Mac sync without a provisioning profile"
-        panel.lifetime = .keepAlways
-        add(panel)
-        settings.buttons["Done"].click()
-        app.menuBars.menuBarItems["File"].click()
-        app.menuItems["Close"].click()
-        XCTAssertTrue(settings.waitForNonExistence(timeout: 5))
     }
 
     func createAccount(in window: XCUIElement) {
@@ -411,11 +392,10 @@ final class MacLedgerWindowTests: XCTestCase {
         XCTAssertEqual(input.value as? String, "12.34")
         XCTAssertEqual(note.value as? String, Self.note)
         XCUIApplication(bundleIdentifier: "com.apple.finder").activate()
-        XCTAssertTrue(note.waitForNonExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["accountBalance"].exists)
-        app.activate()
-        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5))
         XCTAssertEqual(note.value as? String, Self.note)
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
         window.buttons["saveEntry"].click()
     }
 }

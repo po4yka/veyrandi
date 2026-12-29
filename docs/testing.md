@@ -955,7 +955,7 @@ above 16 levels, which excludes rasterization noise. Normal launch retains Home.
 checks a fixed representative frame and usable Cancel, then checks resumed motion.
 It reads and restores the original setting through native XCUIAutomation controls.
 `./tools/verify-release.sh` builds the unsigned Release app and fails if it contains
-the gallery type or its launch argument. CI runs it in the nightly run and on a manual
+the gallery type or its launch argument, or if its icon is not the primary icon. CI runs it in the nightly run and on a manual
 dispatch, not for each change.
 
 Orb snapshots show all nine patterns at both sizes in light and dark appearance,
@@ -1062,6 +1062,14 @@ fan, a right-to-left layout, or the front of light. Inspect the mark in the DEBU
 `dominant`, `even`, `tail`, `negative`, `incomplete`, or `empty`; add `hidden`
 to the data set with a hyphen for hidden amounts. The frame rate and the cost of
 the loop need the device.
+
+`LumenGatherMathTests` checks the threads of the gather mark of a category, its
+flat form, and the reach of a touch. `NativeCategoryHistoryTests` checks the
+usual level, also in work time, the same days, the parts, and the envelope. One
+UI test in `NativeAnalyticsRootTests` selects a day on the page. No test covers
+the hold and drag, the adjustable action, hidden amounts on the page, the
+records that a selected day keeps, the page of one payee, the action Retry, a
+right-to-left layout, or the image of the mark.
 
 ## Reserve coverage
 

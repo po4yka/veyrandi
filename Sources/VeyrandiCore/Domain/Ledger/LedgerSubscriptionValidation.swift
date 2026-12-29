@@ -24,6 +24,15 @@ extension LedgerBook {
         }
     }
 
+    public func serviceSubscription(chargedBy event: LedgerEvent) -> Subscription? {
+        for part in event.components where part.purpose != .refund {
+            guard let position = expenseLinks.servicePlan(paidBy: part.id) else { continue }
+            let plan = planning.subscriptions[position]
+            if effectiveActualLinks(for: plan).contains(where: { $0.actual.id == part.id }) { return plan.subscription }
+        }
+        return nil
+    }
+
     public func effectiveActualLinks(for plan: SubscriptionPlan) -> [SubscriptionActualLink] {
         guard plan.subscription.metadata.state.hasFinancialEffect else { return [] }
         return plan.actualLinks.filter { link in

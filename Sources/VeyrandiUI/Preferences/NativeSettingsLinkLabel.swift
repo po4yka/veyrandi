@@ -4,10 +4,9 @@
 
     struct NativeSettingsLinkLabel<Value: View>: View {
         let title: String.LocalizationValue
-        let symbol: String
+        let icon: SettingsIcon
         @ViewBuilder let value: Value
         @Environment(\.dynamicTypeSize) private var textSize
-        @ScaledMetric(relativeTo: .body) private var size: CGFloat = 18
 
         var body: some View {
             let layout =
@@ -16,8 +15,8 @@
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             HStack(spacing: 12) {
                 if !textSize.isAccessibilitySize {
-                    Image(systemName: symbol).font(.system(size: size)).foregroundStyle(Lumen.secondaryInk)
-                        .frame(width: 30).accessibilityHidden(true)
+                    SettingsGlyph(icon: icon).foregroundStyle(Color.primary).frame(width: 30)
+                        .accessibilityHidden(true)
                 }
                 layout {
                     LumenWords(title).frame(maxWidth: .infinity, alignment: .leading)

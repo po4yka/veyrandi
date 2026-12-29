@@ -16,7 +16,9 @@
                 }
                 ForEach(notes, id: \.titleKey) { note in
                     HStack(alignment: .top, spacing: 14) {
-                        Image(systemName: note.symbol).font(.title3).frame(width: 32).accessibilityHidden(true)
+                        if let icon = SettingsIcon(rawValue: note.symbol) {
+                            SettingsGlyph(icon: icon).frame(width: 32).accessibilityHidden(true)
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             Text.shell(LocalizedStringKey(note.titleKey)).font(Font.allo(.body, weight: .medium))
                             Text.shell(LocalizedStringKey(note.detailKey)).font(Font.allo(.subheadline))

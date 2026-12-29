@@ -1703,7 +1703,7 @@ A subscription SHALL keep the last usage answer of the person, yes or no, with i
 
 ### Requirement: Subscription type and overlap
 
-A subscription SHALL store one type from video, music, cloud storage, mobile, internet, software, learning, fitness, food, transport, insurance, and other. A service template SHALL set the type, a subscription without a template SHALL start as other, and the person SHALL be able to change it. Two or more live subscriptions of one type SHALL form an overlap, except for other and insurance.
+A subscription SHALL store one type from video, music, cloud storage, mobile, internet, software, learning, fitness, food, transport, insurance, and other. A service or a service template SHALL set the type, a subscription without them SHALL start as other, and the person SHALL be able to change it. Two or more live subscriptions of one type SHALL form an overlap, except for other and insurance.
 
 #### Scenario: Two video services
 
@@ -1751,11 +1751,26 @@ charging subscription paid from it SHALL have an account-expiry decision point.
 - **THEN** the subscription has an account-expiry decision point with decide-by date 2026-10-31
 
 ### Requirement: Native subscription setup from a service or the records
-Add subscription SHALL offer service templates, a custom subscription, and the repeating charges found in the records. A template SHALL fill the name, the type, and the repeat and SHALL NOT suggest a price. A found charge SHALL become a subscription only when the person picks it, and no payment SHALL be added.
+Add subscription SHALL offer the services of the bundled catalog, generic templates, a custom subscription, and the repeating charges found in the records. A service or a template SHALL fill the name, the type, and the repeat and SHALL NOT suggest a price. With no search text the page SHALL offer the common services of the world and of the region of the person. A search SHALL match the name of a service and its other names, and SHALL put an exact name first. A service that an active subscription has SHALL open that subscription. A found charge SHALL become a subscription only when the person picks it, and no payment SHALL be added.
 
 #### Scenario: Pick a found charge
 - **WHEN** three monthly 9.99 EUR expenses of one payee are found and the person adds them
 - **THEN** one subscription for that payee charges on the same day each month and the ledger has no new expense
+
+#### Scenario: Find a service by name
+- **WHEN** the person types "нетфликс" and picks the first result
+- **THEN** the form has the name Netflix, the type video, a monthly repeat, and no price
+
+### Requirement: Service of a subscription
+A subscription MAY store the identifier of one service of the bundled catalog. The person SHALL be able to choose, change, and remove it in the form. The mark of the service SHALL stand for the subscription in each list, on its page, in the calendars, and in a record that is linked to it. A service with no drawing SHALL show its first letter. A label in a chart or in the review SHALL show the mark in its circle, and the first letter of the name when the service has no drawing or the subscription has no service. When amounts are hidden, the mark of a subscription SHALL show no service. The app SHALL NOT load a service list or a logo from the network. A found charge SHALL get a service only when its payee has the exact name of one service.
+
+#### Scenario: A linked payment
+- **WHEN** a payment of a subscription of Netflix is recorded and linked
+- **THEN** its row in Transactions has the mark of Netflix, and an unlinked record keeps the mark of its category
+
+#### Scenario: Archive and restore
+- **WHEN** a space with a subscription of Netflix is exported and restored
+- **THEN** the restored subscription has the same service
 
 ### Requirement: Native subscription reactivation
 An active subscription whose terms have ended SHALL start again with the same identity from today or later. Earlier terms and recorded payments SHALL stay. A subscription that still charges SHALL NOT reactivate.

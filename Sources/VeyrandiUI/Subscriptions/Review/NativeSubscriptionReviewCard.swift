@@ -264,7 +264,8 @@
 
         var body: some View {
             Button(action: action) {
-                Text(verbatim: mark).font(Font.allo(.subheadline, weight: .medium))
+                NativeSubscriptionLetter(id: usage.id, letter: mark, disc: side)
+                    .font(Font.allo(.subheadline, weight: .medium))
                     .foregroundStyle(selected ? AnyShapeStyle(BackgroundStyle()) : AnyShapeStyle(Lumen.secondaryInk))
                     .frame(width: side, height: side)
                     .background(selected ? ink : usage.answer == .open ? .clear : track, in: .circle)
