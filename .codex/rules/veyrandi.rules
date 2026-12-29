@@ -25,6 +25,7 @@ PYTHON_TOOLS = [
     "tools/agent-hooks.py",
     "tools/analysis_platforms.py",
     "tools/analysis_scope.py",
+    "tools/average_pay.py",
     "tools/check-specs.py",
     "tools/ci-analysis-plan.py",
     "tools/ci-ios.py",

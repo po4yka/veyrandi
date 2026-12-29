@@ -478,6 +478,48 @@ extension NativePlansTests {
             "The search ends, so that the saved plan is in the list.")
     }
 
+    func testLargestPlansTitleStaysWholeWhileASearchScrolls() {
+        let book = ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(ShellLaunch.english + book)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
+        restartShell(app, ShellLaunch.english + ShellLaunch.largestText + book)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+
+        let bar = app.navigationBars["Plans"]
+        let title = bar.staticTexts["Plans"].firstMatch
+        let field = app.searchFields.firstMatch
+        if !field.exists { app.swipeDown() }
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout), "Plans must offer Search.")
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
+        let resting = title.frame.height
+        field.tap()
+        field.typeText("zzz\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.plans.empty.filtered").waitForExistence(timeout: shellTimeout))
+
+        let start = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        start.press(
+            forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -60)),
+            withVelocity: .default, thenHoldForDuration: 0.2)
+        lifeRetain("Largest Plans search after a short drag", in: app)
+        XCTAssertEqual(field.value as? String, "zzz")
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "The search must keep the title of the page.")
+        XCTAssertGreaterThanOrEqual(
+            title.frame.minY, bar.frame.minY, "The search title must not rest cut under the status bar.")
+        XCTAssertLessThanOrEqual(title.frame.maxY, field.frame.minY, "The title must stay above the search field.")
+        let back = bar.buttons["BackButton"]
+        XCTAssertTrue(back.isHittable, "The Back button must stay available during a search.")
+        XCTAssertFalse(title.frame.intersects(back.frame), "The title must not go under the Back button.")
+
+        app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", "close")).firstMatch.tap()
+        XCTAssertTrue(back.waitForExistence(timeout: shellTimeout))
+        app.swipeDown()
+        XCTAssertEqual(title.frame.height, resting, accuracy: 1, "The large title must return after the search.")
+    }
+
     func testTheFirstTemplateComesFromAPlan() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)

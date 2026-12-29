@@ -55,62 +55,24 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         dismissKeyboardTip(in: app)
-        field.typeText("retained query")
-        XCTAssertEqual(field.value as? String, "retained query")
+        field.typeText("retained query\n")
+        let keyboard = app.keyboards.firstMatch
         let results = app.shellElement("native.transactions.results")
         XCTAssertTrue(results.waitForExistence(timeout: shellTimeout))
-        let window = app.windows.firstMatch
-        let content = results.frame.intersection(window.frame)
-        let top = max(content.minY, app.navigationBars["Transactions"].frame.maxY)
-        let bottom = min(content.maxY, app.keyboards.firstMatch.frame.minY)
-        let viewport = CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
-        XCTAssertGreaterThan(viewport.width, 0)
-        XCTAssertGreaterThan(viewport.height, 0)
-        let origin = window.coordinate(withNormalizedOffset: .zero)
-        let start = origin.withOffset(
-            CGVector(
-                dx: viewport.midX - window.frame.minX, dy: viewport.minY + viewport.height * 0.75 - window.frame.minY))
-        let end = origin.withOffset(
-            CGVector(
-                dx: viewport.midX - window.frame.minX, dy: viewport.minY + viewport.height * 0.25 - window.frame.minY))
-        start.press(forDuration: 0.1, thenDragTo: end)
-        XCTAssertEqual(field.value as? String, "retained query")
-        let title = app.navigationBars.staticTexts["Transactions"].firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
-        let sidebar = app.shellSidebarToggle()
-        let geometry = XCTAttachment(
-            string: "window: \(app.windows.firstMatch.frame); title: \(title.frame); "
-                + "sidebar: \(sidebar.exists ? String(describing: sidebar.frame) : "absent")\n"
-                + app.debugDescription)
-        geometry.name = "Largest search native title geometry"
-        geometry.lifetime = .keepAlways
-        add(geometry)
-        let screenshot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
-        screenshot.name = "Largest search native title"
-        screenshot.lifetime = .keepAlways
-        add(screenshot)
-        XCTAssertGreaterThan(title.frame.width, 0)
-        XCTAssertGreaterThan(title.frame.height, 0)
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: shellTimeout))
+        for distance: CGFloat in [100, 300] {
+            dragSearchResults(by: distance, in: app)
+            assertSearchTitleIsWhole("keyboard closed, drag of \(distance)", in: app)
+        }
+        results.swipeDown()
+        field.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: shellTimeout))
+        for distance: CGFloat in [100, 300] {
+            dragSearchResults(by: distance, in: app)
+            assertSearchTitleIsWhole("keyboard open, drag of \(distance)", in: app)
+        }
+        XCTAssertTrue(keyboard.exists)
         let windowFrame = app.windows.firstMatch.frame
-        XCTAssertEqual(field.value as? String, "retained query")
-        XCTAssertTrue(app.keyboards.firstMatch.exists)
-        XCTAssertTrue(field.isHittable)
-        XCTAssertTrue(windowFrame.contains(field.frame), "The complete native search field must fit the window.")
-        if !app.tabBars.firstMatch.exists {
-            XCTAssertTrue(
-                sidebar.waitForExistence(timeout: shellTimeout), "The native sidebar control must be identifiable.")
-        }
-        if sidebar.exists {
-            XCTAssertTrue(windowFrame.contains(title.frame), "The complete search title must fit the window.")
-            XCTAssertGreaterThan(sidebar.frame.width, 0)
-            XCTAssertGreaterThan(sidebar.frame.height, 0)
-            XCTAssertFalse(
-                title.frame.intersects(sidebar.frame), "The search title must clear the native sidebar control.")
-        } else {
-            XCTAssertLessThanOrEqual(
-                title.frame.maxY, app.navigationBars["Transactions"].frame.minY,
-                "Scrolling compact search must collapse the native large title above its navigation bar.")
-        }
         let close = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Close"))
         XCTAssertTrue(close.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(close.count, 1)
@@ -119,6 +81,65 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
         XCTAssertTrue(windowFrame.contains(action.frame), "The complete native Close must fit the window.")
         action.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+    }
+
+    private func dragSearchResults(by distance: CGFloat, in app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        let content = app.shellElement("native.transactions.results").frame.intersection(window.frame)
+        let top = max(content.minY, app.navigationBars["Transactions"].frame.maxY)
+        let covers = [app.keyboards.firstMatch, app.tabBars.firstMatch]
+            .filter(\.exists).map(\.frame.minY).filter { $0 > top }
+        let start = covers.reduce(content.maxY, min) - 24
+        let end = max(start - distance, top + 8)
+        XCTAssertGreaterThan(start - end, 80, "The results must have room for the drag.")
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        let column = content.midX - window.frame.minX
+        origin.withOffset(CGVector(dx: column, dy: start - window.frame.minY)).press(
+            forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: column, dy: end - window.frame.minY)),
+            withVelocity: .default, thenHoldForDuration: 0.2)
+    }
+
+    private func assertSearchTitleIsWhole(_ state: String, in app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        let field = app.searchFields.firstMatch
+        let title = app.navigationBars.staticTexts["Transactions"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), state)
+        let sidebar = app.shellSidebarToggle()
+        let geometry = XCTAttachment(
+            string: "window: \(window.frame); title: \(title.frame); "
+                + "sidebar: \(sidebar.exists ? String(describing: sidebar.frame) : "absent")\n"
+                + app.debugDescription)
+        geometry.name = "Largest search native title geometry, \(state)"
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        let screenshot = XCTAttachment(screenshot: window.screenshot())
+        screenshot.name = "Largest search native title, \(state)"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        XCTAssertEqual(field.value as? String, "retained query", state)
+        XCTAssertTrue(field.isHittable, state)
+        XCTAssertTrue(
+            window.frame.contains(field.frame), "The complete native search field must fit the window: \(state).")
+        XCTAssertGreaterThan(title.frame.width, 0, state)
+        XCTAssertGreaterThan(title.frame.height, 0, state)
+        XCTAssertTrue(
+            window.frame.contains(title.frame), "The complete search title must fit the window: \(state).")
+        XCTAssertGreaterThanOrEqual(
+            title.frame.minY, app.navigationBars["Transactions"].frame.minY,
+            "The search title must not rest cut under the status bar: \(state).")
+        XCTAssertFalse(
+            title.frame.intersects(field.frame), "The search title must clear the search field: \(state).")
+        if !app.tabBars.firstMatch.exists {
+            XCTAssertTrue(
+                sidebar.waitForExistence(timeout: shellTimeout), "The native sidebar control must be identifiable.")
+        }
+        if sidebar.exists {
+            XCTAssertGreaterThan(sidebar.frame.width, 0, state)
+            XCTAssertGreaterThan(sidebar.frame.height, 0, state)
+            XCTAssertFalse(
+                title.frame.intersects(sidebar.frame),
+                "The search title must clear the native sidebar control: \(state).")
+        }
     }
 
     func testSearchKeepsOneCloseAcrossWidthChangesAndClearsTheQuery() async throws {

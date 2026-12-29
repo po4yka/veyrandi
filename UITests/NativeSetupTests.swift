@@ -67,7 +67,7 @@ final class NativeSetupTests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap(); search.typeText("Swiss")
         let franc = app.buttons["CHF"].firstMatch
-        XCTAssertTrue(franc.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, franc]))
         franc.tap()
         let row = app.buttons["native.setup.currency"]
         XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))

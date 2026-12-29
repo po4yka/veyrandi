@@ -955,7 +955,7 @@ above 16 levels, which excludes rasterization noise. Normal launch retains Home.
 checks a fixed representative frame and usable Cancel, then checks resumed motion.
 It reads and restores the original setting through native XCUIAutomation controls.
 `./tools/verify-release.sh` builds the unsigned Release app and fails if it contains
-the gallery type or its launch argument. CI runs it in the nightly run and on a manual
+the gallery type or its launch argument, or if its icon is not the primary icon. CI runs it in the nightly run and on a manual
 dispatch, not for each change.
 
 Orb snapshots show all nine patterns at both sizes in light and dark appearance,

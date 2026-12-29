@@ -8,10 +8,10 @@ struct LifeTimeUnitReadersTests {
         "Sources/VeyrandiUI/Calendar/NativeCalendarGrid.swift",
         "Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift",
         "Sources/VeyrandiUI/Chrome/RootChrome.swift",
-        "Sources/VeyrandiUI/Finance/NativeTransactionSummary.swift",
         "Sources/VeyrandiUI/Navigation/ShellState.swift",
         "Sources/VeyrandiUI/Preferences/NativeLifeTimeRatePage.swift",
         "Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift",
+        "Sources/VeyrandiUI/Records/NativeTransactionDayHeader.swift",
         "Sources/VeyrandiUI/Shell/AppShell.swift",
         "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
         "Sources/VeyrandiUI/Threads/NativePromisedTimePage.swift",
@@ -31,6 +31,7 @@ struct LifeTimeUnitReadersTests {
     private static let modelLoaders: Set<String> = [
         "Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift",
         "Sources/VeyrandiUI/Destinations/TransactionsRoot.swift",
+        "Sources/VeyrandiUI/OverviewContent/NativeOverviewTripLinkPicker.swift",
         "Sources/VeyrandiUI/Planning/NativeBudgetBarLoading.swift",
     ]
     private static let models: Set<String> = [
@@ -42,6 +43,7 @@ struct LifeTimeUnitReadersTests {
         "App/NativeAppView.swift",
         "Sources/VeyrandiUI/Calendar/NativePlannedCalendarData.swift",
         "Sources/VeyrandiUI/Destinations/TransactionsRoot.swift",
+        "Sources/VeyrandiUI/OverviewContent/NativeOverviewTripLinkPicker.swift",
         "Sources/VeyrandiUI/Planning/NativeBudgetBarLoading.swift",
         "Sources/VeyrandiUI/Privacy/AmountsHidden.swift",
         "Sources/VeyrandiUI/Shell/AppShell.swift",
