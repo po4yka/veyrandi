@@ -50,6 +50,11 @@ enum ShellTint {
         static func solid(for palette: NativePalette) -> Color {
             Color(solidAssetName(for: palette), bundle: Bundle.presentation)
         }
+
+        @MainActor
+        static func darkSidebar(for palette: NativePalette) -> Color {
+            solid(for: palette == .slate ? .graphite : palette)
+        }
     #endif
 }
 

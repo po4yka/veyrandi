@@ -76,6 +76,15 @@ extension View {
     func macSolidTint() -> some View { modifier(MacSolidTint()) }
 
     func macPrimaryAction() -> some View { buttonStyle(.borderedProminent).macSolidTint() }
+
+    func macFormBar(@ViewBuilder _ bar: () -> some View) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                Divider()
+                bar().padding()
+            }.background(Lumen.page)
+        }
+    }
 }
 
 struct MacDisplayStyle: ViewModifier {

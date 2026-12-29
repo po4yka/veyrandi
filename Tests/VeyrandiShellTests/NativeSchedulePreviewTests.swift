@@ -20,6 +20,28 @@ struct NativeSchedulePreviewTests {
         return fields
     }
 
+    @Test func aChosenServiceSetsTheTypeOnlyWhenThePersonChoseNone() throws {
+        let netflix = try #require(NativeServiceCatalog.brand("netflix"))
+        var draft = try fields()
+        draft.choose(netflix)
+        #expect(draft.service == "netflix" && draft.kind == .video && draft.name == "News" && draft.amount == "9.99")
+        draft.kind = .software
+        draft.choose(nil)
+        draft.choose(netflix)
+        #expect(draft.kind == .software)
+    }
+
+    @Test func anEditKeepsAServiceThatTheCatalogDoesNotHave() throws {
+        let original = try NativeSubscriptionEditing.profile(
+            fields().plan(locale: locale, at: instant), profile: .init(service: "gone-service"), at: instant)
+        var edit = NativeSubscriptionFields(
+            original: original, spaceID: original.subscription.metadata.spaceID, day: original.horizon.start,
+            locale: locale)
+        edit.website = "example.com"
+        let saved = try edit.plan(locale: locale, at: instant)
+        #expect(saved.subscription.profile.service == "gone-service" && saved.subscription.profile.website != nil)
+    }
+
     @Test func missingDayPolicyAndFixedEndAreVisibleBeforeSave() throws {
         var draft = try fields()
         let points = try #require(draft.schedulePreview(locale: locale, at: instant))

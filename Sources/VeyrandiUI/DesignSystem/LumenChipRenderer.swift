@@ -3,7 +3,9 @@ import VeyrandiPresentation
 
 struct ChipMark: TextAttribute {}
 
-struct ChipGlyphMark: TextAttribute {}
+struct ChipGlyphMark: TextAttribute {
+    var drop = LumenChipPlan.glyphDrop
+}
 
 struct PeriodMark: TextAttribute {}
 
@@ -108,11 +110,20 @@ struct ChipRenderer: TextRenderer {
     }
 }
 
-extension ChipRenderer {
-    static func mark(_ glyph: String) -> Text {
-        Text(Image(decorative: glyph, bundle: SummaryChip.glyphBundle))
+@MainActor extension ChipRenderer {
+    static func mark(_ style: SummaryChip.Style, unit: CGFloat) -> Text {
+        glyph(style, unit: unit)
             .fontWeight(.bold)
             .foregroundStyle(Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle))
-            .customAttribute(ChipGlyphMark())
+            .customAttribute(ChipGlyphMark(drop: style.service == nil ? LumenChipPlan.glyphDrop : 0))
+    }
+
+    static func glyph(_ style: SummaryChip.Style, unit: CGFloat) -> Text {
+        guard let service = style.service else {
+            return Text(Image(decorative: style.glyph, bundle: SummaryChip.glyphBundle))
+        }
+        return Text(
+            NativeServiceGlyph.image(
+                service, side: unit * LumenChipPlan.glyphBox, height: unit * LumenChipPlan.glyphHeight))
     }
 }

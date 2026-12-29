@@ -2,7 +2,7 @@ import Foundation
 public import VeyrandiCore
 
 public struct NativeSubscriptionService: Hashable, Sendable, Identifiable {
-    public enum Cycle: Hashable, Sendable { case monthly, yearly }
+    public enum Cycle: String, Hashable, Sendable { case monthly, yearly }
 
     public let id: String
     public let name: String

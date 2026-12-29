@@ -71,7 +71,7 @@ struct MacBudgetForm: View {
         }
         .formStyle(.grouped).scrollContentBackground(.hidden)
         .onAppear { if !draft.budget.loaded { load(); draft.budget.loaded = true } }
-        .safeAreaInset(edge: .bottom) { actions.padding() }
+        .macFormBar { actions }
     }
 
     @ViewBuilder private var actions: some View {

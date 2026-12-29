@@ -31,11 +31,11 @@ struct MacNotificationSettings: View {
             }
         }.formStyle(.grouped).scrollContentBackground(.hidden)
             .disabled(reminders.loading || reminders.session?.busy == true)
-        .task { await refresh() }
-        .onChange(of: phase) { _, next in
-            if next == .active { Task { await refresh() } }
-        }
-        .onChange(of: reminders.session?.status?.preferences, initial: true) { _, value in editor.receive(value) }
+            .task { await refresh() }
+            .onChange(of: phase) { _, next in
+                if next == .active { Task { await refresh() } }
+            }
+            .onChange(of: reminders.session?.status?.preferences, initial: true) { _, value in editor.receive(value) }
     }
 
     private var retry: some View {

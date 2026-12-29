@@ -3,10 +3,19 @@ public import VeyrandiCore
 public enum NativeEntityIdentity: Hashable, Sendable {
     case category(EntityID<VeyrandiCore.Category>, CategoryIcon, CategoryColor)
     case uncategorized, income, transfer
-    case subscription(CategoryColor?)
+    case subscription(CategoryColor?, service: NativeServiceBrand? = nil)
 
     public static func subscription(_ subscription: Subscription, in book: LedgerBook) -> Self {
-        .subscription(subscriptionCategory(subscription, in: book)?.color)
+        .subscription(
+            subscriptionCategory(subscription, in: book)?.color,
+            service: subscription.profile.service.flatMap(NativeServiceCatalog.brand))
+    }
+
+    public static func subscription(_ id: EntityID<Subscription>, in book: LedgerBook?) -> Self {
+        guard let book, let plan = book.planning.subscriptions.first(where: { $0.subscription.id == id }) else {
+            return .subscription(nil)
+        }
+        return .subscription(plan.subscription, in: book)
     }
 
     public static func subscriptionCategory(
@@ -21,6 +30,7 @@ public enum NativeEntityIdentity: Hashable, Sendable {
     }
 
     public static func record(_ event: LedgerEvent, in book: LedgerBook) -> Self {
+        if let charge = book.serviceSubscription(chargedBy: event) { return .subscription(charge, in: book) }
         for split in event.content.classifications {
             if let id = split.category?.id, let category = book.catalog.categories.first(where: { $0.id == id }) {
                 return .of(category)

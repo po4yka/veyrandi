@@ -1,6 +1,7 @@
 struct LedgerExpenseLinks: Hashable, Sendable {
     private var events: Set<EntityID<LedgerEvent>> = []
     private var components: Set<EntityID<EventComponent>> = []
+    private var services: [EntityID<EventComponent>: Int] = [:]
 
     init(planning: PlanningCatalog, capital: LedgerCapitalCatalog) {
         capture(planning)
@@ -11,8 +12,13 @@ struct LedgerExpenseLinks: Hashable, Sendable {
         for use in planning.uses {
             if case .consumed(let reference) = use.kind { components.insert(reference.id) }
         }
-        for plan in planning.subscriptions {
+        for (position, plan) in planning.subscriptions.enumerated() {
             components.formUnion(plan.actualLinks.lazy.map(\.actual.id))
+            guard plan.subscription.profile.service != nil, plan.subscription.metadata.state.hasFinancialEffect
+            else { continue }
+            for link in plan.actualLinks where link.metadata.state.hasFinancialEffect {
+                services[link.actual.id] = position
+            }
         }
         for plan in planning.repeatingPayments {
             components.formUnion(plan.coverage.lazy.map(\.actualComponent.id))
@@ -42,6 +48,8 @@ struct LedgerExpenseLinks: Hashable, Sendable {
             }
         }
     }
+
+    func servicePlan(paidBy component: EntityID<EventComponent>) -> Int? { services[component] }
 
     func includes(_ event: LedgerEvent) -> Bool {
         events.contains(event.id) || event.components.contains { components.contains($0.id) }

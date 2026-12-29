@@ -637,6 +637,12 @@ icons; the bus stays a side view. One object has one drawing, and one action has
 Add sheet and of the menus keep SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [section 16](spec/16-widgets.md), [iconography](../iconography.md)).
 
+Owner decision (2026-12-25): the mark of a subscription is the Veyrandi drawing of the current official logo of its
+service, and about 300 services get a drawing. The owner saw the app screens with four forms of the mark and answered:
+"use our interpretation (in our design) of the current official logos of the services". A service with no drawing keeps
+its letter ([section 2](spec/02-native-foundation-and-identity.md#icon-roles), [iconography](../iconography.md#service-marks),
+[ADR 0052](../adr/0052-subscriptions.md)).
+
 Owner decision (2026-12-25): the ink and clay palette. The owner found the accent color too generic, not clean, and too
 far from the style of iOS 27, and refused a first set of brighter colors as too acid. The owner selected the pigment
 direction, asked for a check of the corrections in the app, and then said "Вносить сейчас". The decision has these parts:

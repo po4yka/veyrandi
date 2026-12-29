@@ -41,6 +41,8 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(app.staticTexts["accountBalance"].firstMatch.waitForExistence(timeout: 8))
         app.typeKey(",", modifierFlags: .command)
         XCTAssertTrue(week.waitForExistence(timeout: 6))
+        XCTAssertTrue(theme.wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        XCTAssertTrue(week.wait(for: \.isEnabled, toEqual: true, timeout: 6))
         XCTAssertEqual(theme.value as? String, "Dark")
         XCTAssertEqual(palette.value as? String, "Sage")
         XCTAssertEqual(week.value as? String, "Monday")
@@ -50,8 +52,17 @@ extension MacLedgerWindowTests {
         let app = launchBook()
         let window = app.windows.firstMatch
         createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.buttons["customizeOverview"].click()
+        let blocks = app.menuButtons["Add blocks"].firstMatch
+        XCTAssertTrue(blocks.waitForExistence(timeout: 6))
+        XCTAssertTrue(blocks.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        blocks.click()
+        app.menuItems["Insight"].firstMatch.click()
+        app.sheets.buttons["Save"].click()
+        XCTAssertTrue(blocks.waitForNonExistence(timeout: 6))
         let edit = window.buttons["editWorkEquivalent"]
-        XCTAssertTrue(edit.waitForExistence(timeout: 10))
+        reveal(edit, in: window.scrollViews.containing(.button, identifier: "editWorkEquivalent").firstMatch)
         edit.click()
         let form = app.sheets.firstMatch
         let values = [("workName", "471"), ("workPrice", "120"), ("workPay", "200"), ("workPaidHours", "10")]
@@ -64,7 +75,7 @@ extension MacLedgerWindowTests {
         let preview = form.staticTexts["workHours"]
         XCTAssertTrue(preview.waitForExistence(timeout: 5))
         XCTAssertEqual(preview.valueDescription, "6")
-        form.buttons["Save"].click()
+        app.typeKey(.return, modifierFlags: [])
         XCTAssertTrue(form.waitForNonExistence(timeout: 6))
         let hours = window.staticTexts["workHours"]
         XCTAssertTrue(hours.waitForExistence(timeout: 6))

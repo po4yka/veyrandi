@@ -15,6 +15,7 @@ that custom icon animations are implemented or tested.
 | Widget blocks | Veyrandi surface symbols | The header of each other widget, the Budget widget on the Lock Screen, the trip cover, and the trip Live Activity |
 | Actions | SF Symbols | Toolbars, menus, search, Add, Edit, Delete, and other commands |
 | Categories and contexts | Lucide | Category identity, category breakdowns, trips, and other life contexts |
+| Subscription services | Veyrandi service marks | A subscription of a known service in the rows, the calendar, the subscription page, Transactions, and the choice of a service |
 | Settings rows | Veyrandi settings symbols, and `tag`, `wallet`, `arrow-left-right`, `gift` of the category set | The rows of the Settings root and of Setup guides on iPhone and iPad |
 
 Keep native navigation and control behavior. A category picker can show a Lucide
@@ -94,6 +95,21 @@ The other symbols show an object and keep one direction.
 One object has one drawing, and one action has one SF Symbol, on each platform. Before you draw or select a symbol,
 look for the object or the action in the app.
 
+### Service marks
+
+A service mark is the Veyrandi drawing of the current official logo of the service: one glass thread, with no color of
+the brand. The drawings are in [`docs/design/service-symbols`](design/service-symbols), on the same 24-unit grid. The
+list of services is `Sources/VeyrandiApplication/Resources/SubscriptionServices.json`, one service in each line. The
+field `mark` names the drawing, and services of one brand can share it.
+
+- To add a mark, draw `docs/design/service-symbols/<name>.svg`, run `python3 tools/service_marks.py --write`, and put
+  `"mark": "<name>"` in the line of the service. A test compares the marks with the drawings and with the list.
+- To replace a logo by the letter, remove `mark` from the line of the service, then remove the drawing if no other
+  service uses it, and run the tool again.
+- A service with no mark shows its first letter in `letter-frame`.
+- Draw from the public page of the service. Do not trace a file and do not add a logo file to the repository. Leave
+  out a holiday decoration.
+
 ### Glass thread
 
 The line of a category glyph is a glass rod. The light comes from the upper left. The body of the rod is the
@@ -102,7 +118,7 @@ stops before the rim, and it goes out where another line is near. A straight lin
 also keeps its strip: the tool turns the light to 10 degrees off that line. A line shorter than 3 units, such as a
 dot, has no strip, because the strip looks like dust there. `symbolRenderingMode(.hierarchical)` shows the
 glass, in one drawing for light and dark appearance. Monochrome rendering shows a plain line. Use the glass only in
-`NativeEntityMark` and `SettingsGlyph`, at 20 to 28 points; at a smaller size the strip is thinner than a pixel.
+`NativeEntityMark`, `NativeServiceGlyph`, and `SettingsGlyph`, at 20 to 28 points; at a smaller size the strip is thinner than a pixel.
 
 ## Native animation and interactive response
 
