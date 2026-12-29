@@ -90,7 +90,7 @@ struct SurfaceFigurePair: View {
                     .font(VeyrandiTypography.allo(.subheadline, weight: .medium))
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
                     .privacySensitive(isSensitive)
             }
         }

@@ -13,8 +13,8 @@ struct SurfaceSample {
 
     static let scales: [String: Int] = [
         "DKK": 10, "NOK": 10, "SEK": 10, "PLN": 10, "CZK": 10, "MXN": 10, "TRY": 10, "UAH": 10, "EGP": 10,
-        "CNY": 10, "HKD": 10, "TWD": 10, "THB": 10, "RUB": 100, "JPY": 100, "INR": 100, "KRW": 1_000,
-        "IDR": 10_000, "VND": 10_000,
+        "CNY": 10, "HKD": 10, "TWD": 10, "THB": 10, "RUB": 100, "JPY": 100, "INR": 100, "KRW": 100,
+        "IDR": 100, "VND": 100,
     ]
 
     static let space = UUID(uuidString: "00000000-0000-0000-0000-000000000001") ?? UUID()
@@ -79,8 +79,8 @@ struct SurfaceSample {
             cashFlow: cashFlow(month), budgets: [budget(month)], accounts: accounts(),
             upcoming: SystemSurfaceUpcoming(horizonEnd: horizon, total: value(705), items: items()),
             netWorth: SystemSurfaceNetWorth(
-                value: value(11_059), change: value(2_076), changeSince: later(-today.day),
-                trend: scaled([8_420, 8_760, 8_983, 11_059])),
+                value: value(5_059), change: value(1_076), changeSince: later(-today.day),
+                trend: scaled([3_983, 4_210, 4_412, 5_059])),
             trips: range(later(9), later(15)).map {
                 [
                     SystemSurfaceTrip(
@@ -108,7 +108,7 @@ struct SurfaceSample {
             ("Housing", 753), ("Groceries", 243), ("Eating out", 168), ("Transport", 96),
         ]
         return SystemSurfaceCashFlow(
-            period: month, difference: value(2_032), income: value(3_410), expense: value(1_378),
+            period: month, difference: value(1_032), income: value(2_410), expense: value(1_378),
             weeks: weeks,
             categories: hidden ? [] : names.map { .init(categoryID: UUID(), name: text($0.0), amount: value($0.1)) })
     }
@@ -130,13 +130,13 @@ struct SurfaceSample {
     }
 
     func accounts() -> SystemSurfaceAccounts {
-        let names: [(String.LocalizationValue, Int)] = [("Everyday", 2_180), ("Savings", 8_695), ("Cash", 158)]
+        let names: [(String.LocalizationValue, Int)] = [("Everyday", 1_180), ("Savings", 3_695), ("Cash", 158)]
         let rows = names.map {
             SystemSurfaceAccounts.Row(
                 unitID: UUID(), name: text($0.0), currency: currency.code, original: value($0.1),
                 converted: value($0.1))
         }
-        return SystemSurfaceAccounts(total: value(11_033), missingRates: 0, ratesDate: nil, rows: rows)
+        return SystemSurfaceAccounts(total: value(5_033), missingRates: 0, ratesDate: nil, rows: rows)
     }
 
     func items() -> [SystemSurfaceUpcoming.Item] {

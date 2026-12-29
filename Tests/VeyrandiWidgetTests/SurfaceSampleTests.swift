@@ -40,7 +40,7 @@ struct SurfaceSampleTests {
         #expect(limit.amount.decimalValue == Decimal(400 * scale))
         #expect(limit.amount.decimalValue == spent.amount.decimalValue + remaining.amount.decimalValue)
         #expect(budget.evenPace.last == Double(400 * scale))
-        #expect(content.netWorth?.trend.last == Double(11_059 * scale))
+        #expect(content.netWorth?.trend.last == Double(5_059 * scale))
         #expect(content.upcoming.items.last?.amount?.money.amount.decimalValue == Decimal(650 * scale))
     }
 }
