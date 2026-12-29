@@ -144,6 +144,19 @@ struct MacDebtForm: View {
         if let amount = MacFormIssue.amount(principal, in: Text("Debt amount"), currency: currency, locale: locale) {
             return amount
         }
+        if let terms = termsIssue(entered, currency: currency) { return terms }
+        if Int(priority.trimmingCharacters(in: .whitespaces)) == nil {
+            return Text("Enter a whole number in Priority.")
+        }
+        if paused, let start = MacFinancialDateText.localDay(pauseFrom),
+            let end = MacFinancialDateText.localDay(pauseThrough)
+        {
+            return MacFormIssue.dates(start: start, end: end)
+        }
+        return nil
+    }
+
+    private func termsIssue(_ entered: NativeDebtInput, currency: Currency) -> Text? {
         if interest && !entered.isSettled && !entered.hasRateHistory {
             do {
                 _ = try NativeDebtRateInput.parse(rate, localeIdentifier: locale.identifier)
@@ -157,14 +170,6 @@ struct MacDebtForm: View {
             let found = MacFormIssue.amount(
                 text, in: Text(field), currency: currency, locale: locale, allowsZero: true)
             if let found { return found }
-        }
-        if Int(priority.trimmingCharacters(in: .whitespaces)) == nil {
-            return Text("Enter a whole number in Priority.")
-        }
-        if paused, let start = MacFinancialDateText.localDay(pauseFrom),
-            let end = MacFinancialDateText.localDay(pauseThrough)
-        {
-            return MacFormIssue.dates(start: start, end: end)
         }
         return nil
     }
