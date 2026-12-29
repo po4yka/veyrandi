@@ -166,8 +166,10 @@ extension MacLedgerWindowTests {
         interest.click()
         interest.typeText("3")
         XCTAssertTrue(check.isEnabled)
+        reveal(check, in: app.windows.firstMatch)
         check.click()
         let save = app.buttons["Save installment plan"]
+        reveal(save, in: app.windows.firstMatch)
         XCTAssertTrue(save.waitForExistence(timeout: 8))
         save.click()
         XCTAssertTrue(app.staticTexts["Installment plan saved"].waitForExistence(timeout: 8))

@@ -157,10 +157,7 @@ extension MacLedgerWindowTests {
 
     private func addEnvelope(_ label: String, amount: String, index: Int, in window: XCUIElement) {
         let category = window.textFields["envelopeCategory"]
-        let form = window.scrollViews.containing(.textField, identifier: "envelopeCategory").firstMatch
-        for _ in 0..<6 where !category.isHittable {
-            form.scroll(byDeltaX: 0, deltaY: -200)
-        }
+        reveal(category, in: window)
         category.click()
         category.typeText(label)
         window.buttons["addEnvelope"].click()
@@ -423,6 +420,17 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         save.click()
         XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+    }
+
+    func reveal(_ element: XCUIElement, in window: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 6))
+        let column = window.scrollViews.allElementsBoundByIndex.filter {
+            $0.frame.minX <= element.frame.midX && element.frame.midX <= $0.frame.maxX
+        }.min { $0.frame.width < $1.frame.width }
+        guard let form = column else { return }
+        for _ in 0..<10 where !form.frame.insetBy(dx: 0, dy: 8).contains(element.frame) {
+            form.scroll(byDeltaX: 0, deltaY: element.frame.midY > form.frame.midY ? -120 : 120)
+        }
     }
 
     func openPlanSection(_ name: String, in app: XCUIApplication) {
