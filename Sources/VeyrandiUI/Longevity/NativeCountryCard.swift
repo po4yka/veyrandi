@@ -7,6 +7,7 @@
     struct NativeCountryCard: View {
         @Binding var country: String
         @Binding var birthYear: String
+        let note: LocalizedStringKey?
         @State private var staged: String?
         @State private var raised = false
         @State private var travel = 0.0
@@ -79,6 +80,7 @@
                 }
                 .buttonStyle(.plain)
                 .navigationLinkIndicatorVisibility(.hidden)
+                .accessibilityValue(note.map { Text.shell($0) } ?? Text(verbatim: ""))
                 .accessibilityIdentifier("native.longevity.country")
                 VStack(alignment: .leading, spacing: 0) {
                     title("Birth year").padding(.bottom, 4).accessibilityHidden(true)

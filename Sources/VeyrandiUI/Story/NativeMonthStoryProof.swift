@@ -140,7 +140,7 @@
                                 .frame(height: 56 * drawingRatio(spending(week), of: largest))
                         }
                         .frame(width: 16, height: 56)
-                        Text(verbatim: String(week.firstDay)).font(Font.allo(.footnote)).foregroundStyle(
+                        Text(week.firstDay, format: .number).font(Font.allo(.footnote)).foregroundStyle(
                             Lumen.secondaryInk)
                     }
                 }
@@ -152,11 +152,12 @@
 
         private var value: String {
             let localizer = Localizer(locale: locale)
+            let day = IntegerFormatStyle<Int>.number.locale(locale)
             return weeks.filter(\.covered).map { week in
                 let amount =
                     times?[week.firstDay]?.spoken
                     ?? OverviewPresentation.money(week.spending).map { localizer.money($0) } ?? ""
-                return localizer.labeled("\(week.firstDay)–\(week.lastDay)", amount)
+                return localizer.labeled("\(week.firstDay.formatted(day))–\(week.lastDay.formatted(day))", amount)
             }
             .listed(in: locale)
         }

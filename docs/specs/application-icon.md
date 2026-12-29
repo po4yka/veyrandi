@@ -1,11 +1,15 @@
 ---
 paths:
   - App/VeyrandiCoinBars.icon
+  - App/VeyrandiCoinBarsDebug.icon
+  - App/VeyrandiCoinBarsBeta.icon
+  - App/VeyrandiCoinBarsRC.icon
   - App/VeyrandiSpindle.icon
   - App/NativeAppIconComposition.swift
   - Sources/VeyrandiUI/Preferences/NativeAppIcon.swift
   - Sources/VeyrandiUI/Resources/AppIcons.xcassets
   - project.yml
+  - tools/verify-release.sh
 ---
 # application-icon Specification
 
@@ -27,7 +31,7 @@ The iPhone and iPad application SHALL use one primary app icon that the owner se
 #### Scenario: Replace the selected artwork
 
 - **WHEN** the owner selects a new artwork, with or without a character
-- **THEN** the application target holds one primary icon document with that artwork
+- **THEN** the application target holds one primary icon document with that artwork, and the build variants are drawn again from it
 - **AND** the installed application contains the former artwork only when this specification names it as an alternate icon
 
 ### Requirement: Native icon appearances
@@ -86,13 +90,34 @@ The primary icon SHALL show one round coin with a narrow raised rim and no sign,
 
 ### Requirement: Installed icons
 
-The primary icon SHALL be the icon of a new installation. The iPhone and iPad application SHALL hold one alternate app icon: the spindle. The Mac application SHALL have the primary icon only.
+The primary icon SHALL be the icon of a new installation of a release build. The iPhone and iPad application SHALL hold one alternate app icon: the spindle. The Mac application SHALL have the primary icon only.
 
 #### Scenario: Inspect the installed icons
 
-- **WHEN** the iPhone and iPad application is built
+- **WHEN** the iPhone and iPad application is built in Release with no icon variant
 - **THEN** its bundle holds the primary icon and the spindle, each in the light, the dark, and the tintable appearance
 - **AND** the bundle of the Mac application holds the primary icon only
+
+### Requirement: Build variant icons
+
+A build that is not a release SHALL show an icon that differs from the primary icon. The Debug configuration SHALL show the blueprint of the primary icon: white outlines of the coin and the bars on blue graph paper. A beta build SHALL show the same blueprint on orange paper with the badge BETA, and a release candidate SHALL show it on violet paper with the badge RC. A Release build that names no variant SHALL show the primary icon. The rule applies to the iPhone and iPad application and to the Mac application. A variant SHALL replace the primary icon of its build only, and SHALL NOT be an alternate icon.
+
+#### Scenario: Build in Debug
+
+- **WHEN** the iPhone and iPad application or the Mac application is built in Debug
+- **THEN** its primary icon is the blue blueprint
+- **AND** the iPhone and iPad bundle still holds the spindle as the only alternate icon
+
+#### Scenario: Build a beta or a release candidate
+
+- **WHEN** a Release build gets the setting `VEYRANDI_ICON_VARIANT=Beta` or `VEYRANDI_ICON_VARIANT=RC`
+- **THEN** its primary icon is the blueprint with the badge BETA or RC
+
+#### Scenario: Build a release
+
+- **WHEN** a Release build names no variant
+- **THEN** its primary icon is the coin behind glass
+- **AND** its bundle holds no artwork of a build variant
 
 ### Requirement: Icon choice in Settings
 

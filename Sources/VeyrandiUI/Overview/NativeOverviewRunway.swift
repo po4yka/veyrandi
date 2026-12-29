@@ -269,7 +269,7 @@
         }
 
         private var number: some View {
-            Text(verbatim: String(day.date.day))
+            Text(day.date.day, format: .number)
                 .font(Font.allo(.footnote, weight: isToday || isSelected ? .medium : .regular).monospacedDigit())
                 .foregroundStyle(
                     isToday

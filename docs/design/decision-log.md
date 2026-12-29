@@ -144,7 +144,7 @@ Corrections of 2026-11-22 to earlier entries of this log. The entries above stay
 The owner answered the last four open rows of section 15.
 
 - The aurora loop also runs on a pushed page, as on a root (section 10; the [Lumen foundation](overview-visual-foundation.md)). Not built.
-- While a sheet is open, the light of the page below stays visible and its loop stops. It continues from the same frame when the sheet closes (sections 9 and 10). Not built.
+- While a sheet is open, the light of the page below stays visible and its loop stops. It continues from the same frame when the sheet closes (sections 9 and 10).
 - With Reduce Motion, the light of the old page cross-fades to the light of the new page with no movement, in the reduced duration (section 10). Not built.
 - "Recently" for the category chips is the last 90 days. Categories with an equal count are in order of their names; with no record in the period, the order is by name (section 6; `docs/product-decisions.md`).
 - The owner asked for the glass marker of the reference images on line charts. A selected value on the net worth chart, and on each trend line that takes a selection, shows a small round marker of floating glass on the line, with a solid dot in the tint and a dotted guide down to the baseline (sections 5 and 10). From the decision of 2026-10-17, these stay: the 36 pt magnifier of the Over time columns while the finger is down, the readout as the source of truth, the fast duration, and no lens with Reduce Motion. A column has no line for the marker to sit on, so Over time keeps the magnifier. Built.
@@ -630,3 +630,10 @@ direction, asked for a check of the corrections in the app, and then said "Вн�
   capsule.
 
 The names of the four palettes stay.
+
+## 2026-12-26
+
+Owner decision (2026-12-26): separate versions of the app icon for the Debug, beta, and release candidate builds, in the
+blueprint style of the examples that the owner sent. The colors, the badge texts, and the outline width are design
+defaults. The bright paper is for these builds only; the palette rules of the primary and the alternate icons stay
+([section 3](spec/03-information-architecture.md), [requirement](../specs/application-icon.md)).

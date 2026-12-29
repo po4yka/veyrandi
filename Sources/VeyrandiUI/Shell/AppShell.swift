@@ -147,6 +147,7 @@
                 sidebarShown && colorScheme == .dark
                     ? ShellTint.darkSidebar(for: palette) : ShellTint.color(for: palette)
             )
+            .lumenPageHidden(settingsPresentationActive)
             .nativeAddSheet(
                 isPresented: addRequested,
                 onDismiss: state.sheetDidDismiss,
