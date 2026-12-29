@@ -28,7 +28,9 @@ struct NativeOverviewDemoBanner: View {
                 startButton
             }
             Menu {
-                startButton
+                Button(action: action) { Text("Start with my data", bundle: Bundle.veyrandiUI) }
+                    .disabled(disabled)
+                    .accessibilityIdentifier("native.overview.demo.startOwn")
             } label: {
                 HStack(spacing: 8) {
                     stackedLabel
