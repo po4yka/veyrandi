@@ -75,9 +75,10 @@ final class ShellToolbarTests: XCTestCase {
                 app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.")).count, 0)
             XCTAssertFalse(app.shellText("shell.empty.planning").exists)
         case .analytics:
-            XCTAssertTrue(
-                app.staticTexts[language == 0 ? "No spending in this period" : "В этом периоде расходов нет"]
-                    .waitForExistence(timeout: shellTimeout))
+            let expense = app.shellElement("native.analytics.expense")
+            XCTAssertTrue(expense.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(
+                expense.label, language == 0 ? "0.00 euros" : "0,00 евро", "A new book must show a zero expense.")
         }
     }
 
@@ -97,7 +98,7 @@ final class ShellToolbarTests: XCTestCase {
         XCTAssertTrue(context.waitForExistence(timeout: shellTimeout), "The context item must exist on \(root).")
         XCTAssertEqual(context.label, contextLabel, "The context item of \(root) must state its action.")
         if root == .analytics {
-            XCTAssertTrue(context.staticTexts["Ask AI"].exists, "Ask AI must show its name beside the orb.")
+            XCTAssertTrue(context.staticTexts["AI"].exists, "Ask AI must show its short name beside the orb.")
         }
 
         let more = app.shellElement("shell.toolbar.more")
