@@ -547,12 +547,19 @@ contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
 walls keep the cover colors of the palette. Roofs, plants, a landmark accent, and a
 moving vehicle have their own color; fog and birds keep a cover color. The colors are
 flat and give no financial meaning. The scene is in the country card of the life-time
-profile only, and it stays there while a country is selected (2026-12-23,
-[section 10](10-motion-and-feedback.md), Country selection).
+profile, where it stays while a country is selected (2026-12-23,
+[section 10](10-motion-and-feedback.md), Country selection), and on the country page of the
+[first setup](12-setup-spaces-and-privacy.md#first-setup) only. Section 12 owns the setup
+at an accessibility text size.
 **Design defaults (2026-12-23):** the scene takes the trailing side of its row, so the
 country and the birth year have a caption above the value. Only this row has that
 layout; the other rows keep the label at the leading edge and the value at the
-trailing edge. The scene is 220 x 132 pt, and 1.4 times that size in a regular width.
+trailing edge. In the card the scene is 220 x 132 pt, and 1.4 times that size in a
+regular width. In the first setup it fits the width of the drawing area and at most 76%
+of its height. A scene continues past the trailing side of its frame, so that side is
+always at the trailing edge of the card or of the drawing area (2026-12-26).
+**Owner decision (2026-12-26):** on an iPad in landscape the drawing of the first setup
+stays at the trailing edge, beside the centered question.
 In dark appearance the dark parts are lighter, and the ground line uses the middle
 cover color, so that both stay visible on the card.
 **Owner decision (2026-12-23):** each country with a life table has its own scene: one
