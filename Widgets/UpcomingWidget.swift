@@ -43,7 +43,9 @@ struct UpcomingView: View {
                     page: page, block: .upcoming, title: text("Nothing planned"), caption: text("Next 14 days"),
                     label: text("\(SurfaceBlock.upcoming.name(text)), nothing planned in the next 14 days"))
             } else {
-                UpcomingLines(page: page, items: items).layout
+                SurfaceFittedRows(page: page, limit: page.family == .systemLarge ? 6 : 3) {
+                    UpcomingLines(page: page, items: items, shown: $0).layout
+                }
             }
         }
         .widgetURL(SurfaceBlock.upcoming.link(page.content).url)
@@ -54,11 +56,12 @@ struct UpcomingView: View {
 struct UpcomingLines {
     let page: SurfacePage
     let items: [SystemSurfaceUpcoming.Item]
+    let shown: Int
 
     private var text: SystemSurfaceText { page.text }
     private var upcoming: SystemSurfaceUpcoming { page.content.upcoming }
     private var isLarge: Bool { page.family == .systemLarge }
-    private var rows: [SystemSurfaceUpcoming.Item] { Array(items.prefix(isLarge ? 6 : 3)) }
+    private var rows: [SystemSurfaceUpcoming.Item] { Array(items.prefix(shown)) }
 
     private var fullCoverage: Bool { upcoming.coversNext14Days(on: page.day) }
     private var currentTotal: SystemSurfaceAmount? { page.isStale || !fullCoverage ? nil : upcoming.total }
@@ -93,7 +96,8 @@ struct UpcomingLines {
 
     @ViewBuilder private func row(_ item: SystemSurfaceUpcoming.Item) -> some View {
         let view = SurfaceRow(
-            symbol: "calendar", asset: item.icon ?? (item.kind == .subscription ? "refresh-cw" : nil), isPlanned: true,
+            symbol: "calendar", asset: item.icon ?? (item.kind == .subscription ? "refresh-cw" : nil),
+            service: item.service.flatMap(NativeServiceCatalog.brand), isPlanned: true,
             name: item.title, detail: detail(item), amount: page.amount(item.amount), isSensitive: page.isSensitive)
         if let link = UpcomingLines.link(item, space: page.content.spaceID) {
             Link(destination: link.url) { view }

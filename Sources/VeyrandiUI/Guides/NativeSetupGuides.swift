@@ -111,7 +111,7 @@
                         Label {
                             Text.shell(step)
                         } icon: {
-                            Text(verbatim: "\(index + 1)").monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                            Text(index + 1, format: .number).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 }

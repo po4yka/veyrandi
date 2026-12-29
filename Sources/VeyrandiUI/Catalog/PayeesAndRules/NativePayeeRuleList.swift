@@ -216,7 +216,7 @@
                         NativeEntityMark(identity: .of($0), form: .disc, discSize: 24)
                     }
                     if categories.count > Self.shownCategories {
-                        Text(verbatim: "+\(categories.count - Self.shownCategories)")
+                        Text(categories.count - Self.shownCategories, format: .number.sign(strategy: .always()))
                             .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }

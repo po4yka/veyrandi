@@ -74,49 +74,7 @@ struct NativeAnalyticsScopeTests {
 }
 
 struct NativeAnalyticsReportTests {
-    private struct Ledger {
-        let fixture: NativeEntryFixture
-        let food: VeyrandiCore.Category
-        let travel: VeyrandiCore.Category
-        var book: LedgerBook
-
-        init() throws {
-            fixture = try NativeEntryFixture()
-            let metadata = fixture.source.metadata
-            food = try .init(metadata: metadata, name: "Food", color: .housing)
-            travel = try .init(metadata: metadata, name: "Travel", color: .housing)
-            var book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
-            book = try book.applying(
-                fixture.command("categories", [.category(food), .category(travel)]), at: fixture.instant
-            ).book
-            self.book = book
-        }
-
-        mutating func expense(
-            _ amount: String, on date: FinancialDate, category: VeyrandiCore.Category,
-            currency: Currency = .eur, kind: NativeEntryKind = .expense, unit: AccountUnit? = nil,
-            origin: LedgerEventOrigin? = nil
-        ) throws {
-            var draft = NativeEntryDraft(spaceID: fixture.space, date: date, kind: kind)
-            draft.origin = origin
-            draft.source = .init(spaceID: fixture.space, id: (unit ?? fixture.sourceUnit).id)
-            if kind == .expense { draft.category = .init(spaceID: fixture.space, id: category.id) }
-            let prepared = try NativeEntryPreparation.prepare(
-                draft, amounts: .init(amount: Money(amount, currency: currency)), read: fixture.read(book),
-                deviceID: fixture.device, instant: fixture.instant)
-            book = try book.applying(prepared.command, at: fixture.instant).book
-        }
-
-        func input(
-            _ range: NativeAnalyticsRange, today: FinancialDate, currency: Currency = .eur,
-            filter: NativeAnalyticsFilter = .init(), includesImported: Bool = true
-        ) throws -> NativeAnalyticsInput {
-            try .init(
-                read: fixture.read(book),
-                scope: .init(range: range, containing: today, firstWeekday: 1), today: today,
-                reportingCurrency: currency, filter: filter, includesImported: includesImported)
-        }
-    }
+    private typealias Ledger = NativeAnalyticsLedger
 
     private func day(_ month: Int, _ day: Int) throws -> FinancialDate {
         try FinancialDate(year: 2026, month: month, day: day)

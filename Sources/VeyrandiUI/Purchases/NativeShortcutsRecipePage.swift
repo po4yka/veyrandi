@@ -3,6 +3,8 @@
     import VeyrandiPresentation
 
     struct NativeShortcutsRecipePage: View {
+        @Environment(\.locale) private var locale
+
         var body: some View {
             LumenList {
                 Section {
@@ -39,8 +41,8 @@
 
         private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(verbatim: "\(number).").monospacedDigit().foregroundStyle(Lumen.secondaryInk).accessibilityHidden(
-                    true)
+                Text(verbatim: "\(number.formatted(.number.locale(locale))).").monospacedDigit()
+                    .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                 Text.shell(text)
             }
         }

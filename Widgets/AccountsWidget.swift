@@ -21,7 +21,13 @@ struct AccountsView: View {
     var body: some View {
         Group {
             if let accounts = page.content.accounts, !accounts.rows.isEmpty {
-                AccountsLines(page: page, accounts: accounts).layout
+                if page.family == .systemSmall {
+                    AccountsLines(page: page, accounts: accounts, shown: 2).layout
+                } else {
+                    SurfaceFittedRows(page: page, limit: page.family == .systemLarge ? 6 : 3) {
+                        AccountsLines(page: page, accounts: accounts, shown: $0).layout
+                    }
+                }
             } else {
                 SurfaceEmpty(page: page, block: .accounts, title: page.text("No accounts"))
             }
@@ -34,11 +40,11 @@ struct AccountsView: View {
 struct AccountsLines {
     let page: SurfacePage
     let accounts: SystemSurfaceAccounts
+    let shown: Int
 
     private var text: SystemSurfaceText { page.text }
     private var name: String { SurfaceBlock.accounts.name(text) }
-    private var limit: Int { page.family == .systemLarge ? 6 : page.family == .systemMedium ? 3 : 2 }
-    private var rows: [SystemSurfaceAccounts.Row] { Array(accounts.rows.prefix(limit)) }
+    private var rows: [SystemSurfaceAccounts.Row] { Array(accounts.rows.prefix(shown)) }
     var countPhrase: String { text("\(accounts.rows.count) accounts") }
 
     private var facts: [String] {

@@ -7,12 +7,12 @@
 
     struct NativeGoalContributionSection: View {
         let source: NativeGoalSource
+        @Binding var release: NativeGoalReleaseRoute?
         let assign: (_ amount: Money, _ month: FinancialDateRange) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @State private var release: NativeGoalReleaseRoute?
         @Figures private var figures
 
         var body: some View {
@@ -44,7 +44,6 @@
                     } header: {
                         Text.shell("Set aside so far").foregroundStyle(Lumen.secondaryInk)
                     }
-                    .sheet(item: $release) { route in NativeGoalReleaseForm(route: route) }
                 }
             }
         }

@@ -13,6 +13,11 @@ paths:
   - Sources/VeyrandiUI/Navigation
   - Sources/VeyrandiUI/Sheets
   - Sources/VeyrandiUI/Privacy
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesBreakdown.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesLead.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesModel.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesText.swift
+  - Sources/VeyrandiApplication/Reporting/NativeAnalyticsSpendingTimeline.swift
   - Sources/VeyrandiUI/Calendar/NativePlanningAgendaSection.swift
   - Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift
   - Sources/VeyrandiUI/Calendar/NativeCalendarGrid.swift
@@ -704,7 +709,7 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 Empty-root content SHALL use native vertical scrolling when its title, symbol and description exceed the unobscured content viewport. Content that fits SHALL remain centered. The complete title and the complete description SHALL each be reachable for reading inside that viewport, without navigation, search or tab chrome covering their pixels. Scrolling SHALL preserve the selected root, navigation state, native toolbar and current appearance. The correction SHALL NOT reduce text size, cap Dynamic Type, replace text, or introduce truncation. An AX frame MAY include blank leading outside the viewport only when the entire canonical phrase is proved in its actual visible pixels. No missing glyph, line or ellipsis is accepted. This scroll contract applies to empty roots; the separate Add-sheet contract is unchanged.
 
-At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form. At an accessibility text size or in a compact height, the sheet that names a space SHALL put its action in the top bar beside Cancel, and its hint below the field, above the explanation, so that no control covers a text of the form.
+At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls, and text that scrolls below a title on its own row is not readable through that row. A long hint of a price field wraps and does not end with an ellipsis. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form. At an accessibility text size or in a compact height, the sheet that names a space SHALL put its action in the top bar beside Cancel, and its hint below the field, above the explanation, so that no control covers a text of the form.
 
 #### Scenario: Largest text size
 
@@ -716,12 +721,18 @@ At every text size, a sheet title that does not fit between the bar buttons SHAL
 - **WHEN** the New shopping list sheet opens in Russian at the default text size
 - **THEN** its complete title is below Cancel and Save
 
+#### Scenario: Long price hint at the default size
+
+- **WHEN** Add item of a shopping list opens in Russian at the default text size
+- **THEN** the complete hint of the price field is readable
+
 #### Scenario: Form controls at the largest size
 
 - **WHEN** a Life tools form is shown in Russian at the largest accessibility text size
 - **THEN** its complete title is below Cancel and Save
 - **AND** each option of the habit result takes its own row
 - **AND** the category picker shows its complete value
+- **AND** the rows that scroll below the title are not readable through it
 
 #### Scenario: Name of a new space at the largest size
 
@@ -1611,6 +1622,63 @@ With hidden amounts, the spectrum SHALL show a neutral fan of equal groups with 
 - **WHEN** the rows of the labels are so high that a group would rise at 45 degrees or more
 - **THEN** a ranked list with one row and one bar for each group replaces the fan
 
+### Requirement: Categories report by day
+
+The Categories report SHALL show the expense of the period, the change from the earlier period, one mark with the cumulative spending of the four largest categories and Other across the days, and one row for each category. The change SHALL use equal days: the period from its first day to today, or to its last day when it ended, against the same count of first days of the earlier period, cut at the end of that period. The report SHALL show no comparison for a custom period, for a future period, and when the earlier period has no expense and no refund in the compared days of the complete period. A comparison that the report shows SHALL stay visible while the person moves the end of the period. In the life-time unit, the total, the rows, their changes, and their percents SHALL be one block, so all of them show time or all of them show money. A comparison with a missing rate SHALL name each currency with no rate and show no change amount. The changes of the rows SHALL add up to the change of the total, so a category with spending only in the earlier period SHALL have a row. When each row has a change and there are two or more rows, the report SHALL name the category with the largest change, up or down.
+
+#### Scenario: Equal days
+
+- **WHEN** today is 24 September and the person opens the Categories report for the month
+- **THEN** the change of the total and of each row is against 1 to 24 August
+- **AND** a line below the change of the total names the category with the largest change
+
+#### Scenario: Select a category
+
+- **WHEN** the person taps the band of a category in the mark
+- **THEN** the readout shows the name, the amount, and the change of that category, and its row is selected
+- **AND** the higher of the band of that category and its earlier line has the full height of the mark, and the other bands are not visible
+- **AND** a tap on the plot shows the total again, and a tap on the icon of another category selects that category
+
+#### Scenario: Days that the mark shows
+
+- **WHEN** today is 24 September and the person opens the Categories report for the month
+- **THEN** the mark and the day lines of the rows cover 1 to 24 September, and the earlier line covers 1 to 24 August
+- **AND** for a year with its first record on 1 June, they start on 1 June, and the date below the mark shows that day
+
+#### Scenario: Move the end of the period
+
+- **WHEN** the person touches and holds the mark, then drags to 13 September
+- **THEN** the readout, the rows, and the percents show 1 to 13 September against 1 to 13 August
+- **AND** the page stays open when the drag goes in the direction of the back swipe
+- **AND** a release shows the complete period again
+
+#### Scenario: Category that stopped
+
+- **WHEN** a category has spending in the compared days of August and none in September
+- **THEN** its row is after the other rows, with a zero amount and the change, and it opens no page
+- **AND** the report shows that row and the comparison also when September has no expense
+
+#### Scenario: Filters
+
+- **WHEN** the person filters the report by an account or a category
+- **THEN** the days, the total, and the comparison use the same filter for the two periods
+
+#### Scenario: Hidden amounts
+
+- **WHEN** Hide amounts is on
+- **THEN** the mark shows equal neutral threads that do not use the amounts, and no row, amount, percent, or change is visible
+
+#### Scenario: Shares not available
+
+- **WHEN** the total is incomplete or a category has a negative amount
+- **THEN** the report shows no mark and no percent, a caption gives the reason, and the rows stay
+
+#### Scenario: VoiceOver
+
+- **WHEN** VoiceOver is on the mark and the person adjusts its value
+- **THEN** the end of the period moves by one day, and VoiceOver speaks the period, the total or the amount of the selected category, and the change
+- **AND** the mark has one action for each category that selects it, and activation of the mark clears the selection
+
 ### Requirement: Spectrum motion
 
 The spectrum SHALL have one loop: a front of light for each group. The loop SHALL stop when the spectrum is off screen, the scene is not active, Reduce Motion is on, Low Power Mode is on, or the thermal state is serious or more. No other mark of the Analytics root SHALL move in a loop. A period change SHALL move the threads to the new groups with no pass through zero, and with Reduce Motion it SHALL be a fade.
@@ -1816,7 +1884,7 @@ A payment shortcut SHALL give a negative answer for the next 14 days only when i
 
 ### Requirement: Record an expense by voice with a confirmation
 
-On iPhone and iPad, the Record expense action of Siri and Shortcuts SHALL show a confirmation in place before it saves. The confirmation SHALL show each value that Save records: the amount, the account, the category, the date, the book, and the note when it has one. It SHALL have the buttons Save and Edit. The action SHALL save nothing before the person selects Save. Save SHALL record the expense in the book with no step in the app, and SHALL record nothing when the app requires authentication at that time. Edit, and a Save that cannot start because the book does not open or the expense is not valid for it, SHALL open the expense as a draft for review in the app. When the book does not accept the record or its outcome is not known, the action SHALL make no draft and SHALL ask the person to check the expense in the app, so that one expense is not saved twice. The action SHALL need an unlocked device. When the app requires authentication or the book is not open, the action SHALL show no confirmation and SHALL ask the person to open the book. When amounts are hidden, the confirmation and the spoken question SHALL show no amount, and the confirmation SHALL offer Edit only, with no Save, because Siri can mishear an amount that the person cannot see (owner decision 33, 2026-12-25). When amounts become hidden while a confirmation shows, its Save SHALL record nothing and SHALL open the draft for review.
+On iPhone and iPad, the Record expense action of Siri and Shortcuts SHALL show a confirmation in place before it saves. The confirmation SHALL show each value that Save records: the amount, the account, the category, the date, the book, and the note when it has one. Each value SHALL be visible in full within the 340-point height of the confirmation at each text size, in the language of the confirmation. It SHALL have the buttons Save and Edit. The action SHALL save nothing before the person selects Save. Save SHALL record the expense in the book with no step in the app, and SHALL record nothing when the app requires authentication at that time. Edit, and a Save that cannot start because the book does not open or the expense is not valid for it, SHALL open the expense as a draft for review in the app. When the book does not accept the record or its outcome is not known, the action SHALL make no draft and SHALL ask the person to check the expense in the app, so that one expense is not saved twice. The action SHALL need an unlocked device. When the app requires authentication or the book is not open, the action SHALL show no confirmation and SHALL ask the person to open the book. When amounts are hidden, the confirmation and the spoken question SHALL show no amount, and the confirmation SHALL offer Edit only, with no Save, because Siri can mishear an amount that the person cannot see (owner decision 33, 2026-12-25). When amounts become hidden while a confirmation shows, its Save SHALL record nothing and SHALL open the draft for review.
 
 #### Scenario: Save from the confirmation
 - **WHEN** the person asks Siri to record 12.50 from Cash in Food and selects Save
@@ -2403,6 +2471,11 @@ save with more captured records to review, SHALL keep the Saved page.
 
 - **WHEN** a book has several accounts and no record
 - **THEN** the form asks for the account; a line above Save names the cause only when the account field is out of view
+
+#### Scenario: A category that does not apply to the new type
+
+- **WHEN** the person changes an expense with a category to an income, and the category does not apply to income
+- **THEN** the category row shows the conflict; a line above Save names the cause only when that row is out of view
 
 #### Scenario: An amount that is not valid
 

@@ -182,6 +182,7 @@
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .keyboardType(.asciiCapable).focused($editingCode)
                     .accessibilityIdentifier("native.data.restore.code")
+                if selection.pendingID == nil { nameField }
                 Button {
                     editingCode = false
                     session.startPreparation {
@@ -203,6 +204,13 @@
             }
             .disabled(session.isBusy || !session.canDisclose)
         }
+        private var nameField: some View {
+            TextField(text: nameBinding) {
+                Text.shell("New local space name").foregroundStyle(Lumen.secondaryInk)
+            }
+            .disabled(session.hasOriginalPreparation || hidden || session.replacing != nil)
+            .accessibilityIdentifier("native.data.restore.name")
+        }
         private var backupFields: some View {
             Group {
                 Button {
@@ -220,9 +228,6 @@
                             ? Localizer(locale: locale)("Backup file") : file.url.lastPathComponent
                     ).font(Font.allo(.footnote))
                 }
-                TextField(text: nameBinding) { Text.shell("New local space name").foregroundStyle(Lumen.secondaryInk) }
-                    .disabled(session.hasOriginalPreparation || hidden || session.replacing != nil)
-                    .accessibilityIdentifier("native.data.restore.name")
                 NativeRestoreChoices(session: session, selection: $selection, name: $name)
             }
         }

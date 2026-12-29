@@ -28,7 +28,7 @@
                     NativeTripMembersEditor(tripID: trip.id)
                 } label: {
                     LabeledContent {
-                        Text(verbatim: "\(max(sharing.members.count, 1))").foregroundStyle(Lumen.secondaryInk)
+                        Text(max(sharing.members.count, 1), format: .number).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("People")
                     }

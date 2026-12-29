@@ -196,6 +196,7 @@ the decisions here. Each entry names the file that holds the code.
 ### UI test scrolling
 
 - XCUITest reports a row under the docked action above the keyboard as hittable, but a tap there reaches the action. The drag runs slowly until the row is clear. (`UITests/NativeLifeUITestSupport.swift`)
+- After one hardware key press, for example from AXe, the Simulator removes the software keyboard while `typeText` enters text and shows it again about 1.2 seconds later. An erased Simulator keeps the keyboard. The Done button of the purchase check shows that a field has focus, so `revealInSheet` waits for the keyboard before it measures the free area. If the keyboard stays minimized, the wait ends after 3 seconds. (`UITests/NativeLifeUITestSupport.swift`)
 
 ### UI test of the day line
 

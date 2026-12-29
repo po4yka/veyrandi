@@ -14,6 +14,17 @@ struct NativeOverviewMonthChangeTests {
         return try NativeOverviewProjection.calculate(read: read, query: query)
     }
 
+    @Test func monthCarriesEachDayOfTheWholePreviousMonthForItsShadow() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(expenses: ["20", "30"], firstDate: FinancialDate(year: 2026, month: 8, day: 24))
+        let month = try #require(try snapshot(fixture, read: read).month)
+        #expect(month.previousDays.count == 31)
+        #expect(month.previousDays.first?.date == (try FinancialDate(year: 2026, month: 8, day: 1)))
+        #expect(month.previousDays.last?.date == (try FinancialDate(year: 2026, month: 8, day: 31)))
+        #expect(month.previousDays[23].netSpending.value == ExactRational(try ExactDecimal("20")))
+        #expect(month.previousDays.filter { !$0.netSpending.value.isZero }.count == 1)
+    }
+
     @Test func monthComparesTheSameDaysOfThePreviousMonth() throws {
         let fixture = try OverviewProjectionFixture()
         let read = try fixture.read(expenses: ["20", "30"], firstDate: FinancialDate(year: 2026, month: 8, day: 24))
@@ -150,6 +161,16 @@ struct NativeOverviewMonthChangeTests {
         #expect(month.missingRates == [.usd])
         #expect(month.change == nil)
         #expect(month.categories.isEmpty)
+    }
+
+    @Test func aRecordWithNoRateAfterTheComparedDaysRemovesTheShadow() throws {
+        let fixture = try OverviewProjectionFixture()
+        let base = try fixture.read(expenses: ["20", "30"], firstDate: FinancialDate(year: 2026, month: 8, day: 24))
+        let read = try adding(usd: .expense, on: FinancialDate(year: 2026, month: 8, day: 30), to: base, fixture)
+        let month = try #require(try snapshot(fixture, read: read).month)
+        #expect(month.change != nil)
+        #expect(month.previousDays.isEmpty)
+        #expect(month.shadowDays == nil)
     }
 
     @Test func onlyTheConvertedCategoryIsAnEstimate() throws {
