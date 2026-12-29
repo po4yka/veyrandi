@@ -2404,6 +2404,11 @@ save with more captured records to review, SHALL keep the Saved page.
 - **WHEN** a book has several accounts and no record
 - **THEN** the form asks for the account; a line above Save names the cause only when the account field is out of view
 
+#### Scenario: A category that does not apply to the new type
+
+- **WHEN** the person changes an expense with a category to an income, and the category does not apply to income
+- **THEN** the category row shows the conflict; a line above Save names the cause only when that row is out of view
+
 #### Scenario: An amount that is not valid
 
 - **WHEN** the amount field has text that is not a valid amount
