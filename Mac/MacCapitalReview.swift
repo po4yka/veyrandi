@@ -247,3 +247,60 @@ extension FinancialDate {
         Calendar(identifier: .gregorian).date(from: .init(year: year, month: month, day: day, hour: 12))
     }
 }
+
+extension MacCapitalReview {
+    func prepare(checking found: Text?, _ make: (UUID, Date) throws -> LedgerCommand) {
+        guard let found else { prepare(make); return }
+        invalid = true
+        issue = found
+    }
+}
+
+enum MacCapitalIssue {
+    static func number(
+        _ text: String, in field: Text, places: Int = 128, locale: Locale, optional: Bool = false
+    ) -> Text? {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if optional && value.isEmpty { return nil }
+        if parsed(value, places: places, locale: locale) != nil { return nil }
+        if places < 128, parsed(value, places: 128, locale: locale) != nil {
+            return places == 0
+                ? Text("Enter a whole number in \(field).") : Text("Use up to \(places) decimal places in \(field).")
+        }
+        return Text("Enter a number in \(field).")
+    }
+
+    static func days(_ text: String, in field: Text) -> Text? {
+        guard let days = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),
+            NoncashDefinition.freshnessRange.contains(days)
+        else {
+            return Text("Enter a whole number in \(field).")
+        }
+        return nil
+    }
+
+    static func percent(_ text: String, in field: Text, places: Int = 128, locale: Locale) -> Text? {
+        if let found = number(text, in: field, places: places, locale: locale) { return found }
+        let value = parsed(text.trimmingCharacters(in: .whitespacesAndNewlines), places: places, locale: locale)
+        guard let value, value.isPositive, value <= ExactDecimal(integer: 100) else {
+            return Text("Enter a percent above 0 and up to 100 in \(field).")
+        }
+        return nil
+    }
+
+    private static func parsed(_ text: String, places: Int, locale: Locale) -> ExactDecimal? {
+        do {
+            return try NativeLocalizedDecimalInput.parse(
+                text, maximumFractionDigits: places, localeIdentifier: locale.identifier)
+        } catch { return nil }
+    }
+
+    static func future(_ date: Date, cutoff: FinancialDate) -> Text? {
+        guard let day = MacFinancialDateText.localDay(date), day > cutoff else { return nil }
+        return Text("The date is in the future.")
+    }
+
+    static func currency(_ currency: Currency?) -> Text? {
+        currency == nil ? Text("Choose a currency in Currency.") : nil
+    }
+}

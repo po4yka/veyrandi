@@ -25,7 +25,7 @@ struct MacOverview: View {
 
     private var visible: [DashboardBlock] {
         let entries = ledger.dashboard?.blocks ?? NativeOverviewState.defaultBlocks
-        if entries == NativeOverviewState.defaultBlocks, !hidden {
+        if entries == NativeOverviewState.defaultBlocks {
             return defaults(entries)
         }
         return entries.filter { block in

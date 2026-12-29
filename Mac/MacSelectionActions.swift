@@ -123,6 +123,17 @@ struct MacSelectionActions: ViewModifier {
         return Binding(get: { false }, set: { _ in Task { await export(file, read: read) } })
     }
 
+    private func scope(of file: MacRecordFile) -> String {
+        let key: String.LocalizationValue =
+            switch file {
+            case .statement: "The file holds the statement of this account."
+            case .csv, .records:
+                selection.isEmpty
+                    ? "The file holds the records that the list shows now." : "The file holds the selected records."
+            }
+        return String(localized: LocalizedStringResource(key, locale: locale))
+    }
+
     private func export(_ file: MacRecordFile, read: FinancialEngineRead) async {
         guard !exporting, !locked, !hidden, NSApp.isActive else { return }
         guard let request = ledger.exportRequest(for: read.basis) else { exportFailed = true; return }
@@ -131,6 +142,7 @@ struct MacSelectionActions: ViewModifier {
         let panel = NSSavePanel()
         panel.allowedContentTypes = file.isPDF ? [.pdf] : [.commaSeparatedText]
         panel.nameFieldStringValue = file.isPDF ? "Veyrandi.pdf" : "Veyrandi.csv"
+        panel.message = scope(of: file)
         guard await panel.begin() == .OK, let url = panel.url else { return }
         do {
             let locale = locale

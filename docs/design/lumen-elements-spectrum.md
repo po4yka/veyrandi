@@ -347,7 +347,7 @@ The first form of this section had a selection that stayed after a tap, with a s
 ### 2.7 Agreement with the other marks
 
 - **One grouping.** The spectrum, the hero current, the Categories strip, and the Flow chart take their groups, their order, and their colors from one function. Today `NativeOverviewProjection` makes the four largest categories and Other as `NativeOverviewCategory` values, with the name, the color, the amount, and the percent. The spectrum takes those values and has no grouping of its own. A test compares the marks for one set of data.
-- **One curve.** When the Flow bands become thread groups (plan 2.7), they use the ray of [2.2](#22-geometry). The category page uses the same mark with one group lit and the other groups as tracks.
+- **One curve.** When the Flow bands become thread groups (plan 2.7), they use the ray of [2.2](#22-geometry). The category page has its own mark, the gather mark, since 2026-12-24.
 - **One light.** The loop light is the drawing of the current, moved to one shared function.
 - **The split is shared code.** `LumenHeroThreads.split` is in a file with an iOS condition, so a host test cannot reach it. Move it to a file with no platform condition, and add the least count of one there as a parameter.
 
