@@ -82,4 +82,4 @@ This file is the one source of the Turkish words for the money ideas of [the wor
 
 Shortcuts: Kestirmeler. Widget: araç takımı. Live Activity: Canlı Etkinlik. Control Center: Denetim Merkezi. Action button: Eylem düğmesi. Keychain: Anahtar Zinciri. Passkey: geçiş anahtarı. Lock Screen: Kilitli Ekran. Home Screen: Ana Ekran. Face ID, Touch ID, iCloud, Siri, and Spotlight do not change.
 
-AI: yapay zekâ ("Ask AI": "Yapay zekâya sor"). Trash: Çöp Sepeti. Draft: taslak. Space: alan. Sync: eşzamanlama. Envelope: zarf. Subscription charge: çekim. LLM token: token; access token: belirteç.
+AI: yapay zekâ (short: AI only for the Ask AI label in the toolbar, where yapay zekâ does not fit) ("Ask AI": "Yapay zekâya sor"). Trash: Çöp Sepeti. Draft: taslak. Space: alan. Sync: eşzamanlama. Envelope: zarf. Subscription charge: çekim. LLM token: token; access token: belirteç.

@@ -93,4 +93,4 @@ This file is the one source of the Arabic words for the money ideas of [the word
 
 Shortcuts: الاختصارات. Widget: أداة. Live Activity: النشاط المباشر. Control Center: مركز التحكم. Action button: زر الإجراءات. Keychain: سلسلة المفاتيح. Passkey: مفتاح المرور. Lock Screen: شاشة القفل. Home Screen: الشاشة الرئيسية. Trash: سلة المهملات. Face ID, Touch ID, iCloud, Siri, and Spotlight do not change.
 
-AI: الذكاء الاصطناعي ("Ask AI": "سؤال الذكاء الاصطناعي"). LLM token: رمز; access token: رمز الوصول.
+AI: الذكاء الاصطناعي (short: AI only for the Ask AI label in the toolbar, where الذكاء الاصطناعي does not fit) ("Ask AI": "سؤال الذكاء الاصطناعي"). LLM token: رمز; access token: رمز الوصول.

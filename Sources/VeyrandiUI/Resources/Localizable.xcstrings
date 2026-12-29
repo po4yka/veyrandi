@@ -56504,7 +56504,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الذكاء الاصطناعي"
+            "value" : "AI"
           }
         },
         "da" : {
@@ -56534,7 +56534,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekoäly"
+            "value" : "AI"
           }
         },
         "fr" : {
@@ -56546,7 +56546,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "בינה מלאכותית"
+            "value" : "AI"
           }
         },
         "hi" : {
@@ -56624,7 +56624,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapay zekâ"
+            "value" : "AI"
           }
         },
         "uk" : {
