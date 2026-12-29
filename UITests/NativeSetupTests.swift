@@ -76,6 +76,30 @@ final class NativeSetupTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.setup.continue"].isEnabled)
     }
 
+    func testVoiceOverReturnsToTheCurrencyRowAfterTheList() async throws {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        guard await passSetupColor(in: app) else { return }
+        app.buttons["native.setup.currency"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
+        search.tap(); search.typeText("Swiss")
+        let franc = app.buttons["CHF"].firstMatch
+        XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, franc]))
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        try voiceOver.enable()
+        defer { try? voiceOver.disable() }
+        func speech() -> String { (try? voiceOver.currentSpeech().utterance) ?? "" }
+        XCTAssertEqual(pollUntil { !speech().isEmpty }, .completed, "VoiceOver must run before the first touch.")
+        franc.tap()
+        XCTAssertEqual(
+            pollUntil { speech().contains("Swiss Franc") }, .completed, "The first touch must select: \(speech())")
+        franc.doubleTap()
+        XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(
+            pollUntil { speech().contains("All currencies") && speech().contains("Swiss Franc") }, .completed,
+            "VoiceOver must return to the row that opened the list: \(speech())")
+    }
+
     func testAFailedSaveKeepsTheEntriesAndASecondSaveMakesOneAccount() async {
         let app = launchShell(
             ShellLaunch.english + [
