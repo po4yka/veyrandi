@@ -1,11 +1,6 @@
+import Foundation
 import Testing
 import VeyrandiCore
-
-#if canImport(Darwin)
-    import Darwin
-#else
-    import Glibc
-#endif
 
 @Suite struct ReportScaleTests {
     private let eventCount = 20_000
@@ -19,7 +14,7 @@ import VeyrandiCore
 
     private func threadSeconds() -> Double {
         var time = timespec()
-        #expect(clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time) == 0)
+        #expect(Foundation.clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time) == 0)
         return Double(time.tv_sec) + Double(time.tv_nsec) / 1e9
     }
 
