@@ -72,7 +72,10 @@ struct MacTrips: View {
             Table(trips, selection: $selected) {
                 TableColumn("Name", value: \.definition.name)
                 TableColumn("Starts") { trip in MacFinancialDateText(day: trip.definition.dates.start) }
-                TableColumn("Budget") { trip in LumenMoneyText(money: trip.definition.budget, size: .row) }
+                TableColumn("Budget") { trip in
+                    LumenMoneyText(money: trip.definition.budget, size: .row)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }.alignment(.trailing)
             }.alternatingRowBackgrounds(.disabled).frame(minWidth: 300)
             if let trip = trips.first(where: { $0.id == selected }) {
                 let edit = MacTripEdit(value: value, read: read, trip: trip)
@@ -106,6 +109,12 @@ struct MacTripSheet: Identifiable {
     let request: MacReport.Request
     let saved: (UUID) -> Void
     var id: UUID { edit.id }
+}
+
+@MainActor extension MacTripSheet {
+    func editor(_ ledger: MacLedger) -> some View {
+        MacTripEditor(ledger: ledger, edit: edit, request: request, saved: saved).modifier(MacSheetPrivacy())
+    }
 }
 
 extension EnvironmentValues {

@@ -151,4 +151,30 @@ extension MacLedgerWindowTests {
         let result = XCTWaiter.wait(for: [fits], timeout: 5)
         XCTAssertEqual(result, .completed, "\(moment): \(header.frame) in \(window.frame)")
     }
+
+    func testToolsCommandsWaitWhileTheTripEditorIsOpen() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.buttons["trips"].click()
+        let add = window.buttons["newTrip"]
+        XCTAssertTrue(add.waitForExistence(timeout: 6))
+        add.click()
+        let name = app.textFields["tripName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.click()
+        name.typeText("903")
+        app.menuBars.menuBarItems["Tools"].click()
+        XCTAssertFalse(app.menuBars.menuItems["Spending plans"].isEnabled)
+        XCTAssertFalse(app.menuBars.menuItems["Currency converter"].isEnabled)
+        app.typeKey(.escape, modifierFlags: [])
+        app.typeKey("3", modifierFlags: .command)
+        XCTAssertTrue(name.exists)
+        XCTAssertEqual(name.value as? String, "903")
+        app.buttons["Cancel"].firstMatch.click()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 6))
+        XCTAssertEqual(window.title, "Planning")
+        XCTAssertTrue(add.isEnabled)
+    }
 }
