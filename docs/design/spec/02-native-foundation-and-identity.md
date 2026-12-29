@@ -229,9 +229,9 @@ link rows of Planning have the same icons as the Settings root. A widget header 
 Review in the Mac sidebar have a flat symbol with one solid part, as the tabs do. An
 action keeps its SF Symbol. One object has one drawing in the app: the gift of What's new
 is the category gift, the setup guides are the category book, purchases and access is the
-category shopping bag, a purchase decision is the scale, a trip is a suitcase in the
-widgets, batch edit, and What's new, life time is an hourglass, financial independence is
-a sunrise, and a budget is a pie. One action has one symbol on each platform.
+category shopping bag, a purchase decision is the scale, a trip is a suitcase, life time
+is an hourglass, financial independence is a sunrise, and a budget is a pie. One action
+has one symbol on each platform.
 
 An icon supports a readable name; it does not carry essential meaning through
 shape, color, or movement alone. Match optical size, stroke weight, and alignment
