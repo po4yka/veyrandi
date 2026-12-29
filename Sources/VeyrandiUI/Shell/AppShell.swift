@@ -138,6 +138,7 @@
             .defaultAdaptableTabBarPlacement(.automatic)
             .tabViewSidebarHeader { SidebarSpaceButton().allowsHitTesting(isOpen).shellEnvironment(state) }
             .tabViewSidebarBottomBar { SidebarSettingsButton().allowsHitTesting(isOpen).shellEnvironment(state) }
+            .lumenPageHidden(settingsPresentationActive)
             .nativeAddSheet(
                 isPresented: addRequested,
                 onDismiss: state.sheetDidDismiss,
