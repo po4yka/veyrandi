@@ -56,7 +56,7 @@ public struct SummaryChip: Hashable, Sendable {
             return Style(glyph: glyph, tone: .category(color))
         case .uncategorized: return Style(glyph: "circle-question-mark", tone: .label)
         case .account: return Style(glyph: "wallet", tone: .label)
-        case .trip: return Style(glyph: "plane", tone: .label)
+        case .trip: return Style(glyph: "luggage", tone: .label)
         case .subscription(let color, let service):
             return Style(glyph: "refresh-cw", service: service, tone: color.map(Tone.category) ?? .label)
         }

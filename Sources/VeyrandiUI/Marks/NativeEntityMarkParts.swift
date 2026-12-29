@@ -8,7 +8,7 @@
         private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
 
         var body: some View {
-            Image("plane", bundle: SummaryChip.glyphBundle)
+            Image("luggage", bundle: SummaryChip.glyphBundle)
                 .resizable().scaledToFit().frame(width: 20, height: 20)
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)

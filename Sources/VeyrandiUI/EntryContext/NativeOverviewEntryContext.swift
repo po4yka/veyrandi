@@ -20,7 +20,7 @@
                                 Text.shell("This trip or event is no longer available.")
                             }
                         } icon: {
-                            Image("plane", bundle: SummaryChip.glyphBundle).accessibilityHidden(true)
+                            Image("luggage", bundle: SummaryChip.glyphBundle).accessibilityHidden(true)
                         }
                         Spacer()
                         Button {
