@@ -4,36 +4,33 @@ import VeyrandiCore
 
 struct MacNotificationSettings: View {
     let ledger: MacLedger
-    let close: () -> Void
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var phase
     @State private var editor = NativeNotificationEditor()
     private var reminders: MacReminders { ledger.reminders }
 
     var body: some View {
-        VStack {
-            Form {
-                if let session = reminders.session {
-                    if let status = session.status {
-                        authorization(session, status)
-                        daily(session, status)
-                        kinds
-                    } else if !session.failed {
-                        ProgressView("Notifications")
-                    }
-                    if session.failed || reminders.failed {
-                        retry
-                    }
-                } else if reminders.unavailable {
-                    retry
-                } else {
+        Form {
+            if !reminders.available {
+                Text("Notifications are off in a test book.")
+            } else if let session = reminders.session {
+                if let status = session.status {
+                    authorization(session, status)
+                    daily(session, status)
+                    kinds
+                } else if !session.failed {
                     ProgressView("Notifications")
                 }
-            }.formStyle(.grouped).scrollContentBackground(.hidden)
-                .disabled(reminders.loading || reminders.session?.busy == true)
-            Button("Done", action: close).keyboardShortcut(.cancelAction)
-                .frame(maxWidth: .infinity, alignment: .trailing).padding()
-        }
+                if session.failed || reminders.failed {
+                    retry
+                }
+            } else if reminders.unavailable {
+                retry
+            } else {
+                ProgressView("Notifications")
+            }
+        }.formStyle(.grouped).scrollContentBackground(.hidden)
+            .disabled(reminders.loading || reminders.session?.busy == true)
         .task { await refresh() }
         .onChange(of: phase) { _, next in
             if next == .active { Task { await refresh() } }

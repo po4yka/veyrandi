@@ -63,6 +63,7 @@ final class MacLedger {
     private var proposalReadFailed = false
     private var syncAfterSave = false
     var syncPanel: UUID?
+    var settingsRequest: MacSettingsRequest?
     let monitoring = MacLedgerMonitoring()
 
     func open() async {

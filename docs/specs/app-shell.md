@@ -5,6 +5,7 @@ paths:
   - Sources/VeyrandiUI/Analytics/NativeChangeBridgeMark.swift
   - Sources/VeyrandiUI/ReportMarks/NativeReportMarks.swift
   - Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsList.swift
+  - Sources/VeyrandiUI/OverviewContent/NativeOverviewTripLinkPicker.swift
   - Sources/VeyrandiUI/OverviewContent/NativeTripYearLine.swift
   - Sources/VeyrandiUI/Marks/NativeTimeRing.swift
   - Sources/VeyrandiUI/Chrome
@@ -415,6 +416,14 @@ While Search is active, the first result rows SHALL come before the summary of t
 - **WHEN** the person types a payee in Search on an iPhone and the keyboard is open
 - **THEN** the first matching record shows between the field and the keyboard
 - **AND** the summary of the results follows the last record
+
+#### Scenario: Clear a search and its filter
+
+- **WHEN** a search has text and no filter
+- **THEN** no row of filter tokens shows, and the clear button of the field removes the text
+- **WHEN** the person adds a filter to that search and selects Clear in the row of filter tokens
+- **THEN** the filter and the text go away
+- Test: `ShellSearchTests.testClearRemovesTheFilterAndTheSearchText`
 
 #### Scenario: Compact search cancellation
 
@@ -1083,7 +1092,7 @@ A pushed Overview page SHALL stay pushed while the Overview recalculates the sam
 
 #### Scenario: Edit behind a drill-down
 
-- **WHEN** a record is edited from the category records page and the user returns to it
+- **WHEN** a record is edited from the category page and the user returns to it
 - **THEN** the page shows the same category with the recalculated records
 
 #### Scenario: Closed trip
@@ -1094,7 +1103,7 @@ A pushed Overview page SHALL stay pushed while the Overview recalculates the sam
 
 #### Scenario: Subject removed
 
-- **WHEN** a category records page is open and the recalculated month has no such category
+- **WHEN** a category page is open and the recalculated month has no such category
 - **THEN** the page shows a recovery state with the system back control
 
 #### Scenario: Unavailable values resolved
@@ -1549,12 +1558,12 @@ The lead of the Analytics root SHALL show the spectrum below the expense figure 
 
 ### Requirement: Spectrum action
 
-A tap on a group of the spectrum or on its label SHALL open the records of that category in the Analytics stack. A tap on the Uncategorized group SHALL open the records that have no category. A tap on the Other group SHALL open the Categories report, because Other has no records page. The spectrum SHALL keep no selection after the tap. A touch and hold, then a drag, SHALL move a focus from group to group and SHALL open no page. VoiceOver SHALL get one button for each group with the name, the amount, and the shown percent.
+A tap on a group of the spectrum or on its label SHALL open the page of that category in the Analytics stack. A tap on the Uncategorized group SHALL open the records that have no category. A tap on the Other group SHALL open the Categories report, because Other has no records page. The spectrum SHALL keep no selection after the tap. A touch and hold, then a drag, SHALL move a focus from group to group and SHALL open no page. VoiceOver SHALL get one button for each group with the name, the amount, and the shown percent.
 
 #### Scenario: Open a category
 
 - **WHEN** the user taps the label of a category in the spectrum
-- **THEN** the records of that category are shown in the Analytics stack
+- **THEN** the page of that category is shown in the Analytics stack
 
 #### Scenario: Open the Other group
 
@@ -2202,6 +2211,27 @@ The Trips and events page SHALL start with a line of twelve months, from five mo
 #### Scenario: No trips
 - **WHEN** the book has no trip
 - **THEN** the page shows the twelve months, says that there are no trips or events, and offers New trip or event
+
+### Requirement: Records to link to a trip
+
+The Link existing records page of the trip editor SHALL show each active record one time, in this order: the records that were linked when the page opened, the other records inside the dates of the trip, and all other records. The linked records SHALL be in one section, newest first, with their dates, and Unlink unavailable record SHALL be at its end. The other two parts SHALL have the days, the day headers, and the rows of Transactions, newest first. The part inside the dates SHALL have the dates of the trip as its title when the trip is longer than one day. The last part SHALL have the title Other records only when a part is above it. The page SHALL have a native search field that matches as Search on Transactions does and keeps the order of the parts. While amounts are hidden, an amount in the search field SHALL match no record, and the page SHALL say so.
+
+#### Scenario: Link a record from the last week
+
+- **WHEN** the person opens the page for a trip in a book with many older records
+- **THEN** the linked records and the records inside the dates of the trip are above all other records
+- **AND** the other records start with the newest day
+
+#### Scenario: Switch a record on or off
+
+- **WHEN** the person links or unlinks a record on the page
+- **THEN** the record keeps its place until the page opens again
+
+#### Scenario: No record to show
+
+- **WHEN** no record matches the search text
+- **THEN** the page says No matching records and shows no unavailable link
+- **AND** a book with no active record shows No records yet
 
 ### Requirement: Consistent analytics publication
 Analytics SHALL publish totals with their corresponding selection. Independent secondary failures SHALL preserve usable spending totals.

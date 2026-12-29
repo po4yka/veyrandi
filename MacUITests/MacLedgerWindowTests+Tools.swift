@@ -26,10 +26,8 @@ extension MacLedgerWindowTests {
         createAccount(in: app.windows.firstMatch)
         XCTAssertTrue(app.staticTexts["accountBalance"].firstMatch.waitForExistence(timeout: 8))
         app.typeKey(",", modifierFlags: .command)
-        let settings = app.buttons["displaySettings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 6))
-        settings.click()
         let theme = app.popUpButtons["macTheme"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 6))
         let palette = app.popUpButtons["macPalette"]
         let week = app.popUpButtons["macWeekStart"]
         choose("Dark", in: theme)
@@ -42,8 +40,6 @@ extension MacLedgerWindowTests {
         app.activate()
         XCTAssertTrue(app.staticTexts["accountBalance"].firstMatch.waitForExistence(timeout: 8))
         app.typeKey(",", modifierFlags: .command)
-        XCTAssertTrue(settings.waitForExistence(timeout: 6))
-        settings.click()
         XCTAssertTrue(week.waitForExistence(timeout: 6))
         XCTAssertEqual(theme.value as? String, "Dark")
         XCTAssertEqual(palette.value as? String, "Sage")

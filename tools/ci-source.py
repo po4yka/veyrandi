@@ -50,7 +50,8 @@ MAC_BUILD_INPUTS = (
     "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
     "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
     "Sources/VeyrandiPersistence", "Sources/VeyrandiMCP", "App/NativePersonalSyncComposition.swift",
-    "App/NativeSyncSyntheticScene.swift", "App/VeyrandiCoinBars.icon", "App/NativeMacLifeTimeComposition.swift",
+    "App/NativeSyncSyntheticScene.swift", "App/VeyrandiCoinBars.icon", "App/VeyrandiCoinBarsDebug.icon",
+    "App/VeyrandiCoinBarsBeta.icon", "App/VeyrandiCoinBarsRC.icon", "App/NativeMacLifeTimeComposition.swift",
     "App/SystemSurfaces/Intents", "App/SystemSurfaces/AppIntents.xcstrings", "App/SystemSurfaces/AppShortcuts.xcstrings",
     "Widgets", "Sources/VeyrandiPresentation", "Sources/VeyrandiUI/Attachments/NativeAttachmentImage.swift",
     "Sources/VeyrandiUI/Analysis/NativeAnalysisConsent.swift", "Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift",
@@ -184,10 +185,10 @@ def package_key():
     if not files or any(row.startswith((b"120000 ", b"160000 ")) for row in files.split(b"\0")):
         return "disabled"
     # The prefix names compatible products; the restore of an older source tree with it builds incrementally.
-    # The file lists are in the second part of the key: an added file must not discard the prefix.
+    # The source lists are in the second part of the key: an added source must not discard the prefix.
+    # The resource lists stay in the prefix: a build on restored products did not copy an added resource.
     for target in graph["targets"]:
         target.pop("sources", None)
-        target.pop("resources", None)
     identity = [str(root).encode(), json.dumps(graph, sort_keys=True).encode(), json.dumps(pins, sort_keys=True).encode()]
     for command in (["xcrun", "swift", "--version"], ["xcodebuild", "-version"], ["xcode-select", "-p"],
                     ["xcrun", "--sdk", "macosx", "--show-sdk-path"], ["xcrun", "--sdk", "macosx", "--show-sdk-build-version"],

@@ -143,7 +143,7 @@
                     }
                     Stepper(value: $input.quantityPrecision, in: 0...38) {
                         LabeledContent {
-                            Text(verbatim: String(input.quantityPrecision)).foregroundStyle(Lumen.secondaryInk)
+                            Text(input.quantityPrecision, format: .number).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Decimal places")
                         }
