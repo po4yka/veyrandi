@@ -10,7 +10,7 @@
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
         @Environment(\.nativePalette) private var palette
-        @ScaledMetric(relativeTo: .body) private var flag: CGFloat = 18
+        @ScaledMetric(relativeTo: .body) private var glyph: CGFloat = 18
         @ScaledMetric(relativeTo: .body) private var stroke = LumenThreadPaint.line
 
         var body: some View {
@@ -28,10 +28,11 @@
                     }
                     if let free = shown.free {
                         tick(at: free, height: 12, in: geometry.size, paint: paint)
-                        let side = min(flag, 22)
-                        Image(systemName: "flag").font(.system(size: side)).foregroundStyle(paint.ink)
+                        let side = min(glyph, 22)
+                        Image(SettingsIcon.independence.rawValue, bundle: .presentation).font(.system(size: side))
+                            .symbolRenderingMode(.monochrome).foregroundStyle(paint.ink)
                             .frame(width: 24, height: 24)
-                            .offset(x: along(free, in: geometry.size) - 12 + side * 0.37, y: level(geometry.size) - 26)
+                            .offset(x: along(free, in: geometry.size) - 12, y: level(geometry.size) - 30)
                             .transition(.opacity)
                     }
                     Circle().fill(paint.tint).frame(width: paint.headSide, height: paint.headSide)

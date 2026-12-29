@@ -4,7 +4,7 @@
 
     struct NativeChannel: Hashable, Identifiable {
         let id: String
-        let symbol: String
+        let icon: SettingsIcon
         let isOpen: Bool
     }
 
@@ -62,7 +62,8 @@
                 line.trim(from: channel.isOpen || isSource ? 0 : 1, to: channel.isOpen || !isSource ? 1 : 0)
                     .stroke(paint.ink, style: paint.style())
                 if channel.id == "wallet" { run(along: line, paint: paint) }
-                Image(systemName: channel.symbol).font(.system(size: min(glyph, 20))).foregroundStyle(paint.ink)
+                Image(channel.icon.rawValue, bundle: .presentation).font(.system(size: min(glyph, 20)))
+                    .symbolRenderingMode(.monochrome).foregroundStyle(paint.ink)
                     .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
                     .frame(width: mark, height: mark).background(Lumen.card, in: .circle)
                     .overlay {
