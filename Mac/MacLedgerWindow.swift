@@ -159,6 +159,7 @@ extension MacLedgerWindow {
                         ? selectedUnit : nil,
                     covered: covered, visible: visibleRecords, selection: $selection, hidden: $mask, locked: $hidden)
             )
+            .focusedSceneValue(\.macPlanSection, covered || showingPanel ? nil : planSection)
     }
 
     private var commandWindow: some View {
@@ -169,7 +170,6 @@ extension MacLedgerWindow {
             .focusedSceneValue(\.macCapture, canImport && !entryUnits.isEmpty ? $capture : nil)
             .focusedSceneValue(\.macBankImport, canImport ? $importing : nil)
             .focusedSceneValue(\.macNavigation, covered || showingPanel ? nil : $page)
-            .focusedSceneValue(\.macPlanSection, covered || showingPanel ? nil : planSection)
             .focusedSceneValue(\.macInspector, inspectorSwitch)
             .focusedSceneValue(\.macEdit, editCommand)
             .focusedSceneValue(\.macSearch, searchCommand)

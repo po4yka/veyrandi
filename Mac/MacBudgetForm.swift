@@ -129,8 +129,10 @@ struct MacBudgetForm: View {
             }
         }
     }
+}
 
-    private func cycle(_ first: FinancialDate, _ last: FinancialDate) -> BudgetCycle {
+extension MacBudgetForm {
+    fileprivate func cycle(_ first: FinancialDate, _ last: FinancialDate) -> BudgetCycle {
         switch draft.budget.frequency {
         case .single: .days(max(1, first.days(to: last) + 1))
         case .days: .days(draft.budget.interval)
@@ -140,7 +142,7 @@ struct MacBudgetForm: View {
         }
     }
 
-    private func load() {
+    fileprivate func load() {
         guard let plan else {
             draft.budget.currency =
                 ledger.currencies?.reportingCurrency ?? read.ledger.units.first?.currency ?? draft.budget.currency
@@ -179,7 +181,7 @@ struct MacBudgetForm: View {
         }
     }
 
-    private func prepare() -> LedgerCommand? {
+    fileprivate func prepare() -> LedgerCommand? {
         guard let session = ledger.session, session.financialRead?.basis == read.basis else {
             issue = Text("The book changed. Reopen the editor."); return nil
         }

@@ -68,12 +68,13 @@ struct MacDebtPayment: View {
         guard account != nil else { return Text("Choose an account in Account.") }
         let fields: [(String, LocalizedStringKey)] = [(principal, "Principal"), (interest, "Interest"), (fees, "Fee")]
         for (text, name) in fields where !text.isEmpty {
-            if let found = MacFormIssue.amount(text, in: Text(name), currency: currency, locale: locale, allowsZero: true) {
-                return found
-            }
+            let found = MacFormIssue.amount(
+                text, in: Text(name), currency: currency, locale: locale, allowsZero: true)
+            if let found { return found }
         }
         let amounts = fields.compactMap { LocalizedMoneyInput.money($0.0, currency: currency, locale: locale) }
-        return amounts.contains(where: \.isPositive) ? nil : Text("Enter an amount greater than zero in \(Text("Principal")).")
+        if amounts.contains(where: \.isPositive) { return nil }
+        return Text("Enter an amount greater than zero in \(Text("Principal")).")
     }
 
     private func prepare(confirmed: Bool) {
