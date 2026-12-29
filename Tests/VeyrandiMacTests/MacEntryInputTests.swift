@@ -3,6 +3,12 @@ import Testing
 import VeyrandiCore
 
 struct MacEntryInputTests {
+    @Test func anEmptyOpeningBalanceIsZero() {
+        #expect(MacEntryInput(account: "Bank", amount: "").openingText == "0")
+        #expect(MacEntryInput(account: "Bank", amount: "  ").openingText == "0")
+        #expect(MacEntryInput(account: "Bank", amount: " 12,50 ").openingText == "12,50")
+    }
+
     @Test func transferToRecoveryReleasesOnlyTheSubmittedDraftOnce() {
         var origin = MacEntryInput(account: "Bank", amount: "12.34")
         var other = MacEntryInput(account: "Cash", amount: "8")

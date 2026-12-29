@@ -639,6 +639,13 @@ direction, asked for a check of the corrections in the app, and then said "Вн�
 
 The names of the four palettes stay.
 
+Owner decision (2026-12-25): the Mac Settings window has seven native tabs: General, Space, Currencies, Notifications,
+iCloud sync, Backup, and Connections. The Settings window uses "space", as iPhone does
+([section 17](spec/17-mac.md#settings)).
+
+Owner decision (2026-12-25): in the first account form of the Mac, an empty opening balance counts as 0. The field
+shows 0 as its example ([section 17](spec/17-mac.md)).
+
 ## 2026-12-26
 
 Owner decision (2026-12-26): separate versions of the app icon for the Debug, beta, and release candidate builds, in the

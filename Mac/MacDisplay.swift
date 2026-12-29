@@ -95,33 +95,28 @@ struct MacDisplayStyle: ViewModifier {
     }
 }
 
-struct MacDisplaySettings: View {
+struct MacDisplaySettings<General: View>: View {
     let ledger: MacLedger
-    let close: () -> Void
+    let general: General
     @Environment(\.locale) private var locale
     private var display: MacDisplay { ledger.display }
 
     var body: some View {
-        VStack {
-            Form {
-                if let session = display.appearance {
-                    appearance(session)
-                }
-                if let session = display.interface {
-                    interface(session)
-                }
-                if display.failed, let root = ledger.store?.root {
-                    Text("Could not open settings.")
-                    Button("Retry") { Task { await display.load(root) } }
-                } else if display.appearance == nil {
-                    ProgressView()
-                }
-            }.formStyle(.grouped).scrollContentBackground(.hidden)
-            HStack {
-                Spacer()
-                Button("Done", action: close).keyboardShortcut(.cancelAction)
-            }.padding()
-        }
+        Form {
+            general
+            if let session = display.appearance {
+                appearance(session)
+            }
+            if let session = display.interface {
+                interface(session)
+            }
+            if display.failed, let root = ledger.store?.root {
+                Text("Could not open settings.")
+                Button("Retry") { Task { await display.load(root) } }
+            } else if display.appearance == nil {
+                ProgressView()
+            }
+        }.formStyle(.grouped).scrollContentBackground(.hidden)
     }
 
     private func appearance(_ session: NativeAppearanceSession) -> some View {

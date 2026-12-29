@@ -15,7 +15,7 @@ final class MacCurrencyRatesTests: XCTestCase {
         XCTAssertTrue(app.textFields["accountName"].waitForExistence(timeout: 12))
         app.menuBars.menuBarItems["Veyrandi"].click()
         app.menuBars.menuItems["Settings…"].click()
-        let rates = app.buttons["Currencies and rates"]
+        let rates = app.toolbars.buttons["Currencies"]
         XCTAssertTrue(rates.waitForExistence(timeout: 5))
         rates.click()
         let feed = app.popUpButtons["rateFeed"]

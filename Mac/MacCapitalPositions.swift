@@ -109,8 +109,20 @@ struct MacCapitalPositions: View {
                 }
                 .scrollContentBackground(.hidden)
                 .alternatingRowBackgrounds(.disabled)
+                .overlay {
+                    if rows.isEmpty, let empty { ContentUnavailableView(empty, systemImage: "tray") }
+                }
                 .macCard(padding: 8)
             }
+        }
+    }
+
+    private var empty: LocalizedStringKey? {
+        switch selection.kind {
+        case .accounts: nil
+        case .debts: "No debts"
+        case .holdings: "No investments"
+        case .noncash: "No other positions"
         }
     }
 
