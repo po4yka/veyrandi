@@ -464,8 +464,9 @@ extension NativeLongevityTests {
         openLongevity(in: app)
         pick("Eurostat", in: "native.longevity.source", app: app)
         let save = app.buttons["native.longevity.save"]
-        lifeReveal(save, in: app, inSheet: true)
+        lifeReveal(element("native.longevity.averagePay", in: app), in: app, inSheet: true)
         save.tap()
+        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: shellTimeout), "The profile must be saved.")
         let detail = element("native.longevity.detail", in: app)
         for _ in 0..<4 { guard !detail.exists else { break }; app.swipeDown() }
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
@@ -545,6 +546,60 @@ extension NativeLongevityTests {
         XCTAssertTrue(hour.label.contains("20.00 euros") && hour.label.contains("1 hour"), hour.label)
     }
 
+    func testATerritoryWithNoLifeTableSaysSoBeforeAndAfterSave() {
+        let app = launchShell(arguments(["-native-test-life-profile", "US", "1990"]))
+        openLongevity(in: app)
+        let median = element("native.longevity.median", in: app)
+        XCTAssertTrue(median.waitForExistence(timeout: shellTimeout))
+        let note = element("native.longevity.noTable", in: app)
+        XCTAssertFalse(note.exists, "A country with a life table needs no message.")
+        lifeCountry("AQ", in: app)
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The form must say it before Save.")
+        XCTAssertEqual(note.label, "No estimate for this country.")
+        XCTAssertEqual(
+            app.buttons["native.longevity.country"].value as? String, note.label, "VoiceOver must read it too.")
+        let save = app.buttons["native.longevity.save"]
+        lifeReveal(save, in: app, inSheet: true)
+        save.tap()
+        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: shellTimeout), "The profile must be saved.")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.shellElement("native.personalFacts.longevity").tap()
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The message stays after Save.")
+        XCTAssertFalse(median.exists, "Save removes the earlier estimate.")
+        attach("Territory with no life table", app: app)
+        lifeCountry("DE", in: app)
+        XCTAssertTrue(note.waitForNonExistence(timeout: shellTimeout), "A country with a table removes the message.")
+    }
+
+    func testVoiceOverSpeaksThatACountryHasNoEstimate() async throws {
+        let app = await setUpToTheLifeQuestions()
+        app.buttons["native.setup.country"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
+        search.tap()
+        search.typeText("Antarctica")
+        let row = app.buttons["native.longevity.country.AQ"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        try voiceOver.enable()
+        defer { try? voiceOver.disable() }
+        var spoken: [String] = []
+        func hears(_ words: String?) -> Bool {
+            let result = pollUntil {
+                if let line = try? voiceOver.currentSpeech().utterance, line != spoken.last { spoken.append(line) }
+                guard let words else { return !spoken.isEmpty }
+                return spoken.last?.contains(words) == true
+            }
+            return result == .completed
+        }
+        XCTAssertTrue(hears(nil), "VoiceOver must run before the first touch.")
+        row.tap()
+        XCTAssertTrue(hears("Antarctica Button"), "The first touch must select the row: \(spoken)")
+        row.doubleTap()
+        XCTAssertTrue(
+            hears("No estimate for this country"), "VoiceOver must speak the message after the selection: \(spoken)")
+    }
+
     func testAnswerTheLifeQuestionsOfTheSetup() async {
         let app = await setUpToTheLifeQuestions()
         let next = app.buttons["native.setup.continue"]
@@ -552,11 +607,27 @@ extension NativeLongevityTests {
         XCTAssertFalse(next.isEnabled)
         XCTAssertEqual(reason.label, "Select a country.")
         let row = app.buttons["native.setup.country"]
+        XCTAssertTrue(waitForSettled([row, next]))
+        let place = row.frame
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(
             search.waitForExistence(timeout: shellTimeout),
             "A tap in the free part of the card must open the country list.")
+        search.tap(); search.typeText("Antarctica")
+        let antarctica = app.buttons["native.longevity.country.AQ"].firstMatch
+        XCTAssertTrue(antarctica.waitForExistence(timeout: shellTimeout))
+        antarctica.tap()
+        XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(
+            pollUntil { reason.exists && reason.label == "No estimate for this country." }, .completed,
+            "The question must say it after the selection.")
+        XCTAssertTrue(next.isEnabled, "The person can continue with this country.")
+        XCTAssertTrue(waitForSettled([row, next]))
+        XCTAssertEqual(row.frame, place, "The message must not move the page.")
+        attach("Setup with a territory with no life table", app: app)
+        row.tap()
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap(); search.typeText("Georgia")
         let georgia = app.buttons["native.longevity.country.GE"].firstMatch
         XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, georgia]))
