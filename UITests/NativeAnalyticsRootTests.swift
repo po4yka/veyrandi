@@ -348,7 +348,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         let whole = total.label
         for _ in 0..<3 {
             cloth.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
-                .press(forDuration: 0.5, thenDragTo: cloth.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)))
+                .press(forDuration: 0.5, thenDragTo: cloth.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
             XCTAssertTrue(cloth.exists, "A hold and a drag do not close the pushed page.")
         }
         XCTAssertTrue(
