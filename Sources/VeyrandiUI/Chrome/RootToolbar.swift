@@ -1,8 +1,13 @@
 #if os(iOS)
     import SwiftUI
 
+    extension EnvironmentValues {
+        @Entry var nativeRootActionsInPane = false
+    }
+
     struct RootToolbar: ToolbarContent {
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.nativeRootActionsInPane) private var actionsInPane
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
         let isRegularWidth: Bool
@@ -16,11 +21,13 @@
                     SpaceAvatarButton(destination: destination)
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                ContextItem(command: destination.contextCommand, isSearchPresented: isSearchPresented)
-                    .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
-                        itemWidths.context = width
-                    }
+            if !actionsInPane {
+                ToolbarItem(placement: .topBarTrailing) {
+                    ContextItem(command: destination.contextCommand, isSearchPresented: isSearchPresented)
+                        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
+                            itemWidths.context = width
+                        }
+                }
             }
             ToolbarItem(placement: isRegularWidth ? .topBarLeading : .topBarTrailing) {
                 MoreMenu()
@@ -28,12 +35,31 @@
                         itemWidths.more = width
                     }
             }
-            if writable {
+            if writable && !actionsInPane {
                 ToolbarItem(placement: .topBarTrailing) {
                     AddButton(destination: destination, showsWord: showsAddWord)
                         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
                             if showsAddWord { itemWidths.addWord = width }
                         }
+                }
+            }
+        }
+    }
+
+    struct RootPaneActions: ToolbarContent {
+        @Environment(\.nativeBookWritable) private var writable
+        let destination: RootDestination
+        let isSearchPresented: Binding<Bool>
+
+        var body: some ToolbarContent {
+            if !isSearchPresented.wrappedValue {
+                ToolbarItem(placement: .topBarTrailing) {
+                    ContextItem(command: destination.contextCommand, isSearchPresented: isSearchPresented)
+                }
+                if writable {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        AddButton(destination: destination, showsWord: false)
+                    }
                 }
             }
         }

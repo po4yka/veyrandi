@@ -64,12 +64,16 @@
             let payments = upcoming
             let calendar = NativePlanningAgendaSection(agenda: payments, routes: $agenda)
             let empty = payments?.groups.isEmpty == true
-            return List {
+            return NativeRootColumns(identifier: "shell.root.planning") {
                 NativeRootHeader()
                 Group {
                     budgetsSection
                     if !empty { calendar }
                     NativePlanningGoalsSection()
+                }
+                .lumenListRows()
+            } secondary: {
+                Group {
                     NativePlanningContextCard()
                     subscriptionsSection
                     NativeRepeatingPaymentsSection(selected: $repeatingPayment)
@@ -90,7 +94,6 @@
                 }
                 .lumenListRows()
             }
-            .accessibilityIdentifier("shell.root.planning")
             .safeAreaInset(edge: .bottom) {
                 if let notice { NativeBudgetUndoBanner(notice: notice) }
             }

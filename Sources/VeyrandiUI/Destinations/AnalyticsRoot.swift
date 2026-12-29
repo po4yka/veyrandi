@@ -11,9 +11,10 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.horizontalSizeClass) private var widthClass
+        @Environment(\.nativeRootColumns) private var split
         @State private var column = EdgeInsets()
 
-        private var margins: EdgeInsets? { widthClass == .regular ? column : nil }
+        private var margins: EdgeInsets? { widthClass == .regular && !split ? column : nil }
 
         @ViewBuilder private func singleCategory(_ report: NativeAnalyticsReport) -> some View {
             if report.categories.count == 1, let category = report.categories.first {
@@ -37,21 +38,27 @@
         }
 
         var body: some View {
-            List {
+            NativeRootColumns(identifier: "native.analytics.results") {
                 NativeRootHeader(period: analytics.map { AnyView(NativeAnalyticsRootPeriodRow(session: $0)) })
                 if let analytics {
                     NativeAnalyticsLead(session: analytics).lumenOpenRows()
                         .listSectionMargins(.leading, margins?.leading)
                         .listSectionMargins(.trailing, margins?.trailing)
-                }
-                Group {
-                    if let analytics {
-                        if let report = analytics.report {
+                    if let report = analytics.report {
+                        Group {
                             if let comparison = report.comparison {
                                 NativeAnalyticsWeekCard(comparison: comparison)
                             }
                             singleCategory(report)
                         }
+                        .lumenListRows()
+                        .listSectionMargins(.leading, margins?.leading)
+                        .listSectionMargins(.trailing, margins?.trailing)
+                    }
+                }
+            } secondary: {
+                if let analytics {
+                    Group {
                         if shell.capturedSpace.isPersonal {
                             NativeAnalyticsInsights()
                         }
@@ -68,10 +75,10 @@
                         NativeAnalyticsPurchaseRows()
                         if analytics.holdsImportedHistory { NativeImportedHistorySwitch() }
                     }
+                    .lumenListRows()
+                    .listSectionMargins(.leading, margins?.leading)
+                    .listSectionMargins(.trailing, margins?.trailing)
                 }
-                .lumenListRows()
-                .listSectionMargins(.leading, margins?.leading)
-                .listSectionMargins(.trailing, margins?.trailing)
             }
             .onGeometryChange(for: EdgeInsets.self) { proxy in
                 let side = max(0, (proxy.size.width - NativeReadableColumn.pageWidth) / 2) + 20
@@ -81,7 +88,6 @@
             } action: {
                 column = $0
             }
-            .accessibilityIdentifier("native.analytics.results")
             .transformPreference(NativeRootPeriodName.self) { name in
                 if analytics == nil { name = "" }
             }

@@ -316,17 +316,31 @@ extension XCTestCase {
         let margin: CGFloat = window.width >= 414 ? 20 : 16
         let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])
         let column = root == .transactions ? window.width : 720
+        let splits = [ShellRoot.planning, .capital, .analytics].contains(root)
         var cards: [CGRect] = []
         var middle: CGFloat = 0
+        var twoColumns = false
         let result = pollUntil {
             let header = root.periodIdentifier.map { app.buttons[$0].frame } ?? .null
             cards = app.cells.allElementsBoundByIndex.map(\.frame)
                 .filter { $0.width > 300 && window.intersects($0) && !header.intersects($0) }
             let edges = title.frame
-            middle = isArabic ? (window.minX + margin + edges.maxX) / 2 : (edges.minX + window.maxX - margin) / 2
-            return !cards.isEmpty && cards.allSatisfy { abs($0.midX - middle) <= 1 && $0.width <= column }
+            let start = isArabic ? window.minX + margin : edges.minX
+            let end = isArabic ? edges.maxX : window.maxX - margin
+            middle = (start + end) / 2
+            twoColumns = splits && end - start >= 2 * 380 + 20
+            guard !cards.isEmpty else { return false }
+            guard twoColumns else { return cards.allSatisfy { abs($0.midX - middle) <= 1 && $0.width <= column } }
+            let half = (end - start - 20) / 2 + 1
+            let secondary = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier ENDSWITH %@", ".secondary")).firstMatch
+            return secondary.exists && abs(secondary.frame.midX - window.midX) > 1
+                && cards.allSatisfy { card in
+                    card.width <= half && (abs(card.minX - start) <= 1 || abs(card.maxX - end) <= 1)
+                }
         }
-        XCTAssertEqual(result, .completed, "\(root): the cards must have their middle at \(middle): \(cards).")
+        let place = twoColumns ? "fill two columns between the margins" : "have their middle at \(middle)"
+        XCTAssertEqual(result, .completed, "\(root): the cards must \(place): \(cards).")
     }
 
     func assertTitleEdge(of root: ShellRoot, notice: XCUIElement? = nil, in app: XCUIApplication) {

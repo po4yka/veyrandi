@@ -232,6 +232,13 @@ Every root SHALL show a system large title, except Transactions during a search 
 - **AND** its accessibility label is the localized Add label ("Add" in English or "Добавить" in Russian)
 - **AND** the system overflow button does not replace Add
 
+#### Scenario: Transactions with record panes
+
+- **WHEN** Transactions shows the list and the record pane on an iPad
+- **THEN** the list column shows the avatar and the More menu
+- **AND** the context item and Add are at the trailing top of the record pane, next to the actions of the record
+- **AND** during a search the record pane shows neither of them
+
 #### Scenario: Avatar hit area
 
 - **WHEN** a root is shown
@@ -875,7 +882,9 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 - **AND** the effective target of the selected period is at least 44 by 44 points and does not cover the large title
 - **AND** ordinary activation of the selected period opens the period menu
 - **AND** in an iPad window each part of the selected period responds to a tap, in portrait and in landscape
-- **AND** in an iPad window the content of Planning, Capital and Analytics is one column in the middle of the space beside the sidebar, also in a right-to-left language
+- **AND** in an iPad window where two columns of 380 points fit beside the margins (456 points at xxL and larger), Planning, Capital and Analytics show their content in two lists side by side: the first starts at the edge of the large title, the second ends at the trailing margin, also in a right-to-left language
+- **AND** in a narrower window and at accessibility text sizes the content of these roots is one column in the middle of the space beside the sidebar
+- **AND** a change between one and two columns keeps the scroll place of the first list
 
 #### Scenario: Example roots keep their exit
 

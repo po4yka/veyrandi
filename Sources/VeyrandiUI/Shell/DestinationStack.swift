@@ -57,10 +57,11 @@
             switch destination {
             case .overview: OverviewRoot()
             case .transactions: TransactionsRoot()
-            case .planning: PlanningRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
+            case .planning:
+                PlanningRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth, columns: true))
             case .capital:
-                CapitalRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
-            case .analytics: AnalyticsRoot()
+                CapitalRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth, columns: true))
+            case .analytics: AnalyticsRoot().modifier(NativeReadableColumn(width: .infinity, columns: true))
             }
         }
     }
