@@ -55,7 +55,7 @@ struct MacPurchaseCheck: View {
                     ForEach(context.expenseCategories, id: \.id) { item in
                         Text(verbatim: item.name).tag(Optional(item.id))
                     }
-                }
+                }.accessibilityIdentifier("checkCategory")
                 Picker("Frequency", selection: $repeats) {
                     Text("Once").tag(NativeRepeat?.none)
                     Text("Weekly").tag(Optional(NativeRepeat.weekly))
@@ -211,14 +211,19 @@ struct MacPurchaseAnswer: View {
         }
     }
 
-    private func money(_ amount: Money) -> Text {
-        Text(LumenFigureParts.parts(amount, currency: amount.currency, hidden: hidden, signed: false, locale: locale))
+    private func money(_ amount: Money, estimated: Bool = false) -> Text {
+        let parts = LumenFigureParts.parts(
+            amount, currency: amount.currency, hidden: hidden, signed: false, locale: locale)
+        return Text(estimated && !hidden ? LumenFigureParts.estimate(parts) : parts)
     }
 
     @ViewBuilder private var sentence: some View {
         switch check.answer {
-        case .fits(let value): Text("It fits: \(money(value.after)) left in \(value.envelope.name) after it.")
-        case .over(let value): Text("Over \(value.envelope.name) by \(money(value.after.negated())).")
+        case .fits(let value):
+            let left = money(value.after, estimated: value.isEstimated)
+            Text("It fits: \(left) left in \(value.envelope.name) after it.")
+        case .over(let value):
+            Text("Over \(value.envelope.name) by \(money(value.after.negated(), estimated: value.isEstimated)).")
         case .allowance(let value):
             if let short = value.shortBy {
                 Text("Short by \(money(short)) until the period ends.")

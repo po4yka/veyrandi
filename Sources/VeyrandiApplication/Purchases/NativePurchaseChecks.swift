@@ -101,7 +101,10 @@ public enum NativePurchaseChecks {
             return .unavailable(rates.gap([input.price.currency], to: currency))
         }
         let after = try envelope.exactRemaining.subtracting(price)
-        return .value(.init(envelope: envelope, after: try rates.rounded(after, to: currency), exactAfter: after))
+        let shown = try rates.rounded(after, to: currency)
+        let estimated =
+            envelope.isEstimated || input.price.currency != currency || MoneyCalculations.quantity(shown) != after
+        return .value(.init(envelope: envelope, after: shown, exactAfter: after, isEstimated: estimated))
     }
 
     public static func allowanceLine(

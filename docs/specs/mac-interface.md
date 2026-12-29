@@ -496,6 +496,7 @@ Spending plans, Purchase decisions, Life tools and Trips and events SHALL be sec
 
 - **WHEN** the person opens the Tools menu
 - **THEN** it has no command that opens Spending plans, Purchase decisions, Life tools or Trips and events in a separate window
+- **AND** while the editor of a trip or event is open, the Tools and Go to commands are not available, and the editor keeps its text
 
 #### Scenario: Compare budgets and goals
 
@@ -1317,6 +1318,12 @@ The purchase check SHALL use the same price, earnings, budget, wait, savings and
 - **WHEN** a book has an account with 2,000 and no budget, and the person checks a purchase of 900
 - **THEN** the result says that the book has no budget yet and offers Set a budget
 - **AND** Set a budget shows the Budgets section of Planning
+
+#### Scenario: Check a purchase that uses a rate or a rounding
+
+- **WHEN** the budget or the price uses a rate, or the amount left is rounded for display
+- **THEN** the amount in the answer has the approximate mark
+- **AND** the answer is a fit or an overrun from the exact amount, so a remainder of −0.004 is an overrun
 
 #### Scenario: Check a price without a name
 

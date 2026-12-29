@@ -29,7 +29,7 @@ public enum NativePurchaseEnvelopes {
             return .value(
                 .init(
                     name: plan.budget.definition.name, period: pace.period, remaining: remaining.money,
-                    exactRemaining: remaining.exact))
+                    exactRemaining: remaining.exact, isEstimated: remaining.isEstimated))
         }
         let evaluation = try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: rates ?? [])
         let calculations = evaluation.calculation.value ?? []
