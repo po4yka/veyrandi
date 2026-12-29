@@ -60,6 +60,7 @@ extension MacLedgerWindowTests {
         let principal = sheet.textFields["debtPrincipal"]
         principal.click()
         principal.typeText("30")
+        capture(window, named: "Mac new debt")
         sheet.buttons["Review changes"].click()
         XCTAssertTrue(sheet.buttons["Save"].waitForExistence(timeout: 6))
         sheet.buttons["Edit"].click()

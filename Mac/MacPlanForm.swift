@@ -85,7 +85,7 @@ struct MacPlanForm: View {
             }
         }
         .formStyle(.grouped).scrollContentBackground(.hidden)
-        .safeAreaInset(edge: .bottom) { footer.padding() }
+        .macFormBar { footer }
         .onAppear {
             if !draft.plan.loaded { load(); draft.plan.loaded = true }; focus = true
         }

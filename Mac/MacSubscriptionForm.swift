@@ -31,7 +31,7 @@ struct MacSubscriptionForm: View {
             }
         }
         .onAppear { if input == nil { load() } }
-        .safeAreaInset(edge: .bottom) {
+        .macFormBar {
             HStack {
                 Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
                 Spacer()
@@ -45,7 +45,7 @@ struct MacSubscriptionForm: View {
                                 || input?.inputIssue(locale: locale) != nil
                                 || input?.invalidWebsite == true)
                 }
-            }.padding()
+            }
         }
     }
 

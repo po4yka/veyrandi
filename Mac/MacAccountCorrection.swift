@@ -21,6 +21,10 @@ struct MacAccountCorrection: View {
     }
 
     var body: some View {
+        MacCapitalForm(review: review, complete: loaded, prepare: prepare) { fields }
+    }
+
+    @ViewBuilder private var fields: some View {
         Section("Edit account") {
             TextField("Account name", text: $name)
             LabeledContent("Currency", value: opening.amount.currency.code)
@@ -49,9 +53,6 @@ struct MacAccountCorrection: View {
                 MacFinancialDateText(day: opening.date)
                 LumenMoneyText(money: opening.amount, size: .row)
             }
-        } else {
-            Button("Review changes") { prepare() }
-                .disabled(!loaded)
         }
     }
 
