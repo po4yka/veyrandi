@@ -17,32 +17,32 @@ public enum NativeReleaseNotes {
         .init(
             titleKey: "Bank file import",
             detailKey: "Import a bank statement file and review each row before it saves.",
-            symbol: "square.and.arrow.down"),
+            symbol: "row-import"),
         .init(
             titleKey: "Subscription review",
             detailKey: "Review each subscription: this month's charges, usage, overlaps, and paying accounts.",
-            symbol: "arrow.triangle.2.circlepath"),
+            symbol: "refresh-cw"),
         .init(
             titleKey: "Purchase decisions",
             detailKey: "Keep a waiting list, review a purchase, and set a spending rule before you buy.",
-            symbol: "cart"),
+            symbol: "scale"),
         .init(
             titleKey: "Converter and travel currency",
             detailKey: "Convert an amount with your own rates and keep a travel currency next to your own.",
-            symbol: "coloncurrencysign.arrow.trianglehead.counterclockwise.rotate.90"),
+            symbol: "settings-currency"),
         .init(
             titleKey: "Calendar day view",
             detailKey: "See the spending of each day in a month and open the records of a day.",
-            symbol: "calendar"),
+            symbol: "row-calendar"),
         .init(
             titleKey: "Shared trip balance",
-            detailKey: "See who paid what on a trip and what each person owes.", symbol: "person.2"),
+            detailKey: "See who paid what on a trip and what each person owes.", symbol: "luggage"),
         .init(
             titleKey: "Month review story",
             detailKey: "Read a short story of a month, with a source row for each amount.", symbol: "book"),
         .init(
             titleKey: "Effects", detailKey: "Soft visual effects now follow the Reduce Motion setting.",
-            symbol: "sparkles"),
+            symbol: "settings-appearance"),
     ]
 
     public static func notes(for version: String) -> [NativeReleaseNote] { catalog[version] ?? [] }

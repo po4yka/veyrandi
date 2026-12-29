@@ -28,14 +28,14 @@
                     NavigationLink {
                         NativeShortcutsHub()
                     } label: {
-                        NativeSettingsLinkLabel(title: "Shortcuts and Siri", symbol: "square.stack.3d.up") {}
+                        NativeSettingsLinkLabel(title: "Shortcuts and Siri", icon: .shortcuts) {}
                     }
                     .accessibilityIdentifier("native.settings.shortcuts")
                     if let api = personalAPI {
                         NavigationLink {
                             NativePersonalAPIPage(store: api, now: ledger.now)
                         } label: {
-                            NativeSettingsLinkLabel(title: "Personal data API", symbol: "key") {
+                            NativeSettingsLinkLabel(title: "Personal data API", icon: .api) {
                                 if grants > 0 { Text(grants, format: .number) } else { Text.shell("No tokens") }
                             }
                         }
@@ -48,7 +48,7 @@
                     NavigationLink {
                         NativeSpreadsheetPage()
                     } label: {
-                        NativeSettingsLinkLabel(title: "Spreadsheet destinations", symbol: "tablecells") {
+                        NativeSettingsLinkLabel(title: "Spreadsheet destinations", icon: .sheets) {
                             Text.shell(delivers ? "Folder chosen" : "Not set")
                         }
                     }
@@ -71,12 +71,12 @@
             return Section {
                 NativeChannelMap(
                     sources: [
-                        .init(id: "wallet", symbol: "wave.3.right", isOpen: wallet.lastPayment != nil),
-                        .init(id: "share", symbol: "square.and.arrow.up", isOpen: true),
+                        .init(id: "wallet", icon: .pay, isOpen: wallet.lastPayment != nil),
+                        .init(id: "share", icon: .share, isOpen: true),
                     ],
                     destinations: [
-                        .init(id: "api", symbol: "key", isOpen: grants > 0),
-                        .init(id: "sheets", symbol: "tablecells", isOpen: delivers),
+                        .init(id: "api", icon: .api, isOpen: grants > 0),
+                        .init(id: "sheets", icon: .sheets, isOpen: delivers),
                     ], waiting: wallet.waiting)
             }
         }
@@ -86,16 +86,16 @@
                 NavigationLink {
                     NativeSetupGuides.page(.wallet)
                 } label: {
-                    NativeSettingsLinkLabel(title: "Apple Pay", symbol: "wave.3.right") { walletStatus }
+                    NativeSettingsLinkLabel(title: "Apple Pay", icon: .pay) { walletStatus }
                 }
                 .accessibilityIdentifier("native.connections.wallet")
                 NavigationLink {
                     NativeSetupGuides.page(.messages)
                 } label: {
-                    NativeSettingsLinkLabel(title: "Bank messages", symbol: "message") {}
+                    NativeSettingsLinkLabel(title: "Bank messages", icon: .messages) {}
                 }
                 .accessibilityIdentifier("native.connections.messages")
-                NativeSettingsLinkLabel(title: "Share sheet", symbol: "square.and.arrow.up") { Text.shell("On") }
+                NativeSettingsLinkLabel(title: "Share sheet", icon: .share) { Text.shell("On") }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.connections.share")
             } header: {

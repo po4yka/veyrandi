@@ -39,7 +39,7 @@
                 Label {
                     Text.shell("Change category")
                 } icon: {
-                    Image(systemName: "tag")
+                    SettingsGlyph(icon: .categories).foregroundStyle(Color.primary)
                 }
             }
             .accessibilityIdentifier("native.record.batch.category")
@@ -49,7 +49,7 @@
                 Label {
                     Text.shell("Tags")
                 } icon: {
-                    Image(systemName: "number")
+                    SettingsGlyph(icon: .tags).foregroundStyle(Color.primary)
                 }
             }
             .accessibilityIdentifier("native.record.batch.tags")
@@ -60,7 +60,7 @@
                     Label {
                         Text.shell("Trip or event")
                     } icon: {
-                        Image(systemName: "flag")
+                        SettingsGlyph(icon: .trip).foregroundStyle(Color.primary)
                     }
                 }
                 .accessibilityIdentifier("native.record.batch.trip")
@@ -71,7 +71,7 @@
                 Label {
                     Text.shell("Account")
                 } icon: {
-                    Image(systemName: "creditcard")
+                    SettingsGlyph(icon: .account).foregroundStyle(Color.primary)
                 }
             }
             .accessibilityIdentifier("native.record.batch.account")

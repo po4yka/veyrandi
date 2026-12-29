@@ -637,6 +637,12 @@ icons; the bus stays a side view. One object has one drawing, and one action has
 Add sheet and of the menus keep SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [section 16](spec/16-widgets.md), [iconography](../iconography.md)).
 
+The same approval covers the rows of Planning, Connections, Personal facts, batch edit, and What's new: each row has a
+glass thread in the label color, in place of a gray system symbol. A new object has a drawing in `row-symbols/`; an
+object that is also a category uses the category drawing, so the setup guides are the book and purchases and access is the
+shopping bag. The map of Connections and the life line of Personal facts show the drawings of the rows below them. The page
+Shortcuts and Siri keeps SF Symbols, because its rows are App Intents.
+
 Owner decision (2026-12-25): the mark of a subscription is the Veyrandi drawing of the current official logo of its
 service, and about 300 services get a drawing. The owner saw the app screens with four forms of the mark and answered:
 "use our interpretation (in our design) of the current official logos of the services". A service with no drawing keeps

@@ -4,6 +4,7 @@ import WidgetKit
 
 struct SurfaceEntry: TimelineEntry {
     let date: Date
+    var isSample = false
     #if DEBUG
         var previewSnapshot: SystemSurfaceSnapshot?
     #endif
@@ -17,8 +18,8 @@ struct SurfaceProvider<Intent: SurfaceConfigurationIntent>: AppIntentTimelinePro
     }
 
     func snapshot(for configuration: Intent, in context: Context) async -> SurfaceEntry {
-        return SurfaceEntry(
-            date: .now, isPlaceholder: context.isPreview && SystemSurfaceSnapshotReader.read() == nil,
+        SurfaceEntry(
+            date: .now, isSample: context.isPreview && SystemSurfaceSnapshotReader.read() == nil, isPlaceholder: false,
             selection: configuration.selection)
     }
 

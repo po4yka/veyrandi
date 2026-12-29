@@ -38,6 +38,9 @@ paths:
   - App/NativeFirstLaunchView.swift
   - App/NativeOpeningPreference.swift
   - App/NativeAppViewProtection.swift
+  - App/SystemSurfaces/Intents/RecordExpenseConfirmation.swift
+  - App/SystemSurfaces/SystemSurfaceSearchIndex.swift
+  - Sources/VeyrandiApplication/SystemSurfaces/SystemSurfaceLink.swift
   - Sources/VeyrandiUI/Finance/NativeTrashList.swift
 ---
 # app-shell Specification
@@ -1872,6 +1875,51 @@ A payment shortcut SHALL give a negative answer for the next 14 days only when i
 #### Scenario: Upcoming payment answer coverage
 - **WHEN** an older snapshot has no matching payment and ends before the last requested day
 - **THEN** Siri and the snippet indicate that fresh data is needed
+
+### Requirement: Record an expense by voice with a confirmation
+
+On iPhone and iPad, the Record expense action of Siri and Shortcuts SHALL show a confirmation in place before it saves. The confirmation SHALL show each value that Save records: the amount, the account, the category, the date, the book, and the note when it has one. It SHALL have the buttons Save and Edit. The action SHALL save nothing before the person selects Save. Save SHALL record the expense in the book with no step in the app, and SHALL record nothing when the app requires authentication at that time. Edit, and a Save that cannot start because the book does not open or the expense is not valid for it, SHALL open the expense as a draft for review in the app. When the book does not accept the record or its outcome is not known, the action SHALL make no draft and SHALL ask the person to check the expense in the app, so that one expense is not saved twice. The action SHALL need an unlocked device. When the app requires authentication or the book is not open, the action SHALL show no confirmation and SHALL ask the person to open the book. When amounts are hidden, the confirmation and the spoken question SHALL show no amount, and the confirmation SHALL offer Edit only, with no Save, because Siri can mishear an amount that the person cannot see (owner decision 33, 2026-12-25). When amounts become hidden while a confirmation shows, its Save SHALL record nothing and SHALL open the draft for review.
+
+#### Scenario: Save from the confirmation
+- **WHEN** the person asks Siri to record 12.50 from Cash in Food and selects Save
+- **THEN** the book has one new expense of 12.50 from Cash in Food
+- **AND** Siri says that the expense is saved
+
+#### Scenario: Edit from the confirmation
+- **WHEN** the person selects Edit in the confirmation
+- **THEN** the app opens the expense as a draft for review and the book has no new record
+
+#### Scenario: Cancel
+- **WHEN** the person cancels the confirmation
+- **THEN** the book and the drafts have no change
+
+#### Scenario: Amounts are hidden
+- **WHEN** amounts are hidden and the person asks Siri to record an expense
+- **THEN** the confirmation shows no amount and has Edit but no Save
+
+#### Scenario: Amounts become hidden before Save
+- **WHEN** a confirmation with Save shows and the person hides amounts, then selects Save
+- **THEN** the book has no new record and the app opens the expense as a draft for review
+
+### Requirement: Names of accounts and goals in system search
+
+The iPhone and iPad app SHALL offer a switch that puts the names of accounts and goals into the system search. The switch SHALL be off by default. The index SHALL hold the names of the open book only, and no amount. When amounts are hidden, each digit in a name SHALL show as "•". Turning the switch off, turning on Require authentication, opening the example book, or closing or deleting the open book SHALL remove the names from the index. A change of book SHALL replace the names. A result SHALL open the account or the goal in the app (owner decisions 8, 2026-12-16, and of 2026-12-25).
+
+#### Scenario: The switch is off
+- **WHEN** the person did not turn the switch on and searches an account name in the system search
+- **THEN** the app gives no result
+
+#### Scenario: The switch is on
+- **WHEN** the person turned the switch on and searches a goal name in the system search
+- **THEN** the result shows the name with no amount and opens the goal
+
+#### Scenario: The app requires authentication
+- **WHEN** the switch is on and the person turns on Require authentication
+- **THEN** the names leave the system search
+
+#### Scenario: The open book is deleted
+- **WHEN** the switch is on and the person deletes the open book
+- **THEN** the names of that book leave the system search
 
 ### Requirement: Upcoming payment marks on Overview
 

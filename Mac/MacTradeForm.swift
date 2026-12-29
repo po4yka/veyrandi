@@ -27,8 +27,9 @@ struct MacTradeForm: View {
     }
 
     var body: some View {
-        MacCapitalForm(review: review, complete: account != nil, prepare: { review.prepare(checking: issue, prepare) })
-        { fields }
+        MacCapitalForm(
+            review: review, complete: account != nil, prepare: { review.prepare(checking: issue, prepare) },
+            fields: { fields })
     }
 
     @ViewBuilder private var fields: some View {

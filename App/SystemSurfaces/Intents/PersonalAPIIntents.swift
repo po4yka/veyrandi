@@ -159,9 +159,9 @@ struct AddExpenseAPIIntent: AppIntent {
             return .result(dialog: NativePersonalAPILocation.dialog(error))
         }
         return .result(
-            dialog: try RecordEntryHandoff.submit(
+            dialog: try RecordEntryHandoff.check(
                 kind: .expense, book: book, source: account, amount: amount, date: nil, note: note
-            ).dialog(asking: $amount))
+            ).handedOff.dialog(asking: $amount))
     }
 }
 

@@ -44,7 +44,9 @@
                         NativeEntryPreferenceSections()
                     case .currency: NativeCurrencySettings(onEdit: { rateEditor = $0 })
                     case .aiAnalysis: NativeAISettings()
-                    case .privacy: NativePrivacySettings()
+                    case .privacy:
+                        NativePrivacySettings()
+                        if let surfaces { NativeSearchNamesSettings(session: surfaces) }
                     case .interface: NativeInterfaceSettings()
                     case .about: NativeAboutSettings()
                     case .notifications:
