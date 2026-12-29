@@ -40,7 +40,7 @@ struct MacDebtPayment: View {
             Button("Edit") { preview = nil }
         } else if !review.ready {
             Button("Review changes") { prepare(confirmed: false) }
-                .disabled(review.stale || !review.ledger.canSave || account == nil)
+                .disabled(review.stale || !review.ledger.canSave)
         }
     }
 

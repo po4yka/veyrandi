@@ -474,6 +474,7 @@ Spending plans, Purchase decisions, Life tools and Trips and events SHALL be sec
 
 - **WHEN** the person opens Budgets, then Goals
 - **THEN** each budget row shows the end of its period, Limit, Spent and Left
+- **AND** a narrow table drops Spent first and keeps Limit and Left
 - **AND** each goal row shows its target date, Target and Saved
 
 #### Scenario: Save a budget
@@ -1258,7 +1259,7 @@ The purchase check SHALL use the same price, earnings, budget, wait, savings and
 #### Scenario: Check a purchase with no budget
 
 - **WHEN** a book has an account with 2,000 and no budget, and the person checks a purchase of 900
-- **THEN** the result says that no budget covers the purchase and offers Set a budget
+- **THEN** the result says that the book has no budget yet and offers Set a budget
 - **AND** Set a budget shows the Budgets section of Planning
 
 #### Scenario: Check a price without a name

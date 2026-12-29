@@ -18,6 +18,10 @@ struct MacPurchaseCheck: View {
     @State private var repeats: NativeRepeat?
     @State private var result: NativePurchaseCheck?
     @State private var issue: Text?
+
+    private var noBudgets: Bool {
+        !context.read.ledger.planning.budgets.contains { $0.budget.metadata.state.isActive }
+    }
     @State private var busy = false
     @State private var pending: NativePurchaseWait?
     @State private var installments = MacInstallments()
@@ -93,8 +97,7 @@ struct MacPurchaseCheck: View {
                 ProgressView()
             } else if let result {
                 Form {
-                    MacPurchaseAnswer(
-                        check: result, noBudgets: context.read.ledger.planning.budgets.isEmpty, setBudget: setBudget)
+                    MacPurchaseAnswer(check: result, noBudgets: noBudgets, setBudget: setBudget)
                     MacPurchaseFigures(check: result, showEarnings: showEarnings)
                     MacInstallmentResult(check: result)
                     if case .value = result.parts {
@@ -221,6 +224,7 @@ struct MacPurchaseAnswer: View {
             } else {
                 Text("After it, \(money(value.perDay)) a day is left.")
             }
+        case .gap(.chooseCategory) where noBudgets: Text("No budget yet")
         case .gap(.chooseCategory): Text("No category is chosen.")
         case .gap(.noBudget): Text("No budget covers this category.")
         case .gap(.noCurrentPeriod): Text("No budget period covers today.")

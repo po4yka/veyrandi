@@ -311,7 +311,7 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(app.buttons["Add to waiting list"].waitForExistence(timeout: 8))
         let answer = window.staticTexts["purchaseAnswer"]
         XCTAssertTrue(answer.waitForExistence(timeout: 6))
-        XCTAssertTrue(answer.valueDescription.contains("No category is chosen."), answer.valueDescription)
+        XCTAssertTrue(answer.valueDescription.contains("No budget yet"), answer.valueDescription)
         window.buttons["purchaseSetBudget"].click()
         XCTAssertTrue(window.buttons["newPlan"].waitForExistence(timeout: 6))
         window.staticTexts["Overview"].firstMatch.click()

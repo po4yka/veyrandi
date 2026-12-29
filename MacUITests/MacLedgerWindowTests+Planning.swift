@@ -157,6 +157,10 @@ extension MacLedgerWindowTests {
 
     private func addEnvelope(_ label: String, amount: String, index: Int, in window: XCUIElement) {
         let category = window.textFields["envelopeCategory"]
+        let form = window.scrollViews.containing(.textField, identifier: "envelopeCategory").firstMatch
+        for _ in 0..<6 where !category.isHittable {
+            form.scroll(byDeltaX: 0, deltaY: -200)
+        }
         category.click()
         category.typeText(label)
         window.buttons["addEnvelope"].click()
@@ -430,7 +434,7 @@ extension MacLedgerWindowTests {
             segment.click()
         } else {
             menu.click()
-            app.menuItems[name].firstMatch.click()
+            menu.menuItems[name].firstMatch.click()
         }
         XCTAssertFalse(app.sheets.firstMatch.exists)
     }

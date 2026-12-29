@@ -131,6 +131,7 @@ struct MacPlanRow: Identifiable, Sendable {
 struct MacPlanning: View {
     @Environment(\.locale) private var locale
     let report: MacReport
+    let request: MacReport.Request
     let ledger: MacLedger
     @Binding var kind: MacPlanKind
     @Binding var selection: String?
@@ -191,10 +192,14 @@ struct MacPlanning: View {
             sectionRow
             if kind.hasRows {
                 table
-            } else if hidden {
-                ContentUnavailableView("Amounts hidden", systemImage: "eye.slash").macCard(padding: 8)
             } else {
                 tool.frame(maxWidth: .infinity, maxHeight: .infinity).macCard(padding: 12)
+                    .opacity(hidden ? 0 : 1).disabled(hidden).accessibilityHidden(hidden)
+                    .overlay {
+                        if hidden {
+                            ContentUnavailableView("Amounts hidden", systemImage: "eye.slash").macCard(padding: 8)
+                        }
+                    }
             }
         }.onGeometryChange(for: CGFloat.self) {
             $0.size.width
@@ -207,11 +212,11 @@ struct MacPlanning: View {
 
     @ViewBuilder private var tool: some View {
         switch kind {
-        case .trip: MacTrips(ledger: ledger, request: report.request, showRecords: showRecords)
-        case .spending: MacSpendingPlans(ledger: ledger, request: report.request)
+        case .trip: MacTrips(ledger: ledger, request: request, showRecords: showRecords)
+        case .spending: MacSpendingPlans(ledger: ledger, request: request)
         case .purchases:
-            MacPurchaseDecisions(ledger: ledger, request: report.request) { kind = .budget }
-        default: MacLifeTools(ledger: ledger, request: report.request)
+            MacPurchaseDecisions(ledger: ledger, request: request) { kind = .budget }
+        default: MacLifeTools(ledger: ledger, request: request)
         }
     }
 
