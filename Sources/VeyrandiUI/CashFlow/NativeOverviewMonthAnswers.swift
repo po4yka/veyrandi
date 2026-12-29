@@ -197,7 +197,8 @@
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
-                Text(verbatim: NativeOverviewMonthText.largest(top, locale: locale, spoken: true) ?? line))
+                Text(verbatim: NativeOverviewMonthText.largest(top, locale: locale, spoken: true) ?? line)
+            )
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("native.overview.month.change")
         }
