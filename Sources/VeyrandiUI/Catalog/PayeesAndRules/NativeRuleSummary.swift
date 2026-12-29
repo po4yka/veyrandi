@@ -36,9 +36,11 @@
         let conditions: [Condition]
         let outcomes: [Outcome]
         let active: Bool
+        private let locale: Locale
 
         init(_ rule: ClassificationRule, in book: LedgerBook, hidden: Bool, locale: Locale) {
             let text = Localizer(locale: locale)
+            self.locale = locale
             active = rule.metadata.state.isActive
             guard !hidden else {
                 conditions = [.init(mark: .symbol("doc.text"), kind: nil, value: text("Rule"))]
@@ -55,7 +57,10 @@
         var marks: [NativeRuleMark] {
             let all = conditions.map(\.mark)
             guard all.count > Self.shownMarks else { return all }
-            return all.prefix(Self.shownMarks - 1) + [.letters("+\(all.count - Self.shownMarks + 1)")]
+            let more = all.count - Self.shownMarks + 1
+            return all.prefix(Self.shownMarks - 1) + [
+                .letters(more.formatted(.number.sign(strategy: .always()).locale(locale)))
+            ]
         }
 
         func matches(_ term: String) -> Bool {

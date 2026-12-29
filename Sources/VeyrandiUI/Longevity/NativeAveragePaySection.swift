@@ -43,7 +43,7 @@
         }
 
         private func source(_ pay: NativeAveragePay) -> Text {
-            let year = String(pay.year)
+            let year = pay.year.formatted(.number.grouping(.never).locale(locale))
             return switch pay.source {
             case .oecd: Text.shell("OECD, \(year). Full-time work, before tax.")
             case .geostat: Text.shell("Geostat, \(year). All employees.")

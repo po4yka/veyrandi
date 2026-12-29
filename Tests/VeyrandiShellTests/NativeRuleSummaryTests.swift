@@ -40,6 +40,8 @@
             #expect(summary.outcomes.map(\.value) == ["Food", "Home", "Excluded from reports"])
             #expect(summary.outcomes.first?.identity == .of(food))
             #expect(summary.marks == [.letters("CS"), .symbol("arrow.up.right"), .letters("+2")])
+            let egypt = NativeRuleSummary(rule, in: book, hidden: false, locale: Locale(identifier: "ar_EG"))
+            #expect(egypt.marks.last == .letters("\u{061C}+٢"))
             #expect(NativeRuleSummary.categories(of: shop, in: book).map(\.id) == [food.id])
         }
 

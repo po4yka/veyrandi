@@ -68,7 +68,7 @@ struct MacInvestmentForm: View {
         TextField("Symbol (optional)", text: $symbol)
         TextField("Unit name", text: $unitName)
         Stepper(value: $precision, in: 0...38) {
-            LabeledContent("Decimal places", value: String(precision))
+            LabeledContent("Decimal places", value: precision, format: .number)
         }
     }
 

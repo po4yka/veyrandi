@@ -253,7 +253,7 @@ private struct MacLifeTableForm: View {
     private func attribution(_ table: LifeTable) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: table.version)
-            LabeledContent("Reference year", value: String(table.referenceYear))
+            LabeledContent("Reference year", value: table.referenceYear, format: .number.grouping(.never))
             Text("The life table gives the 10th, 50th and 90th percentiles for people of the same age.")
             Text("This group estimate gives no medical advice or personal forecast.")
             if table.isModelEstimate { Text("Model estimate") }
