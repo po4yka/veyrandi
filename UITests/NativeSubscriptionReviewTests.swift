@@ -36,6 +36,21 @@ final class NativeSubscriptionReviewTests: XCTestCase {
         XCTAssertTrue(waitForShell(music, property: "value", equals: "In use"))
         XCTAssertFalse(total.label.contains("119.88"), "The changed answer takes the cost back.")
         XCTAssertTrue(actions.waitForNonExistence(timeout: shellTimeout))
+        assertALaneOpensOnePage(in: app)
+    }
+
+    private func assertALaneOpensOnePage(in app: XCUIApplication) {
+        let lanes = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.subscription.timeline."))
+        let lane = lanes.firstMatch
+        lifeReveal(lane, in: app)
+        XCTAssertGreaterThan(lanes.count, 1, "The check needs two lanes in the row.")
+        lane.tap()
+        XCTAssertTrue(app.buttons["native.subscription.edit"].waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(
+            app.shellElement("native.subscription.review").waitForExistence(timeout: shellTimeout),
+            "A lane must open one page, so Back returns to the review.")
     }
 
     private func answer(_ choice: String, in app: XCUIApplication) async {

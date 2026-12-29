@@ -48,6 +48,7 @@ the decisions here. Each entry names the file that holds the code.
 - The content of a row is pinned to the top edge of its cell. A list applies a new row height at once and centers the content in the old cell for the first pass, so without the pin the full card jumped by half of the height difference at each answer. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewMotion.swift`)
 - Only the beads of the answered subscription get the stagger. The other beads follow the thread with the animation of the answer. A stagger that depends on the thread alone moved the beads up first, because the frame of the thread arrives one pass later. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionBeads.swift`)
 - The space of a thread does not animate its frame, and no geometry group contains it. An animated frame gives a new anchor at each frame, and each new anchor starts the delayed movement of a bead again: the beads waited for 0.4 seconds, then went below the card. The header and the rows of Could save each have their own geometry group, so a new row does not cross a row that moves. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewCard.swift`)
+- The lanes of the next 60 days open their pages with buttons, not with `NavigationLink`. All the lanes are in one list row, and a tap that a link takes in a list row starts each link of that row: with three lanes, one tap opened three pages. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionTimeline.swift`)
 
 ### VeyrandiUI: Subscription discovery
 
