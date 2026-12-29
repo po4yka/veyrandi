@@ -59,8 +59,12 @@
                             .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                     }
                     ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 12) { figure(.card); perDay }
-                        VStack(alignment: .leading, spacing: 4) { figure(.card); perDay }
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            figure(.card); perDay
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            figure(.card); perDay
+                        }
                     }
                     threads
                 }
@@ -84,10 +88,12 @@
                         }
                     }
                     if !over, selection == nil, !hidden {
-                        Text(verbatim: text(
-                            "\(text.amount(sample.left)) left until \(text.date(31))",
-                            "\(text.amount(sample.left)) до \(text.date(31))"))
-                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                        Text(
+                            verbatim: text(
+                                "\(text.amount(sample.left)) left until \(text.date(31))",
+                                "\(text.amount(sample.left)) до \(text.date(31))")
+                        )
+                        .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     }
                     threads
                 }
@@ -148,16 +154,22 @@
 
             @ViewBuilder private var perDay: some View {
                 if !over, !hidden, selection == nil {
-                    Text(verbatim: text(
-                        "\(text.amount(sample.perDay)) a day", "\(text.amount(sample.perDay)) в день"))
-                        .font(Font.allo(.subheadline)).monospacedDigit().foregroundStyle(Color.primary)
+                    Text(
+                        verbatim: text(
+                            "\(text.amount(sample.perDay)) a day", "\(text.amount(sample.perDay)) в день")
+                    )
+                    .font(Font.allo(.subheadline)).monospacedDigit().foregroundStyle(Color.primary)
                 }
             }
 
             private var threads: some View {
                 VStack(alignment: .leading, spacing: 8) {
                     LumenReserveMark(reserve: sample.reserve, cut: selection)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max($0, 1) }
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.width
+                        } action: {
+                            width = max($0, 1)
+                        }
                         .contentShape(.rect)
                         .gesture(scrub)
                     LumenPeriodAxis(
@@ -181,8 +193,11 @@
                     Text(verbatim: text("Left this month", "Осталось в этом месяце"))
                         .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     Spacer(minLength: 4)
-                    Button {} label: { Text(verbatim: text("Set a budget", "Задать бюджет")) }
-                        .buttonStyle(.actionCapsule)
+                    Button {
+                    } label: {
+                        Text(verbatim: text("Set a budget", "Задать бюджет"))
+                    }
+                    .buttonStyle(.actionCapsule)
                 }
             }
 
@@ -190,11 +205,16 @@
                 VStack(alignment: .leading, spacing: 8) {
                     Text(verbatim: text("Left until \(text.date(31))", "Осталось до \(text.date(31))"))
                         .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
-                    Text(verbatim: text(
-                        "Cannot count: no rate for RUB.", "Не посчитать: нет курса для RUB."))
-                        .font(Font.allo(.body)).fixedSize(horizontal: false, vertical: true)
-                    Button {} label: { Text(verbatim: text("Add rate", "Добавить курс")) }
-                        .buttonStyle(.actionCapsule)
+                    Text(
+                        verbatim: text(
+                            "Cannot count: no rate for RUB.", "Не посчитать: нет курса для RUB.")
+                    )
+                    .font(Font.allo(.body)).fixedSize(horizontal: false, vertical: true)
+                    Button {
+                    } label: {
+                        Text(verbatim: text("Add rate", "Добавить курс"))
+                    }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }

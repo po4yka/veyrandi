@@ -123,7 +123,8 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 
 - **WHEN** a person taps the month comparison on Overview
 - **THEN** the shadow columns come in with the settle motion, and a second tap during the motion reverses it from its current state
-- **AND** with Reduce Motion the shadow comes and goes at once
+- **AND** Overview scrolls the chart into view with the same motion
+- **AND** with Reduce Motion the shadow comes and goes at once, and the scroll jumps
 
 #### Scenario: Change the Overview month
 
