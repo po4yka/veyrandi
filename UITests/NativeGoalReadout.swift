@@ -17,6 +17,14 @@ extension XCTestCase {
         }
         let rows = app.descendants(matching: .any).matching(identifier: identifier)
         _ = try XCTUnwrap(rows.count == 1 ? true : nil, "The original Goal readout must have one native owner.")
+        for _ in 0..<6 {
+            let window = app.windows.firstMatch.frame
+            let floor = min(window.maxY, app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? window.maxY)
+            guard row.frame.maxY > floor - 8 else { break }
+            let start = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            let distance = min(window.height * 0.3, row.frame.maxY - floor + 48)
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance)))
+        }
         let values = row.children(matching: .staticText).matching(NSPredicate(format: "label == %@", spokenValue))
         let valueCount = values.count
         let value = try XCTUnwrap(
