@@ -42,6 +42,7 @@
 
     struct NativeEntryCategoryPicker: View {
         let entry: NativeEntrySession
+        let conflictVisibility: NativeEntryCauseVisibility
         let choose: () -> Void
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -68,6 +69,7 @@
                     .font(Font.allo(.subheadline))
                     .buttonStyle(.actionCapsule)
                 }
+                .modifier(conflictVisibility)
                 .lumenRowID("native.entry.category.conflict")
                 .transition(.opacity)
             } else if hidden {

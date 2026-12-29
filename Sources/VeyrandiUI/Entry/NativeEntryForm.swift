@@ -40,7 +40,6 @@
                         Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
                     }
                     NativeEntryConflictSection(entry: entry, amounts: parsedAmounts)
-                        .modifier(tracking("native.entry.category.conflict"))
                     saveAsTemplate
                     NativeEntryStatusSections(entry: entry)
                 }
@@ -256,7 +255,9 @@
 
         @ViewBuilder private var commonFields: some View {
             if showsCategory {
-                NativeEntryCategoryPicker(entry: entry) { open(.category) }
+                NativeEntryCategoryPicker(
+                    entry: entry, conflictVisibility: tracking("native.entry.category.conflict")
+                ) { open(.category) }
                 previousCategory
             }
             if entry.inputMode != .amountFirst {
