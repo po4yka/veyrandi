@@ -123,7 +123,10 @@ owns the scope and platform gates.
   secondary actions stay in the app.
 - Larger text: the figure and the caption stay. A small widget drops its bar, its
   secondary figures, and its status. A list shortens to the rows that fit. Nothing
-  truncates to an unreadable fragment.
+  truncates to an unreadable fragment. At a text size above Large, a row with a
+  glyph is as tall as its text, and the list of a medium or large widget keeps at
+  least one row. The count in the caption is the count of the shown rows. The large
+  Cash flow widget adds the categories that it does not show to Other.
 - Accessibility: each widget is one VoiceOver element. Its string gives the name,
   the space, the exact figure, the caption, and the status. It also summarizes the
   chart or the list in one phrase. Each colored element keeps its text or symbol

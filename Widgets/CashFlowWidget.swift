@@ -42,10 +42,12 @@ struct CashFlowView: View {
                     lines.weeks(labels: false).frame(width: 140)
                 }
             case .systemLarge:
-                VStack(alignment: .leading, spacing: 10) {
-                    lines.summary
-                    lines.weeks(labels: true).frame(height: 70)
-                    lines.categories
+                SurfaceFittedRows(page: page, limit: 3) { shown in
+                    VStack(alignment: .leading, spacing: 10) {
+                        lines.summary
+                        lines.weeks(labels: true).frame(height: 70)
+                        lines.categories(shown)
+                    }
                 }
             default:
                 lines.summary
@@ -65,8 +67,6 @@ struct CashFlowLines {
     private var text: SystemSurfaceText { page.text }
     private var name: String { SurfaceBlock.cashFlow.name(text) }
     private var month: String { text.monthShort(flow.period.start) }
-    private var shownCategories: [SystemSurfaceCashFlow.Category] { Array(flow.categories.prefix(3)) }
-    private var otherCategories: [SystemSurfaceCashFlow.Category] { Array(flow.categories.dropFirst(3)) }
 
     var summary: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -109,30 +109,33 @@ struct CashFlowLines {
         }
     }
 
-    var categories: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            SurfaceShareStrip(values: page.isHidden ? [] : stripValues)
+    func categories(_ shown: Int) -> some View {
+        let top = Array(flow.categories.prefix(shown))
+        let other = Array(flow.categories.dropFirst(shown))
+        return VStack(alignment: .leading, spacing: 2) {
+            SurfaceShareStrip(values: page.isHidden ? [] : stripValues(top: top, other: other))
                 .padding(.bottom, 4)
-            ForEach(Array(shownCategories.enumerated()), id: \.offset) { _, category in
+            ForEach(Array(top.enumerated()), id: \.offset) { _, category in
                 SurfaceRow(
                     symbol: "circle.grid.2x2",
                     asset: category.icon ?? (category.categoryID == nil ? "circle-question-mark" : "tag"),
                     name: category.name ?? text("No category"), detail: nil,
                     amount: page.amount(category.amount), isSensitive: page.isSensitive)
             }
-            if !otherCategories.isEmpty {
+            if !other.isEmpty {
                 SurfaceRow(
-                    symbol: "ellipsis", name: text("Other"), detail: text("\(otherCategories.count) categories"),
-                    amount: page.amount(SurfaceSum.total(otherCategories.map(\.amount))),
+                    symbol: "ellipsis", name: text("Other"), detail: text("\(other.count) categories"),
+                    amount: page.amount(SurfaceSum.total(other.map(\.amount))),
                     isSensitive: page.isSensitive)
             }
         }
     }
 
-    private var stripValues: [Double] {
-        let top = shownCategories.compactMap { $0.amount?.plotted }
-        let other = otherCategories.compactMap { $0.amount?.plotted }.reduce(0, +)
-        return other > 0 ? top + [other] : top
+    private func stripValues(
+        top: [SystemSurfaceCashFlow.Category], other: [SystemSurfaceCashFlow.Category]
+    ) -> [Double] {
+        let rest = other.compactMap { $0.amount?.plotted }.reduce(0, +)
+        return top.compactMap { $0.amount?.plotted } + (rest > 0 ? [rest] : [])
     }
 
     var label: String {
