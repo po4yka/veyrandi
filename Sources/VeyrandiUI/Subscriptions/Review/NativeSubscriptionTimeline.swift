@@ -24,6 +24,7 @@
         let names: NativeSubscriptionNames
         let accounts: [Account]
         let route: (EntityID<Subscription>) -> ShellRoute
+        @Environment(ShellState.self) private var shell
         @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
@@ -61,11 +62,12 @@
                     NativeSubscriptionTimeAxis(scale: scale)
                 }
                 ForEach(model.lanes) { lane in
-                    NavigationLink(value: route(lane.id)) {
+                    Button {
+                        shell.open(route(lane.id))
+                    } label: {
                         NativeSubscriptionLaneRow(
                             lane: lane, name: names.name(lane.name), scale: scale, accounts: accounts)
                     }
-                    .navigationLinkIndicatorVisibility(.hidden)
                     .buttonStyle(.lumenRowPress)
                     .accessibilityIdentifier("native.subscription.timeline.\(lane.id.rawValue.uuidString)")
                 }

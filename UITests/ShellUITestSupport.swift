@@ -307,6 +307,19 @@ extension XCUIApplication {
         return bars.filter(\.isHittable).map(\.frame.maxY).max()
     }
 
+    func drag(in area: CGRect, by distance: CGFloat) {
+        let start = windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: area.midX, dy: area.midY - distance / 2))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
+    }
+
+    func belowSheetTitle(_ frame: CGRect) -> CGRect {
+        let title = shellElement("native.sheet.title")
+        guard !frame.isNull, title.exists, title.frame.maxY > frame.minY else { return frame }
+        let covered = min(frame.height, title.frame.maxY - frame.minY)
+        return frame.divided(atDistance: covered, from: .minYEdge).remainder
+    }
+
     var navigationBarFacts: String {
         navigationBars.allElementsBoundByIndex
             .map { "'\($0.identifier)' \($0.frame) hittable: \($0.isHittable)" }.joined(separator: "; ")
@@ -462,6 +475,7 @@ extension XCTestCase {
         let viewport = scroll.frame.intersection(window.frame.insetBy(dx: 0, dy: 100))
         let bounds = window.frame
         var previous: Data?
+        var towardTop = false
         for attempt in 0..<32 {
             let target = (try? element.snapshot())?.frame
             let hittable = target.map { !$0.isEmpty && viewport.contains($0) && element.isHittable } ?? false
@@ -480,9 +494,12 @@ extension XCTestCase {
                 distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
             } else {
                 let screen = window.screenshot().pngRepresentation
-                if screen == previous { break }
+                if screen == previous {
+                    if towardTop { break }
+                    towardTop = true
+                }
                 previous = screen
-                moveUp = true
+                moveUp = !towardTop
                 distance = viewport.height * 0.65
             }
             let fast = distance > viewport.height * 0.35
