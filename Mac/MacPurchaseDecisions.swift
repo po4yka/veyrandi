@@ -25,7 +25,7 @@ struct MacPurchaseDecisions: View {
                     Text("Challenges").tag(5)
                     Text("Purchase patterns").tag(6)
                     Text("Purchase settings").tag(7)
-                }.pickerStyle(.menu).fixedSize().accessibilityIdentifier("purchasePage")
+                }.pickerStyle(.menu).labelsHidden().fixedSize().accessibilityIdentifier("purchasePage")
                 Spacer()
             }
             if loading {

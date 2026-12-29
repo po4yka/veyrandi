@@ -250,18 +250,18 @@ struct MacPlanning: View {
             if kind == .budget || kind == .goal {
                 TableColumn(kind == .budget ? LocalizedStringKey("Limit") : "Target") { (row: MacPlanRow) in
                     LumenMoneyText(money: row.limit, size: .row).frame(maxWidth: .infinity, alignment: .trailing)
-                }
+                }.alignment(.trailing)
             }
             if kind == .budget && !compact {
                 TableColumn("Spent") { (row: MacPlanRow) in
                     LumenMoneyText(money: row.spent, size: .row, estimated: row.spentEstimated)
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                }
+                }.alignment(.trailing)
             }
             TableColumn(label) { row in
                 LumenMoneyText(money: row.amount, size: .row, signed: row.isIncome, estimated: row.estimated)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-            }
+            }.alignment(.trailing)
         }
         .modifier(MacPlanColumns(kind: kind, compact: compact))
         .scrollContentBackground(.hidden)
