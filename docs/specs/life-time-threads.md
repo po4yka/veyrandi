@@ -57,7 +57,7 @@ The row that opens the page SHALL state the spent time in the life-time unit onl
 #### Scenario: Open the records of a category
 
 - **WHEN** the person selects a category and opens its records
-- **THEN** the app shows the records of that category in the same period
+- **THEN** the app shows the page of that category in the same period
 
 ### Requirement: Promised time
 

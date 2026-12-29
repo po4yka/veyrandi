@@ -14,17 +14,19 @@ final class NativeTypedRouteTests: XCTestCase {
         let firstCategory = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "%")).firstMatch
         XCTAssertTrue(firstCategory.waitForExistence(timeout: shellTimeout), "The week has a category row.")
         firstCategory.tap()
-        XCTAssertTrue(app.shellElement("native.overview.sources").waitForExistence(timeout: shellTimeout))
-        let before = sourceIdentifiers(in: app)
-        XCTAssertFalse(before.isEmpty, "The category must list its records.")
+        let page = app.shellElement("native.category.page")
+        XCTAssertTrue(page.waitForExistence(timeout: shellTimeout))
+        let summary = app.shellElement("native.analytics.categorySummary")
+        XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout))
+        let before = summary.label
 
         XCUIDevice.shared.press(.home)
         XCTAssertTrue(waitForBackground(app), "The app must enter the background.")
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: shellTimeout))
 
-        XCTAssertTrue(app.shellElement("native.overview.sources").waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(sourceIdentifiers(in: app), before, "The same category must stay on top after recalculation.")
+        XCTAssertTrue(page.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(summary.label, before, "The same category must stay on top after recalculation.")
     }
 
     func testUnavailableValuesPageOwnsItsCurrencySheet() {
@@ -176,11 +178,6 @@ final class NativeTypedRouteTests: XCTestCase {
         XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout), "The avatar must return to the same root.")
-    }
-
-    private func sourceIdentifiers(in app: XCUIApplication) -> [String] {
-        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.source."))
-            .allElementsBoundByIndex.map(\.identifier)
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {

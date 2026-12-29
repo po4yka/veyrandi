@@ -95,3 +95,33 @@ An Analytics report SHALL use one filtered financial report for the daily values
 - **WHEN** a person selects one expense category
 - **THEN** the source identifiers of the daily values agree with those of the period rows and the selected category
 - **AND** an income outside that selection is absent from the chart
+
+### Requirement: History of one category
+
+The history of one category SHALL use one report for the shown period and the earlier periods, so its total SHALL equal the row of the category in the Analytics report. An earlier period SHALL count only its same days: the days of the shown period that have passed. In a year, a same day SHALL be the same date, and 29 February SHALL compare with 28 February. An earlier period that starts before the first record or opening balance of the book SHALL NOT be in the history, and a period before the first record of the category SHALL NOT be a zero. The history SHALL read at most 8 weeks, 6 months, or 3 years.
+
+The usual level SHALL be the median of the same days of three earlier periods or more. With fewer periods, the comparison SHALL be with the period immediately before. In the time unit, the usual level SHALL be the median of the work time of the same periods and days. A custom period and a period that has not started SHALL have no comparison. A record with no rate SHALL give no levels and no comparison for its period.
+
+The parts SHALL be the payees of the records, or the place when a record has no payee: all of them up to six, or the five largest and one rest. The records without a name SHALL be in the rest. When the names do not give two parts, the parts SHALL be the payments of a repeating plan or a subscription and the other records. The parts SHALL add up to the total, and one part alone SHALL NOT show.
+
+The history SHALL name the budget envelope of the category only for the current period of a report with no filter.
+
+#### Scenario: Usual level of a month in progress
+
+- **WHEN** three earlier months or more have records and the month in progress has 24 days
+- **THEN** the usual level is the median of the totals of the first 24 days of these months
+
+#### Scenario: Two earlier months
+
+- **WHEN** the book has two complete earlier months
+- **THEN** the comparison is with the same days of the previous month
+
+#### Scenario: Partial first month
+
+- **WHEN** the first record of the book is on day 10 of a month
+- **THEN** that month is not in the history
+
+#### Scenario: Seven payees
+
+- **WHEN** the records of the category have seven payees
+- **THEN** the parts are the five largest payees and one rest, and they add up to the total

@@ -29,6 +29,12 @@ paths:
   - Sources/VeyrandiUI/DesignSystem/NativeChartStyle.swift
   - Sources/VeyrandiPresentation/Charts/NativeChartStyle.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartValue.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenGatherMark.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenGatherMath.swift
+  - Sources/VeyrandiUI/CategoryReport/NativeCategoryPage.swift
+  - Sources/VeyrandiUI/CategoryReport/NativeCategoryLead.swift
+  - Sources/VeyrandiUI/CategoryReport/NativeCategorySections.swift
+  - Sources/VeyrandiUI/CategoryReport/NativeCategoryText.swift
 ---
 # native-charts Specification
 
@@ -782,3 +788,42 @@ A chart SHALL appear without motion on its first view, on a tab return, and afte
 
 - **WHEN** Reduce Motion is on and the person switches off a what-if subscription
 - **THEN** both bars show their new widths immediately
+
+### Requirement: Category page
+
+The page of one category SHALL have the name of the category as its title and SHALL show, in this order: the period, the total, one sentence that compares the total with the usual level or with the same days of the previous period, the gather mark, the reasons for a total that is not complete, the envelope of the category, the parts of the total, the earlier periods with their dates, and the records by day. With no comparison, the page SHALL show the number of records in the place of the sentence. In the time unit the sentence SHALL compare the work time of the same days. A section with no data SHALL NOT show. A part of the total SHALL open a page with its records. The page SHALL keep the space of the mark before the first calculation, and a selection SHALL NOT move the mark. The page SHALL open from Analytics, from the Categories report, from the work days of a period, and from Overview. The group Other, and a category of an Overview period that has no report, SHALL open a list of records. A week that Overview ends with the month SHALL be a custom period.
+
+A selected day SHALL show its own amount and number of records in the place of the total and the sentence, SHALL keep only its records on the page with no other section, and SHALL show the action Clear selection. When the calculation fails, the page SHALL show the total, the records, the reason, and the action Retry. In the time unit that total SHALL be unavailable. With hidden amounts the page SHALL show no category name, no amount, no comparison, and no section except the records.
+
+#### Scenario: A month in progress with one earlier month
+
+- **WHEN** Groceries has EUR 7.50 this month and EUR 20.00 in the same days of the previous month
+- **THEN** the page says "Spent €12.50 less than in" with the dates of these days
+
+#### Scenario: Select a day
+
+- **WHEN** the person taps a day of the mark
+- **THEN** the page shows the amount and the records of that day, and Clear selection brings back the period
+
+#### Scenario: No rate for one record
+
+- **WHEN** one record of the category has no exchange rate
+- **THEN** the page shows the reason and the action Add rate, and the mark shows the days with no amounts
+
+### Requirement: Gather mark of a category
+
+The gather mark SHALL show the total of one category as it adds up across the days of the period. It SHALL be 24 threads in the chart ink. Each thread SHALL leave the bundle on the day on which the total passed its part and SHALL run to today, with one head in the category color on that day. The usual level or the previous period SHALL be a quiet track with one thin neutral edge behind the threads, on the same scale, for all days of the period. Its name, Usual or the name of the previous period, SHALL show on the track when there is space after today. The glass marker SHALL show for a selected day only. The days after today SHALL show the axis only, but a custom period that holds later records SHALL show the threads to the last of them. A total that a refund lowers SHALL end the threads above it.
+
+A tap SHALL select the nearest day with records, and a second tap SHALL remove the selection. A touch and hold, then a drag, SHALL move the selection and SHALL NOT start the back swipe of the page. A period of 63 days or more SHALL have months in the place of the days for the selection and the ticks. The mark SHALL be one accessibility element with the adjustable action, and its value SHALL state the period or the selected day, the amount, and the number of records.
+
+With hidden amounts, with the time unit, with a missing rate, and with a total that is not above zero, the mark SHALL be the axis with one tick of equal length for each day with records and one point at today. With Increase Contrast the threads and the heads SHALL use the full ink, a selection SHALL dim the other threads to 70 percent, and the edge SHALL be wider.
+
+#### Scenario: Hidden amounts
+
+- **WHEN** amounts are hidden
+- **THEN** the mark shows equal ticks on the days with records and no level, no track, and no category color
+
+#### Scenario: VoiceOver steps through the days
+
+- **WHEN** VoiceOver has focus on the mark and the person swipes up
+- **THEN** VoiceOver speaks the date, the amount, and the number of records of the first day with records

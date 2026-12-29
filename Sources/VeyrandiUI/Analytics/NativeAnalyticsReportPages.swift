@@ -22,15 +22,12 @@
                         title: "Category")
                 case let .categoryRecords(id, filtered):
                     if let report = filtered ? analytics.categoriesReport : analytics.report,
-                        let category = report.categories.first(where: { $0.categoryID?.rawValue == id })
+                        let category = report.categories.first(where: { $0.categoryID?.rawValue == id }),
+                        let input = filtered ? analytics.input?.filtered(by: analytics.filter) : analytics.input
                     {
-                        NativeOverviewSourceRecords(
-                            eventIDs: Set(category.eventIDs), title: "Category",
-                            category: OverviewRouteResolution.selector(for: category, scope: .month),
-                            report: report, reportCategory: category
-                        )
-                        .nativeCategoryZoomDestination(
-                            category.selectionKey, active: !filtered && report.categories.count > 1)
+                        NativeCategoryPage(category: category, input: input, covered: report.covered)
+                            .nativeCategoryZoomDestination(
+                                category.selectionKey, active: !filtered && report.categories.count > 1)
                     } else {
                         NativeOverviewRouteUnavailable()
                     }

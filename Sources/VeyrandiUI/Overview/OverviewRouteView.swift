@@ -55,9 +55,7 @@
                     records(OverviewRouteResolution.flow(kind, in: $0), title: kind == .income ? "Income" : "Spent")
                 }
             case let .categoryRecords(selector):
-                calculated {
-                    records(OverviewRouteResolution.category(selector, in: $0), title: "Category", category: selector)
-                }
+                calculated { category(selector, in: $0) }
             case let .categories(scope): calculated { categories($0, scope: scope) }
             case .upcoming: calculated { NativeOverviewUpcomingList(snapshot: $0) }
             case .capitalHistory: calculated { NativeOverviewCapitalHistory(snapshot: $0) }
@@ -97,12 +95,41 @@
         }
 
         @ViewBuilder private func records(
-            _ eventIDs: Set<EntityID<LedgerEvent>>?, title: String, category: OverviewRoute.CategorySelector? = nil
+            _ eventIDs: Set<EntityID<LedgerEvent>>?, title: String
         ) -> some View {
             if let eventIDs {
-                NativeOverviewSourceRecords(eventIDs: eventIDs, title: title, category: category)
+                NativeOverviewSourceRecords(eventIDs: eventIDs, title: title)
             } else {
                 NativeOverviewRouteUnavailable()
+            }
+        }
+
+        @ViewBuilder private func category(
+            _ selector: OverviewRoute.CategorySelector, in snapshot: NativeOverviewSnapshot
+        ) -> some View {
+            let category = OverviewRouteResolution.category(selector, in: snapshot)
+            if let category, !category.isOther, let input = categoryInput(selector.scope, in: snapshot) {
+                NativeCategoryPage(category: category, input: input.value, covered: input.covered)
+            } else {
+                records(category.map { Set($0.eventIDs) }, title: "Category")
+            }
+        }
+
+        private func categoryInput(
+            _ scope: OverviewRoute.Scope, in snapshot: NativeOverviewSnapshot
+        ) -> (value: NativeAnalyticsInput, covered: FinancialDateRange)? {
+            guard let read = ledger.financialRead else { return nil }
+            let query = snapshot.query
+            let period = scope == .week ? snapshot.week.period : query.period
+            do {
+                let input = try NativeAnalyticsInput(
+                    read: read, query: query, range: scope == .week ? .week : .month, period: period)
+                let covered = try FinancialDateRange(
+                    start: period.start, end: max(min(period.end, query.today), period.start))
+                return (input, covered)
+            } catch {
+                NativeFailureLog.record("category page input", error)
+                return nil
             }
         }
 
