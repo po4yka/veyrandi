@@ -151,6 +151,22 @@ struct SurfaceRow: View {
     }
 }
 
+struct SurfaceFittedRows<Content: View>: View {
+    let page: SurfacePage
+    let limit: Int
+    @ViewBuilder let content: (Int) -> Content
+
+    var body: some View {
+        if page.typeSize <= .large {
+            content(limit)
+        } else {
+            ViewThatFits(in: .vertical) {
+                ForEach((1...limit).reversed(), id: \.self) { content($0) }
+            }
+        }
+    }
+}
+
 struct SurfaceStatus: View {
     let symbol: String
     let text: String
