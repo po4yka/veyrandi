@@ -41,6 +41,8 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(app.staticTexts["accountBalance"].firstMatch.waitForExistence(timeout: 8))
         app.typeKey(",", modifierFlags: .command)
         XCTAssertTrue(week.waitForExistence(timeout: 6))
+        XCTAssertTrue(theme.wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        XCTAssertTrue(week.wait(for: \.isEnabled, toEqual: true, timeout: 6))
         XCTAssertEqual(theme.value as? String, "Dark")
         XCTAssertEqual(palette.value as? String, "Sage")
         XCTAssertEqual(week.value as? String, "Monday")
