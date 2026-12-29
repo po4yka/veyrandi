@@ -252218,6 +252218,154 @@
           }
         }
       }
+    },
+    "Enter a rate of zero or more in Annual rate (%).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُرجى إدخال معدل لا يقل عن صفر في “المعدل السنوي (%)”."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indtast en sats på nul eller derover i ”Årlig rentesats (%)”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib unter „Jahreszins (%)“ einen Zinssatz ab null ein."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa una tasa igual o mayor que cero en “Tasa anual (%)”."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anna kentässä Vuosikorko (%) korko, joka on nolla tai suurempi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez dans Taux annuel (%) un taux supérieur ou égal à zéro."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להזין בשדה “ריבית שנתית (%)” ריבית שאינה שלילית."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सालाना दर (%) फ़ील्ड में शून्य या उससे बड़ी दर डालें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masukkan suku bunga nol atau lebih di Suku bunga tahunan (%)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci in “Tasso annuo (%)” un tasso pari o superiore a zero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「年利（%）」には0以上の利率を入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“연이율(%)” 필드에 0 이상의 이율을 입력해 주세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriv inn en rente på null eller mer i feltet «Årlig rente (%)»."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer bij Jaarrente (%) een rente van nul of meer in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W polu „Oprocentowanie roczne (%)” wpisz stopę równą zero lub większą."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em Taxa anual (%), digite uma taxa maior ou igual a zero."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите в поле «Годовая ставка (%)» ставку не меньше нуля."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ange en ränta som är noll eller högre i Årsränta (%)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กรอกอัตราตั้งแต่ศูนย์ขึ้นไปในช่อง “อัตราต่อปี (%)”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Yıllık oran (%)” alanına sıfır veya daha büyük bir oran girin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть у полі «Річна ставка (%)» ставку, не меншу за нуль."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhập lãi suất từ 0 trở lên ở mục “Lãi suất năm (%)”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“年利率（%）”中输入零或正数的利率。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在「年利率（%）」中輸入零或更大的利率。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -156,24 +156,6 @@ struct MacDebtForm: View {
         return nil
     }
 
-    private func termsIssue(_ entered: NativeDebtInput, currency: Currency) -> Text? {
-        if interest && !entered.isSettled && !entered.hasRateHistory {
-            do {
-                _ = try NativeDebtRateInput.parse(rate, localeIdentifier: locale.identifier)
-            } catch {
-                return Text("Enter a number in Annual rate (%).")
-            }
-        }
-        var optional: [(String, LocalizedStringKey)] = [(minimum, "Minimum payment")]
-        if interest { optional.insert((fees, "Opening fees"), at: 0) }
-        for (text, field) in optional where !text.isEmpty {
-            let found = MacFormIssue.amount(
-                text, in: Text(field), currency: currency, locale: locale, allowsZero: true)
-            if let found { return found }
-        }
-        return nil
-    }
-
     private func prepare(_ entered: NativeDebtInput) {
         if let found = issue(entered) {
             review.issue = found
@@ -213,5 +195,27 @@ struct MacDebtForm: View {
             let end = MacFinancialDateText.localDay(pauseThrough)
         else { throw DomainValidationError.invalidValue("pause") }
         return try .init(start: start, end: end)
+    }
+}
+
+extension MacDebtForm {
+    private func termsIssue(_ entered: NativeDebtInput, currency: Currency) -> Text? {
+        if interest && !entered.isSettled && !entered.hasRateHistory {
+            do {
+                _ = try NativeDebtRateInput.parse(rate, localeIdentifier: locale.identifier)
+            } catch DomainValidationError.outOfRange {
+                return Text("Enter a rate of zero or more in Annual rate (%).")
+            } catch {
+                return Text("Enter a number in Annual rate (%).")
+            }
+        }
+        var optional: [(String, LocalizedStringKey)] = [(minimum, "Minimum payment")]
+        if interest { optional.insert((fees, "Opening fees"), at: 0) }
+        for (text, field) in optional where !text.isEmpty {
+            let found = MacFormIssue.amount(
+                text, in: Text(field), currency: currency, locale: locale, allowsZero: true)
+            if let found { return found }
+        }
+        return nil
     }
 }
