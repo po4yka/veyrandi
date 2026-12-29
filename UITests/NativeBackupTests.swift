@@ -209,6 +209,8 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertEqual(enteredDestination, destinationName)
         guard enteredDestination == destinationName else { return false }
         let code = app.secureTextFields["native.data.restore.code"]
+        XCTAssertLessThan(
+            code.frame.maxY, name.frame.minY, "A name above the code makes iOS offer to save the code as a password.")
         code.tap(); code.typeText(originalRecoveryCode)
         guard await dismissRestoreInput(in: app) else { return false }
         let retainedDestination = name.value as? String
