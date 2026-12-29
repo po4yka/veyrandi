@@ -28,7 +28,7 @@ final class NativeTripCreationTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout)); save.tap()
         XCTAssertTrue(app.navigationBars[edited].waitForExistence(timeout: shellTimeout))
 
-        app.terminate(); app.launch()
+        restartShell(app)
         openTrip(edited, in: app)
         XCTAssertTrue(app.navigationBars[edited].waitForExistence(timeout: shellTimeout))
     }

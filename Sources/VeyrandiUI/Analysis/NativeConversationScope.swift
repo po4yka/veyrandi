@@ -67,6 +67,7 @@
                             } label: {
                                 Text.shell("Choose period")
                             }
+                            .buttonStyle(.actionCapsule)
                         } else {
                             NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: ledger.now())
                         }

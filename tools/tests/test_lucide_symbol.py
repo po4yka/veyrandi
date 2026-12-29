@@ -57,6 +57,15 @@ class LucideSymbolTests(unittest.TestCase):
             '<path d="M4 7H20A1 1 0 0 1 21 8V10A1 1 0 0 1 20 11H4A1 1 0 0 1 3 10V8A1 1 0 0 1 4 7Z"/>'))
         self.assertEqual(lines, same)
 
+    def test_line_and_polyline_are_open_paths(self):
+        for shape, path in (
+            ('<line x1="4" x2="20" y1="7" y2="9"/>', "M4 7L20 9"),
+            ('<polyline points="3.29 7 12 12 20.71 7"/>', "M3.29 7L12 12L20.71 7"),
+        ):
+            with self.subTest(shape):
+                (lines, _, _), = lucide_symbol.elements(icon(shape))
+                self.assertEqual(lines, lucide_symbol.flatten(path))
+
     def test_quadratic_curve_passes_through_its_middle(self):
         line, = lucide_symbol.flatten("M0 0Q4 8 8 0")
         self.assertAlmostEqual(line[8][0], 4)
@@ -87,9 +96,13 @@ class LucideSymbolTests(unittest.TestCase):
         body, _ = lucide_symbol.fields(lucide_symbol.elements(icon(shape)), False)
         self.assertAlmostEqual(abs(sum(map(lucide_symbol.area, lucide_symbol.outline(body)))), 64, delta=0.5)
 
-    def test_the_tab_symbols_match_their_drawings(self):
+    def test_the_flat_symbols_match_their_drawings(self):
         symbols = ROOT / "Sources/VeyrandiPresentation/Resources/Symbols.xcassets"
-        for drawing in sorted((ROOT / "docs/design/tab-symbols").glob("*.svg")):
+        drawings = [drawing for kind in ("tab", "surface")
+                    for drawing in sorted((ROOT / f"docs/design/{kind}-symbols").glob("*.svg"))]
+        self.assertEqual({drawing.stem for drawing in drawings}, {
+            symbol.stem for kind in ("tab", "surface") for symbol in symbols.glob(f"{kind}-*.symbolset")})
+        for drawing in drawings:
             with self.subTest(drawing.stem):
                 symbol = symbols / f"{drawing.stem}.symbolset/{drawing.name}"
                 expected = lucide_symbol.template(drawing.read_text(), f"Veyrandi {drawing.stem}")

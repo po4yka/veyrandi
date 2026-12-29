@@ -11,7 +11,6 @@
         @Environment(\.amountsHidden) var hidden
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(\.dynamicTypeSize) var textSize
-        @Environment(\.nativePalette) var palette
         let locale: Locale
         @State var input: NativeInvestmentInput
         @State var quantityText = ""
@@ -82,7 +81,7 @@
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("native.investment.form")
-                .safeAreaBar(edge: .bottom) {
+                .lumenDock {
                     if !usesToolbarSave { inputActions }
                 }
                 .onScrollGeometryChange(for: CGSize.self) { geometry in
@@ -144,7 +143,7 @@
                     }
                     Stepper(value: $input.quantityPrecision, in: 0...38) {
                         LabeledContent {
-                            Text(verbatim: String(input.quantityPrecision)).foregroundStyle(Lumen.secondaryInk)
+                            Text(input.quantityPrecision, format: .number).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("Decimal places")
                         }

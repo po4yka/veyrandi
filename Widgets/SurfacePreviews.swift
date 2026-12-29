@@ -110,10 +110,11 @@
         }
 
         private func item(_ plan: (String, Int, String)) -> SystemSurfaceUpcoming.Item? {
-            Self.day(9, plan.1).map {
+            let icons = ["Weekly groceries": "shopping-basket", "Rent": "house"]
+            return Self.day(9, plan.1).map {
                 .init(
                     id: plan.0, date: $0, title: plan.0, amount: value(plan.2), kind: .subscription, eventID: nil,
-                    subscriptionID: UUID(), accountName: "Everyday")
+                    subscriptionID: UUID(), accountName: "Everyday", icon: icons[plan.0])
             }
         }
     }

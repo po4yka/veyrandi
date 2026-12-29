@@ -33,7 +33,7 @@ struct BudgetAccessoryView: View {
         Label {
             Text(verbatim: amountLine.map { text("Budget \($0)") } ?? text("Budget · \(facts.daysLeft)"))
         } icon: {
-            Image(systemName: "chart.pie")
+            SurfaceBlock.budget.image
         }
         .privacySensitive(page.isSensitive)
     }
@@ -43,7 +43,7 @@ struct BudgetAccessoryView: View {
             let limit = facts.budget.limit?.plotted ?? 0
             let value = limit > 0 ? min(max(remaining.plotted, 0) / limit, 1) : 0
             Gauge(value: value) {
-                Image(systemName: "chart.pie")
+                SurfaceBlock.budget.image
             } currentValueLabel: {
                 Text(verbatim: text.money(remaining, precision: .whole)).minimumScaleFactor(0.5)
             }
@@ -53,7 +53,7 @@ struct BudgetAccessoryView: View {
         } else {
             let total = facts.budget.period.start.days(to: facts.budget.period.end) + 1
             Gauge(value: Double(max(total - facts.days, 0)), in: 0...Double(max(total, 1))) {
-                Image(systemName: "chart.pie")
+                SurfaceBlock.budget.image
             } currentValueLabel: {
                 Text(verbatim: text("\(facts.days) d"))
             }
@@ -67,7 +67,7 @@ struct BudgetAccessoryView: View {
             Label {
                 Text(verbatim: text("Budget · \(facts.month)"))
             } icon: {
-                Image(systemName: "chart.pie")
+                SurfaceBlock.budget.image
             }
             .font(VeyrandiTypography.allo(.body, weight: .medium))
             if let amountLine {

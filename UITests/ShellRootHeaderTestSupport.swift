@@ -352,9 +352,7 @@ extension XCTestCase {
         XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The isolated real example must load.")
         for landscape in [false, true] {
             if landscape {
-                app.terminate()
-                app.launchArguments = arguments
-                app.launch()
+                restartShell(app, arguments)
                 XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The same isolated example must reload.")
             }
             XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
@@ -398,9 +396,7 @@ private extension XCTestCase {
         startOwn.tap()
         XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(banner.waitForNonExistence(timeout: shellTimeout))
-        app.terminate()
-        app.launchArguments = arguments
-        app.launch()
+        restartShell(app, arguments)
         XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists, "The real personal-setup exit must survive relaunch.")
         restoreShellPortrait()

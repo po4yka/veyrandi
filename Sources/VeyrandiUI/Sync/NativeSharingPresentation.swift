@@ -169,6 +169,7 @@
                     } label: {
                         Text.shell("Details")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.syncBanner.details")
                 }
                 .font(Font.allo(.subheadline))
@@ -242,6 +243,7 @@
                     Spacer(minLength: 0)
                     if access.change != nil {
                         Button(action: acknowledge) { Text.shell("OK") }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.access.acknowledge")
                     }
                 }

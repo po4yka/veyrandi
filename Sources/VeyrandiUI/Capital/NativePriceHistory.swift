@@ -29,8 +29,9 @@
                             Button {
                                 Task { await select(quote) }
                             } label: {
-                                Text.shell("Use this price").frame(minHeight: 44)
+                                Text.shell("Use this price")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(ledger.isSaving || ledger.isLoading || !asset.asset.metadata.state.isActive)
                             .accessibilityIdentifier("native.investment.price.use." + quote.id.rawValue.uuidString)
                         }

@@ -29,8 +29,7 @@ final class NativeAnalyticsInsightMarkTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         assertMark(on: work, false, "the opened work insight", in: app)
 
-        app.terminate()
-        app.launch()
+        restartShell(app)
         selectShellRoot(.analytics, in: app)
         assertMark(on: work, false, "the work insight after a restart", in: app)
         assertMark(on: yearly, false, "the subscription insight after a restart", in: app)

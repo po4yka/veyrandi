@@ -103,9 +103,9 @@
                 Button {
                     sheet = .terms(nil)
                 } label: {
-                    Text.shell("Add pay terms").frame(minHeight: 44)
+                    Text.shell("Add pay terms")
                 }
-                .accessibilityIdentifier("native.life.job.terms.add").nativeWriteControl()
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.life.job.terms.add").nativeWriteControl()
             } header: {
                 Text.shell("Pay terms")
             }
@@ -128,27 +128,30 @@
                     .foregroundStyle(.primary)
                     .accessibilityIdentifier("native.life.job.shift.row")
                     .swipeActions {
-                        Button(role: .destructive) {
-                            Task {
-                                retry = await life?.write {
-                                    try $0.setShiftRemoved(shift.id, jobID: jobID, at: ledger.now())
-                                }
-                            }
-                        } label: {
-                            Text.shell("Remove")
-                        }
+                        removal("Remove") { try $0.setShiftRemoved(shift.id, jobID: jobID, at: ledger.now()) }
                     }
                 }
                 Button {
                     sheet = .shift(nil)
                 } label: {
-                    Text.shell("Add shift").frame(minHeight: 44)
+                    Text.shell("Add shift")
                 }
-                .disabled(job.terms.isEmpty)
+                .buttonStyle(.actionCapsule).disabled(job.terms.isEmpty)
                 .accessibilityIdentifier("native.life.job.shift.add").nativeWriteControl()
             } header: {
                 Text.shell("Shifts")
             }
+        }
+
+        private func removal(
+            _ title: LocalizedStringKey, _ edit: @escaping (inout NativeLifeBook) throws -> Void
+        ) -> some View {
+            Button(role: .destructive) {
+                Task { retry = await life?.write(edit) }
+            } label: {
+                Text.shell(title)
+            }
+            .tint(ShellTint.destructive)
         }
 
         private func receiptsSection(_ job: NativeJob) -> some View {
@@ -156,21 +159,15 @@
                 ForEach(job.receipts) { link in
                     Text(verbatim: receiptText(link))
                         .swipeActions {
-                            Button(role: .destructive) {
-                                Task {
-                                    retry = await life?.write { try $0.unlinkReceipt(link.component, jobID: jobID) }
-                                }
-                            } label: {
-                                Text.shell("Unlink")
-                            }
+                            removal("Unlink") { try $0.unlinkReceipt(link.component, jobID: jobID) }
                         }
                 }
                 Button {
                     sheet = .receipt
                 } label: {
-                    Text.shell("Link income record").frame(minHeight: 44)
+                    Text.shell("Link income record")
                 }
-                .disabled(ledger.book == nil)
+                .buttonStyle(.actionCapsule).disabled(ledger.book == nil)
                 .accessibilityIdentifier("native.life.job.receipt.add").nativeWriteControl()
             } header: {
                 Text.shell("Income receipts")
@@ -198,9 +195,9 @@
                 Button {
                     sheet = .edit
                 } label: {
-                    Text.shell("Edit job").frame(minHeight: 44)
+                    Text.shell("Edit job")
                 }
-                .accessibilityIdentifier("native.life.job.edit").nativeWriteControl()
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.life.job.edit").nativeWriteControl()
                 Button {
                     Task {
                         retry = await life?.write { book in
@@ -209,9 +206,9 @@
                         }
                     }
                 } label: {
-                    LumenWords(job.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(job.archived ? "Restore" : "Archive")
                 }
-                .disabled(saving)
+                .buttonStyle(.actionCapsule).disabled(saving)
                 .accessibilityIdentifier("native.life.job.archive").nativeWriteControl()
             }
         }

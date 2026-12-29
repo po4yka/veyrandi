@@ -10,7 +10,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
-        @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var displayLocale
         @State private var input: NativeCashBudgetAssignmentInput
@@ -132,12 +131,12 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.assignment.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     save()
                 } label: {
                     Text.shell(prepared == nil ? "Save" : "Retry original save")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -211,6 +210,7 @@
                     } label: {
                         Text.shell("Done")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.budget.cash.assignment.done")
                 }
             }

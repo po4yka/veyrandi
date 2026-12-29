@@ -53,6 +53,7 @@
                     } label: {
                         Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                 } else {
                     LumenWaitRows()
                 }

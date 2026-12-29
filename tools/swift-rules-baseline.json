@@ -1,7 +1,7 @@
 {
   "accessibility-unhide": {},
   "ad-hoc-formatter": {
-    "Sources/VeyrandiUI": 4
+    "Sources/VeyrandiUI": 3
   },
   "ai-key-owner": {},
   "ai-sparkle-symbol": {},
@@ -42,6 +42,7 @@
     "Sources/VeyrandiUI": 2
   },
   "directional-symbol": {},
+  "docked-action-bar": {},
   "dynamic-code": {},
   "fixed-sleep": {
     "UITests": 2
@@ -65,6 +66,7 @@
   "locale-current": {
     "Widgets": 5
   },
+  "locale-digits": {},
   "log-public-value": {
     "App": 4
   },
@@ -114,7 +116,7 @@
     "Sources/VeyrandiApplication": 54,
     "Sources/VeyrandiCore": 6,
     "Sources/VeyrandiPersistence": 8,
-    "Tests": 8,
+    "Tests": 7,
     "Widgets": 1
   },
   "system-text-style": {

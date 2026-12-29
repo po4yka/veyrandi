@@ -21,13 +21,13 @@
             }
         }
 
-        var symbol: String {
+        var icon: SettingsIcon {
             switch self {
-            case .widgets: "square.grid.2x2"
-            case .shortcuts: "square.2.layers.3d"
-            case .wallet: "wallet.pass"
-            case .messages: "message"
-            case .sharing: "person.2"
+            case .widgets: .layout
+            case .shortcuts: .shortcuts
+            case .wallet: .pay
+            case .messages: .messages
+            case .sharing: .members
             }
         }
 
@@ -91,7 +91,7 @@
                         Label {
                             Text.shell(guide.title)
                         } icon: {
-                            Image(systemName: guide.symbol)
+                            SettingsGlyph(icon: guide.icon).foregroundStyle(Color.primary)
                         }
                     }
                     .accessibilityIdentifier("native.settings.guide.\(guide.rawValue)")

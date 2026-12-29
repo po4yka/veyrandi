@@ -13,7 +13,7 @@ Show the five life tools of iPhone and iPad on one page, with the state of each 
 
 ### Requirement: One drawn mark for each tool
 
-Each row of the page SHALL show the name of the item, its state in words, and one mark across the row. The five tools SHALL have five different thread marks: lines with the weight, the ink, and the dash of `LumenThreadPaint`, and no picture of an object. In each mark the ink color SHALL show recorded data only, the palette tint SHALL show the items in the basket, the part of today, or the newest part, and a pale line SHALL show the place that has no data. The words SHALL state the same state as the mark, and VoiceOver SHALL read the words and not the mark.
+Each row of the page SHALL show the name of the item, its state in words, and one mark across the row. The five tools SHALL have five different thread marks: lines with the weight, the ink, and the dash of `LumenThreadPaint`, and no picture of an object. In each mark the ink color SHALL show recorded data only, the mark color of the palette SHALL show the items in the basket, the part of today, or the newest part, and a pale line SHALL show the place that has no data. The words SHALL state the same state as the mark, and VoiceOver SHALL read the words and not the mark.
 
 | Tool | Mark | Words |
 | --- | --- | --- |

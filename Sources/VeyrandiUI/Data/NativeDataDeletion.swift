@@ -30,6 +30,7 @@
                 } label: {
                     Text.shell("Delete local space")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.data.delete.open")
                 .disabled(!session.canDisclose)
                 .sheet(isPresented: $isPresented) { NativeDataDeletionFlow(session: session) }

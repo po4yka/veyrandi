@@ -41,27 +41,29 @@
         let title: LocalizedStringKey
         let value: String
         let action: () -> Void
-        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
-            let layout =
-                textSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
             Button(action: action) {
                 HStack {
-                    layout {
-                        Text.shell(title)
-                        Spacer(minLength: 0)
-                        Text(verbatim: value.isEmpty ? " " : value).foregroundStyle(Lumen.secondaryInk)
-                            .accessibilityHidden(value.isEmpty)
+                    ZStack(alignment: .leading) {
+                        lines(" ").hidden()
+                        lines(value)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityHidden(true)
                 }
-                .font(Font.allo(.body)).padding(.horizontal, 16).frame(minHeight: 52).setupCard()
+                .font(Font.allo(.body)).padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 52)
+                .setupCard()
             }
             .buttonStyle(.plain)
+        }
+
+        private func lines(_ value: String) -> some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text.shell(title)
+                if !value.isEmpty { LumenWords(verbatim: value).foregroundStyle(Lumen.secondaryInk) }
+            }
         }
     }
 
@@ -72,7 +74,6 @@
         let note: LocalizedStringKey?
         let notes: [LocalizedStringKey]
         let action: () -> Void
-        @Environment(\.nativePalette) private var palette
 
         var body: some View {
             VStack(spacing: 8) {
@@ -86,7 +87,7 @@
                 }
                 Button(action: action) {
                     Text.shell(title).font(Font.allo(.body, weight: .medium))
-                        .foregroundStyle(ShellTint.ink(for: palette))
+                        .shellTintInk()
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
                 .lumenPrimaryAction().disabled(!enabled)

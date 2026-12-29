@@ -27,7 +27,7 @@ extension NativeEntryTests {
         XCTAssertTrue(accountAmount.label.contains("11.11"), accountAmount.label)
         app.buttons["native.entry.cancel"].tap()
         app.buttons["Save draft and close"].tap()
-        app.terminate(); app.launch()
+        restartShell(app)
         openShellSheet(from: "shell.toolbar.add", in: app)
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
         for _ in 0..<3 {
@@ -94,7 +94,7 @@ extension NativeEntryTests {
         XCTAssertEqual(name.value as? String, "Dentist")
         XCTAssertEqual(app.textFields["native.repeating.amount"].value as? String, "80.25")
 
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.repeating.row."))
         XCTAssertEqual(rows.count, 0, "A failed save leaves no payment")
@@ -112,7 +112,7 @@ extension NativeEntryTests {
         shellTabButton(.planning, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.repeating.row."))
         checkPlannedRow(rows.firstMatch, in: app)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         checkPlannedRow(rows.firstMatch, in: app)
         XCTAssertEqual(rows.count, 1)

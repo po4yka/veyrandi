@@ -105,8 +105,9 @@
                     Button(role: .destructive) {
                         Task { retry = await life?.write { $0.setPurchase(nil, itemID: itemID) } }
                     } label: {
-                        Text.shell("Unlink").frame(minHeight: 44)
+                        Text.shell("Unlink")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(saving)
                     .accessibilityIdentifier("native.life.item.purchase.unlink")
                 } else {
@@ -114,8 +115,9 @@
                     Button {
                         sheet = .purchase
                     } label: {
-                        Text.shell("Link purchase").frame(minHeight: 44)
+                        Text.shell("Link purchase")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(ledger.book == nil)
                     .accessibilityIdentifier("native.life.item.purchase.add").nativeWriteControl()
                 }
@@ -143,8 +145,9 @@
                     sheet = .warranty
                 } label: {
                     Text.shell(item.warranty == nil ? "Add warranty terms" : "Edit warranty terms")
-                        .frame(minHeight: 44)
+
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.item.warranty.edit").nativeWriteControl()
             } header: {
                 Text.shell("Warranty")
@@ -181,8 +184,9 @@
                 Button {
                     sheet = .edit
                 } label: {
-                    Text.shell("Edit owned item").frame(minHeight: 44)
+                    Text.shell("Edit owned item")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.item.edit").nativeWriteControl()
                 Button {
                     Task {
@@ -192,8 +196,9 @@
                         }
                     }
                 } label: {
-                    LumenWords(item.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(item.archived ? "Restore" : "Archive")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.item.archive").nativeWriteControl()
             }

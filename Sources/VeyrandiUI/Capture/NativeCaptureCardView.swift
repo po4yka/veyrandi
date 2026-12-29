@@ -229,9 +229,9 @@
                         withAnimation(reduceMotion ? nil : Motion.settle()) { showingSource.toggle() }
                     } label: {
                         Text.shell(showingSource ? "Hide source" : "Show in source")
-                            .font(Font.allo(.subheadline)).frame(minHeight: 44)
+                            .font(Font.allo(.subheadline))
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.capture.sourceExcerpt")
                 }
             }

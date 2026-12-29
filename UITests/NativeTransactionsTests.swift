@@ -234,9 +234,7 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.recordMetadata.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.recordMetadata.done"].tap()
         XCTAssertTrue(app.shellElement("native.recordMetadata.saved").waitForNonExistence(timeout: shellTimeout))
-        app.terminate()
-        app.launchArguments = ShellLaunch.russian + ShellLaunch.largestText + synthetic
-        app.launch()
+        restartShell(app, ShellLaunch.russian + ShellLaunch.largestText + synthetic)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
@@ -257,12 +255,12 @@ final class NativeTransactionsTests: XCTestCase {
         let hide = openShellMoreMenu(root: .transactions, in: app)
         XCTAssertEqual(hide.label, "Скрыть суммы")
         chooseShellMenuItem(hide, root: .transactions)
-        guard
-            retainEveryFallbackLeaf(
-                ["Запись", "Суммы скрыты"], row: row, in: app)
-        else { return }
+        let hidden = ["Groceries", "Суммы скрыты", "Everyday"]
+        guard retainEveryFallbackLeaf(hidden, row: row, in: app) else { return }
         XCTAssertEqual(rows.count, 1)
-        for privateText in [note, "30,80", "Groceries", "Everyday"] {
+        XCTAssertEqual(
+            row.label, hidden.joined(separator: ", "), "Hidden mode keeps the names and shows no note and no amount.")
+        for privateText in [note, "30,80"] {
             XCTAssertFalse(row.label.contains(privateText))
             XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", privateText)).count, 0)
         }
@@ -307,7 +305,7 @@ extension NativeTransactionsTests {
         let app = await launchAcceptedShell(ShellLaunch.english)
         let acceptedArguments = app.launchArguments
         await createExtremeIncome(in: app)
-        app.terminate(); app.launchArguments = acceptedArguments + ShellLaunch.largestText; app.launch()
+        restartShell(app, acceptedArguments + ShellLaunch.largestText)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         try verifyExtremeIncomeBalance(in: app)
         app.shellRootControl(.transactions).tap()

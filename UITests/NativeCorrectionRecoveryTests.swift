@@ -35,14 +35,14 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         let cancellationFinished = await XCTWaiter.fulfillment(of: [dismissed], timeout: shellTimeout)
         XCTAssertEqual(cancellationFinished, .completed)
         guard cancellationFinished == .completed else { return }
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         assertNoUnfinishedIntent(app)
     }
 
     func testKeepEditingFailedRecordContextThenDiscardDoesNotReviveTheOldIntent() async {
         let store = UUID().uuidString, base = ShellLaunch.english + ["-native-test-store", store]
         let app = launchPreparedShell(.intentCash.expense("12.50"), store: store, ShellLaunch.english)
-        app.terminate(); app.launchArguments = base + ["-native-test-review-save-failure"]; app.launch()
+        restartShell(app, base + ["-native-test-review-save-failure"])
         shellTabButton(.transactions, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
             .firstMatch
@@ -68,7 +68,7 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(note.value as? String == "Discarded correction")
         app.buttons["Cancel"].tap(); app.buttons["Discard changes"].tap()
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         assertNoUnfinishedIntent(app)
     }
 

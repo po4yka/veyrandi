@@ -120,7 +120,7 @@ final class ShellAddInkTests: XCTestCase {
                 let index = (row * width + column) * 4
                 XCTAssertEqual(bytes[index + 3], 255, "The native content pixels must be opaque.")
                 if matches(bytes, at: index, rgb: [255, 255, 255], tolerance: 8) { white += 1 }
-                if matches(bytes, at: index, rgb: [10, 23, 35], tolerance: 2) { dark += 1 }
+                if matches(bytes, at: index, rgb: [11, 11, 13], tolerance: 2) { dark += 1 }
                 total += 1
             }
         }

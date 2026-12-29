@@ -193,12 +193,14 @@
                 } label: {
                     Text.shell("Use")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plans.template.use").nativeWriteControl()
                 Button(role: .destructive) {
                     deleting = template
                 } label: {
                     Text.shell("Delete template")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(life?.isSaving != false)
                 .accessibilityIdentifier("native.plans.template.delete").nativeWriteControl()
             }

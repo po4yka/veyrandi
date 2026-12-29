@@ -92,7 +92,7 @@ final class NativeLongevityTests: XCTestCase {
         for _ in 0..<4 { guard !median.exists else { break }; app.swipeDown() }
         XCTAssertTrue(median.exists, "The group estimate stays with a hidden count.")
 
-        app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()
+        restartShell(app, launch + ["-native-test-no-animation"])
         openLongevity(in: app)
         XCTAssertTrue(element("native.longevity.median", in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(
@@ -161,6 +161,43 @@ final class NativeLongevityTests: XCTestCase {
         XCTAssertTrue(text("Adapted data", in: app).exists)
         XCTAssertTrue(element("native.longevity.terms", in: app).label.contains("CC BY 3.0 IGO"))
         attach("Life table attribution in About", app: app)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let pay = app.buttons["native.settings.about.averagePay"]
+        lifeReveal(pay, in: app, inSheet: true)
+        pay.tap()
+        let credit = element("native.settings.about.averagePay.text", in: app)
+        XCTAssertTrue(credit.waitForExistence(timeout: shellTimeout), "About must credit the average pay sources.")
+        XCTAssertTrue(credit.label.contains("DSD_EARNINGS@AV_AN_WAGE") && credit.label.contains("Geostat"))
+        attach("Average pay attribution in About", app: app)
+    }
+
+    func testTheFormShowsTheAveragePayOfTheSelectedCountry() {
+        let app = launchShell(arguments())
+        openLongevity(in: app)
+        let pay = element("native.longevity.averagePay", in: app)
+        let missing = element("native.longevity.averagePay.unavailable", in: app)
+        lifeReveal(app.buttons["native.longevity.save"], in: app, inSheet: true)
+        XCTAssertFalse(pay.exists || missing.exists, "A form with no country has no average pay.")
+        for (country, label, value, source) in [
+            ("GB", "Average pay a year", "£46,511", "OECD, 2025. Full-time work, before tax."),
+            ("GE", "Average pay a month", "GEL\u{a0}2,165", "Geostat, 2025. All employees."),
+        ] {
+            lifeCountry(country, in: app)
+            let footer = element("native.longevity.averagePay.source", in: app)
+            lifeReveal(footer, in: app, inSheet: true)
+            XCTAssertTrue(pay.label.contains(label) && pay.label.contains(value), pay.label)
+            XCTAssertEqual(footer.label, source)
+            attach("Average pay of \(country)", app: app)
+            let card = app.buttons["native.longevity.country"]
+            for _ in 0..<4 { guard !(card.exists && card.isHittable) else { break }; app.swipeDown() }
+            XCTAssertFalse(
+                element("native.longevity.median", in: app).exists, "A selection must not change the profile.")
+        }
+        lifeCountry("CY", in: app)
+        lifeReveal(missing, in: app, inSheet: true)
+        XCTAssertTrue(missing.label.contains("No approved data covers this country"), missing.label)
+        XCTAssertFalse(pay.exists, "A country with no row has no value.")
+        attach("Average pay of a country with no data", app: app)
     }
 
     private func assertNoShare(under time: XCUIElement, in app: XCUIApplication, _ message: String) {
@@ -266,7 +303,7 @@ final class NativeLongevityTests: XCTestCase {
         for _ in 0..<6 { app.swipeUp() }
         XCTAssertFalse(block.exists, "A hidden block leaves Overview.")
 
-        app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()
+        restartShell(app, launch + ["-native-test-no-animation"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         for _ in 0..<6 { app.swipeUp() }
         XCTAssertFalse(block.exists, "The app must not add the block again after the person hides it.")
@@ -388,6 +425,9 @@ final class NativeLongevityTests: XCTestCase {
         XCTAssertTrue(count.waitForExistence(timeout: shellTimeout))
         try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
         attach("Life-time estimate in Russian at the largest text size", app: app)
+        lifeReveal(element("native.longevity.averagePay.source", in: app), in: app, inSheet: true)
+        try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
+        attach("Average pay in Russian at the largest text size", app: app)
     }
 }
 
@@ -490,7 +530,7 @@ extension NativeLongevityTests {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openLongevity(in: app)
         XCTAssertFalse(element("native.longevity.median", in: app).exists, "Skip saves no profile.")
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.scrollViews["native.setup.page"].exists, "The setup asks once.")
         let time = app.buttons["shell.unitSwitch.time"]
@@ -524,6 +564,7 @@ extension NativeLongevityTests {
         XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout), "A selection must return to the question.")
         XCTAssertTrue(row.label.contains("Georgia"))
         XCTAssertFalse(reason.exists, "A selection must remove the message.")
+        XCTAssertFalse(text("Average pay", in: app).exists, "The setup has no average pay.")
         next.tap()
         let birth = element("native.setup.birth", in: app)
         XCTAssertTrue(birth.waitForExistence(timeout: shellTimeout))

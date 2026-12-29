@@ -51,7 +51,7 @@ struct MacEntryForm: View {
                 guard let money else { return }
                 Task { await save(money) }
             }
-            .buttonStyle(.borderedProminent)
+            .macPrimaryAction()
             .keyboardShortcut(.defaultAction)
             .accessibilityIdentifier("saveEntry")
             .disabled(hidden || !ledger.canSave || money == nil || name.isEmpty)

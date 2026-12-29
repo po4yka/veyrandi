@@ -29,6 +29,7 @@ the decisions here. Each entry names the file that holds the code.
 - Personal facts stay on the device. A source request names only its series and area. (`Sources/VeyrandiApplication/Statistics/NativeStatisticsPreferences.swift`)
 - Turning a source off drops its table. Saved facts stay and read as old. (`Sources/VeyrandiApplication/Statistics/NativeStatisticsPreferences.swift`)
 - No rate converts the income, so a source in another currency has no fact. (`Sources/VeyrandiApplication/Statistics/NativeStatisticsPreferences.swift`)
+- The average pay is a bundled table, because a request for one area would send the country of the profile. OECD values are for a year and Geostat values are for a month, so the source sets the period (owner decision 2026-12-25). (`Sources/VeyrandiApplication/Statistics/NativeAveragePay.swift`)
 
 ### VeyrandiIntegrations: Exact numbers
 

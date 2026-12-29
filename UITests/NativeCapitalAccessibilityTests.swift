@@ -9,7 +9,7 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Cash", opening: "500"), store: store[1], ShellLaunch.english)
         await createAsset(in: app)
-        app.terminate(); app.launchArguments = russianLargest + store; app.launch()
+        restartShell(app, russianLargest + store)
         selectShellRoot(.capital, in: app)
         try audit("Capital", in: app)
 

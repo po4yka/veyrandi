@@ -187,6 +187,7 @@
                     } label: {
                         Text.shell("Remove cost")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.cost.remove")
                 }
                 .confirmationDialog(Text.shell("Remove cost"), isPresented: $removing) {

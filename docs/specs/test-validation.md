@@ -1578,10 +1578,9 @@ response deadline.
 
 ### Requirement: Visible native search geometry
 
-The largest-text search audit SHALL distinguish a compact native large title
-that scrolls out of view from a visible title next to a sidebar control. In
-sidebar navigation it SHALL require the complete title inside the window and
-clear of the sidebar control.
+The largest-text search audit SHALL require the complete native title inside the
+window, below the top edge of its navigation bar, and clear of the search field.
+In sidebar navigation the title SHALL also be clear of the sidebar control.
 
 #### Scenario: Sidebar search after scrolling
 
@@ -1591,19 +1590,19 @@ clear of the sidebar control.
 
 ### Requirement: Compact native search geometry and the audited window
 
-In compact tab navigation it SHALL verify the native title's scroll collapse
-instead of requiring an offscreen AX title to fit the window. Both presentations
-SHALL retain the exact query, a complete visible search field, and exactly one
+The audit SHALL set each keyboard state itself: closed after Return, then open
+after a tap on the field. In each state it SHALL examine the title after a short
+drag and after a long drag. Both presentations SHALL retain the exact query, a complete visible search field, and exactly one
 complete reachable native Close action. Its geometry and capture SHALL use the
 app window being audited; an inactive display capture SHALL NOT serve as layout
 evidence.
 
 #### Scenario: Compact search after scrolling
 
-- **WHEN** the user enters a query and scrolls results on a compact phone
-- **THEN** the audit accepts the large title only when its frame has collapsed above the native navigation bar
+- **WHEN** the audit enters a query with no result and drags the results on a compact phone, with the keyboard closed and then open
+- **THEN** the audit fails if the title rests above the top edge of the native navigation bar
 - **AND** the complete search field and one Close remain inside the window
-- **AND** the exact query and keyboard remain available until Close is tapped
+- **AND** the exact query remains, and the open keyboard stays available until Close is tapped
 
 ### Requirement: Exact native build validation
 

@@ -45,7 +45,7 @@
                     step(range, by: 1, symbol: "chevron.forward", label: "Next month", identifier: "next")
                 }
                 .buttonStyle(.plain)
-                .background(Capsule().fill(Color.accentColor.opacity(0.14)))
+                .background(Capsule().fill(.tint.opacity(0.14)))
             }
         }
 
@@ -86,7 +86,7 @@
             }
             .buttonStyle(.plain)
             .frame(minHeight: 44)
-            .background(Capsule().fill(Color.accentColor.opacity(0.14)))
+            .background(Capsule().fill(.tint.opacity(0.14)))
         }
     }
 

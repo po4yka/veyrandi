@@ -87,11 +87,11 @@ public enum LumenMood: Hashable, Sendable {
     public func limits(_ colorScheme: ColorScheme) -> [Double] {
         switch (self, colorScheme) {
         case (.surplus, .dark): [0.33, 0.45, 0.53]
-        case (.surplus, _): [0.61, 0.32, 0.44]
+        case (.surplus, _): [0.54, 0.32, 0.44]
         case (.deficit, .dark): [0.32, 0.40, 0.53]
-        case (.deficit, _): [0.63, 0.32, 0.46]
+        case (.deficit, _): [0.48, 0.27, 0.39]
         case (.neutral, .dark): [0.45, 0.53, 0.40]
-        case (.neutral, _): [0.32, 0.44, 0.52]
+        case (.neutral, _): [0.31, 0.44, 0.47]
         case (.life, .dark): [0.49, 0.49, 0.38]
         case (.life, _): [0.23, 0.26, 0.55]
         }

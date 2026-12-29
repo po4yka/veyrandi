@@ -46,9 +46,7 @@ final class NativeEntryDefaultPrivacyTests: XCTestCase {
     }
 
     private func assertDefaultAfterRelaunch(_ app: XCUIApplication, arguments: [String]) {
-        app.terminate()
-        app.launchArguments = arguments
-        app.launch()
+        restartShell(app, arguments)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))

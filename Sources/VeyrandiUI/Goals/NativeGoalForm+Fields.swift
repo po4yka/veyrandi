@@ -103,7 +103,7 @@
                         selectedCurrency.fixedSize(horizontal: false, vertical: true)
                         Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
                     }
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(.tint)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

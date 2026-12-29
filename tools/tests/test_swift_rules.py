@@ -442,6 +442,12 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
                       "VStack(spacing: 0) { }\n.padding(.horizontal, 20)\nHStack(spacing: 12) { }\n.padding(3)\n"),
     "literal-text-color": ("Sources/VeyrandiUI/A.swift", "Text(t).foregroundStyle(.white)\n",
                            "Text(t).foregroundStyle(.secondary)\n"),
+    "docked-action-bar": ("Sources/VeyrandiUI/A.swift",
+                          "form.safeAreaBar(edge: .bottom) { save }\n"
+                          "form.safeAreaBar(edge: .bottom, spacing: 0) { save }\n"
+                          "safeAreaBar(edge: VerticalEdge.bottom) { save }\n",
+                          "form.lumenDock { save }\n"
+                          "form.safeAreaBar(edge: .top, spacing: 0) { title }\n"),
     "placeholder-ink": ("Sources/VeyrandiUI/A.swift",
                         'TextField("Name", text: $t)\n'
                         'TextField(text: $t) { Text.shell("Name (short") }\n'
@@ -462,6 +468,11 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
     "tap-gesture": ("Sources/VeyrandiUI/A.swift", "row.onTapGesture { open() }\n", "Button(action: open) { row }\n"),
     "ad-hoc-formatter": ("Sources/VeyrandiUI/A.swift", "let f = DateFormatter()\nlet s = String(format: \"%d\", n)\n",
                          "let s = date.formatted(.dateTime)\n"),
+    "locale-digits": ("Sources/VeyrandiUI/A.swift",
+                      "Text(verbatim: String(day.date.day))\nText(String(count))\n"
+                      "Text(\n    verbatim: String(format: \"%02d\", hour))\n",
+                      "Text(count, format: .number)\nText(verbatim: String(localized: \"Today\"))\n"
+                      "Text(verbatim: name)\nlet key = String(count)\n"),
     "locale-current": ("Widgets/A.swift", "let l = Locale.current\n", "@Environment(\\.locale) var locale\n"),
     "color-picker": ("Sources/VeyrandiUI/A.swift", "ColorPicker(\"Color\", selection: $c)\n",
                      "CategoryColorPicker(selection: $c)\n"),
@@ -517,7 +528,7 @@ class ProjectRuleTests(unittest.TestCase):
     def test_each_form_of_a_bad_sample_fires(self):
         for rule, lines in (("swiftdata-cloud-sync", [1, 2]), ("pasteboard-local-only", [1, 2]),
                             ("console-log", [1, 2, 3]), ("core-codable", [1, 2, 3]), ("ai-sparkle-symbol", [1, 2]),
-                            ("directional-symbol", [1, 2]), ("debug-only-file", [1]), ("placeholder-ink", [1, 2, 3]),
+                            ("directional-symbol", [1, 2]), ("locale-digits", [1, 2, 3]), ("debug-only-file", [1]), ("placeholder-ink", [1, 2, 3]),
                             ("real-clock", [1, 2, 3, 4, 5, 6, 7, 8])):
             path, bad, _ = SAMPLES[rule]
             with self.subTest(rule=rule):
