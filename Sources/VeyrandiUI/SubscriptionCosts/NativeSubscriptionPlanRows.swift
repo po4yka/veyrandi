@@ -32,11 +32,30 @@
                 : plan.rows
             ForEach(rows) { row in
                 NavigationLink(value: scope.route(to: row.subscriptionID)) {
-                    NativeSubscriptionPlanRowView(
-                        row: row, name: hidden ? numbers.subscription(row.subscriptionID, locale: locale) : row.name,
-                        complete: plan.isComplete, period: period, today: today)
+                    NativeSubscriptionMarkedRow(id: row.subscriptionID) {
+                        NativeSubscriptionPlanRowView(
+                            row: row,
+                            name: hidden ? numbers.subscription(row.subscriptionID, locale: locale) : row.name,
+                            complete: plan.isComplete, period: period, today: today)
+                    }
                 }
                 .accessibilityIdentifier("native.chart.subscriptionPlan.row.\(row.subscriptionID.rawValue.uuidString)")
+            }
+        }
+    }
+
+    struct NativeSubscriptionMarkedRow<Content: View>: View {
+        let id: EntityID<Subscription>
+        @ViewBuilder let content: Content
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        var body: some View {
+            HStack(spacing: 12) {
+                if !textSize.isAccessibilitySize {
+                    NativeEntityMark(identity: .subscription(id, in: ledger?.book))
+                }
+                content
             }
         }
     }
@@ -149,18 +168,20 @@
             let numbers = NativePlanNumbers(hidden ? ledger?.book?.planning : nil)
             ForEach(rows) { row in
                 NavigationLink(value: scope.route(to: row.subscriptionID)) {
-                    layout {
-                        VStack(alignment: .leading, spacing: 2) {
-                            if hidden {
-                                Text(verbatim: numbers.subscription(row.subscriptionID, locale: locale))
-                            } else {
-                                Text(verbatim: row.name)
+                    NativeSubscriptionMarkedRow(id: row.subscriptionID) {
+                        layout {
+                            VStack(alignment: .leading, spacing: 2) {
+                                if hidden {
+                                    Text(verbatim: numbers.subscription(row.subscriptionID, locale: locale))
+                                } else {
+                                    Text(verbatim: row.name)
+                                }
+                                Text(verbatim: NativeSubscriptionPlanText(locale: locale).charges(row.chargeCount))
+                                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                             }
-                            Text(verbatim: NativeSubscriptionPlanText(locale: locale).charges(row.chargeCount))
-                                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                            if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
+                            if !hidden { NativeSubscriptionCostAmount(money: row.total, today: today) }
                         }
-                        if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
-                        if !hidden { NativeSubscriptionCostAmount(money: row.total, today: today) }
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -183,14 +204,16 @@
             ForEach(month.charges) { charge in
                 let isOff = excluded.contains(charge.subscriptionID)
                 NavigationLink(value: scope.route(to: charge.subscriptionID)) {
-                    layout {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: charge.name)
-                            Text(verbatim: NativeSubscriptionPlanText(locale: locale).day(charge.date))
-                                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                    NativeSubscriptionMarkedRow(id: charge.subscriptionID) {
+                        layout {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: charge.name)
+                                Text(verbatim: NativeSubscriptionPlanText(locale: locale).day(charge.date))
+                                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                            }
+                            if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
+                            NativeSubscriptionCostAmount(money: charge.amount, today: today).strikethrough(isOff)
                         }
-                        if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
-                        NativeSubscriptionCostAmount(money: charge.amount, today: today).strikethrough(isOff)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(isOff ? Text.shell("What if") : Text(verbatim: ""))

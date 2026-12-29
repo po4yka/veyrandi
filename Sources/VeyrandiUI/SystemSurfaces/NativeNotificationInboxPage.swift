@@ -49,13 +49,13 @@
             case .due: Image("tab-planning", bundle: .presentation)
             case .budget: Image(systemName: "exclamationmark.circle")
             case .logging: Image(systemName: "square.and.pencil")
-            case .purchase: Image(systemName: "bag")
+            case .purchase: Image("scale", bundle: .presentation)
             }
         }
 
         var body: some View {
             HStack(alignment: .top, spacing: 12) {
-                symbol
+                symbol.symbolRenderingMode(.monochrome)
                     .font(Font.allo(.subheadline, weight: .medium))
                     .foregroundStyle(Lumen.secondaryInk)
                     .frame(width: 32, height: 32)

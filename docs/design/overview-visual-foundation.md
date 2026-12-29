@@ -240,7 +240,8 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   covers its page, Reduce Motion is off, Low Power Mode is off, and the
   thermal state is below serious (`LumenLoopGate`). The page gives the cover
   to the loop and to the light from one probe, so the two stop and start
-  together. `LumenLoop` holds its time.
+  together. A full-screen cover, such as Settings, stops them in the same way
+  as a sheet. `LumenLoop` holds its time.
   `LumenHeroClock` gives a hero its loop time at 30 frames each second. The
   time does not jump after a stop or after a change of speed.
   **Owner decision (2026-12-01):** a page has one clock (`LumenClock`). The

@@ -22,6 +22,11 @@ struct MacDebtForm: View {
     private var book: LedgerBook { review.edit.source.ledger }
 
     var body: some View {
+        MacCapitalForm(
+            review: review, complete: draft != nil, prepare: { if let draft { prepare(draft) } }, fields: { fields })
+    }
+
+    @ViewBuilder private var fields: some View {
         Group {
             if let input = Binding($draft) {
                 Group {
@@ -41,10 +46,7 @@ struct MacDebtForm: View {
                         }
                     }
                 }.disabled(review.ready)
-                if !review.ready {
-                    Button("Review changes") { prepare(input.wrappedValue) }
-                        .disabled(review.stale || !review.ledger.canSave)
-                } else {
+                if review.ready {
                     Text("Saving the debt does not move money between accounts.")
                 }
             } else if !review.invalid {

@@ -12,10 +12,13 @@ struct MacDebtPayoff: View {
     @State private var horizon = "120"
     @State private var strategy = RetainedDebtPayoffStrategy.avalanche
     @State private var preview: NativeDebtPayoffPrepared?
-    @State private var problem: Text?
     @State private var initialized = false
 
     var body: some View {
+        MacCapitalForm(review: review, complete: !budget.isEmpty, prepare: prepare) { fields }
+    }
+
+    @ViewBuilder private var fields: some View {
         if review.ready, let preview {
             MacPayoffSchedule(payoff: preview.payoff, book: review.edit.source.ledger)
             LabeledContent("Account balances") { Text("Unchanged") }
@@ -32,10 +35,6 @@ struct MacDebtPayoff: View {
                     Text("Smallest balance first").tag(RetainedDebtPayoffStrategy.snowball)
                     Text("Explicit priority").tag(RetainedDebtPayoffStrategy.priority)
                 }
-                if let problem { problem.foregroundStyle(Lumen.overspend) }
-                Button("Review changes") { prepare() }
-                    .disabled(review.stale || budget.isEmpty)
-                    .accessibilityIdentifier("reviewPayoff")
             }.onAppear { fill() }
         }
     }
@@ -56,22 +55,23 @@ struct MacDebtPayoff: View {
 
     private func prepare() {
         let now = Date()
-        problem = nil
+        review.refuse(nil)
         let currency = plan.debt.definition.principal.currency
         if let found = MacFormIssue.amount(
             budget, in: Text("Monthly repayment budget"), currency: currency, locale: locale)
         {
-            problem = found; return
+            review.refuse(found); return
         }
         guard let amount = LocalizedMoneyInput.money(budget, currency: currency, locale: locale) else { return }
         guard let months = Int(horizon.trimmingCharacters(in: .whitespaces)),
             (1...NativeDebtPayoffDates.maximumMonths).contains(months)
         else {
-            problem = Text("Enter a whole number from 1 to \(NativeDebtPayoffDates.maximumMonths) in Months ahead.")
+            review.refuse(
+                Text("Enter a whole number from 1 to \(NativeDebtPayoffDates.maximumMonths) in Months ahead."))
             return
         }
         guard let first = MacFinancialDateText.localDay(start) else {
-            problem = Text("Choose a date in First payment date."); return
+            review.refuse(Text("Choose a date in First payment date.")); return
         }
         do {
             let result = try NativeDebtPayoffPreparation.prepare(
@@ -83,11 +83,11 @@ struct MacDebtPayoff: View {
             review.prepare(at: now) { _, _ in result.command }
         } catch {
             switch error as? NativeDebtPayoffRefusal {
-            case .nothingToPlan: problem = Text("There is no open debt to simulate.")
-            case .startNotAfterToday: problem = Text("Choose a later date in First payment date.")
-            case .budgetBelowMinimums: problem = Text("The budget is below the minimum payment.")
-            case .balanceDoesNotDecrease: problem = Text("These payments do not reduce the balance.")
-            case .unavailable, nil: problem = MacFormIssue.failure(error)
+            case .nothingToPlan: review.refuse(Text("There is no open debt to simulate."))
+            case .startNotAfterToday: review.refuse(Text("Choose a later date in First payment date."))
+            case .budgetBelowMinimums: review.refuse(Text("The budget is below the minimum payment."))
+            case .balanceDoesNotDecrease: review.refuse(Text("These payments do not reduce the balance."))
+            case .unavailable, nil: review.refuse(MacFormIssue.failure(error))
             }
         }
     }

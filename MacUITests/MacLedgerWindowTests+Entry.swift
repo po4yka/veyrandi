@@ -22,7 +22,12 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("88.00"), balance.valueDescription)
 
-        window.staticTexts["Transactions"].firstMatch.click()
+        app.typeKey("f", modifierFlags: .command)
+        let search = window.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 6))
+        XCTAssertTrue(window.checkBoxes["allDates"].waitForExistence(timeout: 6))
+        typeDigits("12", in: app)
+        XCTAssertEqual(search.value as? String, "12")
         let record = window.staticTexts["739"].firstMatch
         XCTAssertTrue(record.waitForExistence(timeout: 6))
         record.click()
@@ -83,8 +88,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         addDollarAccount(in: window)
-        window.staticTexts["Planning"].firstMatch.click()
-        openPlanSection("Budgets", in: app)
+        openPlanning("Budgets", in: window)
         window.buttons["newPlan"].click()
         let name = window.textFields["planName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -125,7 +129,7 @@ extension MacLedgerWindowTests {
         amount.click()
         amount.typeText("20")
         window.buttons["saveEntry"].click()
-        window.staticTexts["Transactions"].firstMatch.click()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 6))
         XCTAssertTrue(window.staticTexts["202"].firstMatch.waitForExistence(timeout: 6))
     }
 

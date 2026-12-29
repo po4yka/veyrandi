@@ -135,17 +135,20 @@ struct MacTripEditor: View {
                     }
                 }
             }
-            TextField("Name", text: $member)
-            Button("Add person") {
-                guard
-                    let next = NativeTripSharing.ifValid(
-                        members: sharing.members + [member],
-                        payers: sharing.payers, settlements: sharing.settlements)
-                else { issue = Text("Enter a different name in Name."); return }
-                member = ""
-                sharing = next
-            }.disabled(member.isEmpty)
+            TextField("Name", text: $member).onSubmit(addPerson)
+            Button("Add person", action: addPerson).disabled(member.isEmpty)
         }.formStyle(.grouped)
+    }
+
+    private func addPerson() {
+        guard !member.isEmpty else { return }
+        guard
+            let next = NativeTripSharing.ifValid(
+                members: sharing.members + [member],
+                payers: sharing.payers, settlements: sharing.settlements)
+        else { issue = Text("Enter a different name in Name."); return }
+        member = ""
+        sharing = next
     }
 
     private var categories: some View {

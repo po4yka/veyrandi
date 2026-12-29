@@ -29,12 +29,15 @@ struct MacDebtChange: View {
     @State private var rate = ""
     @State private var reason = ""
     @State private var projection: DebtSettlementChangeProjection?
-    @State private var issue: LocalizedStringKey?
 
     private var currency: Currency { plan.debt.definition.principal.currency }
     private var hasReason: Bool { !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
+        MacCapitalForm(review: review, complete: canReview, prepare: prepare) { fields }
+    }
+
+    @ViewBuilder private var fields: some View {
         Section(action.title) {
             Text(verbatim: plan.debt.definition.name).font(Font.allo(.body, weight: .medium))
             Text(verbatim: currency.code)
@@ -80,9 +83,6 @@ struct MacDebtChange: View {
             } else {
                 unchanged
             }
-        } else {
-            if let issue { Text(issue) }
-            Button("Review changes", action: prepare).disabled(!canReview)
         }
     }
 
@@ -115,13 +115,13 @@ struct MacDebtChange: View {
 
     private func prepare() {
         let now = Date()
-        issue = nil
+        review.refuse(nil)
         projection = nil
         do {
             let command = try makeCommand(now)
             review.prepare(at: now) { _, _ in command }
         } catch {
-            issue =
+            let issue: LocalizedStringKey =
                 switch error as? DomainValidationError {
                 case .some(.debtBasisSettled): "Choose a date after the last repayment or waived amount."
                 case .some(.debtWaiverExceedsOutstanding): "Enter amounts no larger than what is left to repay."
@@ -133,6 +133,7 @@ struct MacDebtChange: View {
                 case .some(.precisionLoss): "Use fewer decimal places in the amounts."
                 default: "The change could not be prepared. Reopen the editor and try again."
                 }
+            review.refuse(Text(issue))
         }
     }
 

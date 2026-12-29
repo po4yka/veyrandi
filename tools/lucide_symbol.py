@@ -308,13 +308,20 @@ def path_data(loops):
 
 def layers(svg, thread):
     """(layer name, path data) from back to front."""
-    body, strip = fields(elements(svg), thread)
-    if strip is None:
+    if not thread:
+        body, _ = fields(elements(svg), thread)
         return [("primary", path_data(outline(body)))]
+    body, strip = thread_outlines(svg)
+    return [("primary", path_data(body)), ("secondary", path_data(strip))]
+
+
+def thread_outlines(svg):
+    """The loops of the body of the glass thread, and the loops of its strip of light."""
+    body, strip = fields(elements(svg), True)
     # The strip overlaps the edge of the body, so that one ink shows no seam. The hole in the body sets its width.
     dark = [min(b, -s) for b, s in zip(body, strip, strict=True)]
     light = [min(b, s + 0.16) if s > -9 else -9.0 for b, s in zip(body, strip, strict=True)]
-    return [("primary", path_data(outline(dark))), ("secondary", path_data(outline(light)))]
+    return outline(dark), outline(light)
 
 
 def template(svg, name, thread=False):

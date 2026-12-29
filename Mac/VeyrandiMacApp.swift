@@ -161,6 +161,7 @@ struct MacBookCommands: Commands {
             Button(title("Hide book")) { hidden = true }
                 .keyboardShortcut("l", modifiers: [.command, .shift]).disabled(hidden)
         }
+        CommandGroup(replacing: .help) {}
     }
 }
 

@@ -165,6 +165,7 @@ struct LedgerWireSubscription: Codable {
 
 struct LedgerWireSubscriptionProfile: Codable {
     let kind: String
+    let service: String?
     let paymentAccount: LedgerWireReference?
     let category: LedgerWireReference?
     struct Usage: Codable {
@@ -186,6 +187,7 @@ struct LedgerWireSubscriptionProfile: Codable {
             .init(day: .init($0.day), previousEnd: .init($0.previousEnd), reversible: $0.reversible)
         }
         kind = value.kind.rawValue
+        service = value.service
         paymentAccount = value.paymentAccount.map(LedgerWireReference.init)
         category = value.category.map(LedgerWireReference.init)
         website = value.website?.absoluteString
@@ -214,8 +216,8 @@ struct LedgerWireSubscriptionProfile: Codable {
             reminder = .daysBefore(days)
         }
         return try .init(
-            kind: kind, paymentAccount: paymentAccount?.value(), category: category?.value(), website: url,
-            usage: usage, reminder: reminder,
+            kind: kind, service: service, paymentAccount: paymentAccount?.value(), category: category?.value(),
+            website: url, usage: usage, reminder: reminder,
             cancellation: try cancellation.map {
                 try SubscriptionCancellation(
                     day: $0.day.value(), previousEnd: $0.previousEnd.value(), reversible: $0.reversible)

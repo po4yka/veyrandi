@@ -196,9 +196,11 @@
                     ink.opacity(NativeChartStyle.outlineOpacity), lineWidth: NativeChartStyle.ruleWidth)
                 Circle().fill(ink).opacity(state == .chosen ? 1 : 0)
                 if 2 * disc.radius * scale >= lettered {
-                    Text(verbatim: disc.initial).font(Font.allo(.caption2, weight: .medium))
-                        .lineLimit(1).fixedSize().foregroundStyle(.background)
-                        .opacity(state == .chosen ? 1 : 0)
+                    NativeSubscriptionLetter(
+                        id: disc.subscriptionID, letter: disc.initial, disc: min(diameter, 1.4 * lettered)
+                    )
+                    .font(Font.allo(.caption2, weight: .medium)).foregroundStyle(.background)
+                    .opacity(state == .chosen ? 1 : 0)
                 }
             }
             .frame(width: diameter, height: diameter)

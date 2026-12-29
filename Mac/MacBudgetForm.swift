@@ -39,12 +39,9 @@ struct MacBudgetForm: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            form
-            Divider()
-            actions.padding()
-        }
-        .onAppear { if !draft.budget.loaded { load(); draft.budget.loaded = true } }
+        form
+            .macFormBar { actions }
+            .onAppear { if !draft.budget.loaded { load(); draft.budget.loaded = true } }
     }
 
     private var form: some View {

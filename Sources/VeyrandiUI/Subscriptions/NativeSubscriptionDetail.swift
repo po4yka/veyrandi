@@ -30,7 +30,10 @@
                 if let owner {
                     NativeTitleChip(
                         chip: .init(
-                            kind: .subscription(color: hidden ? nil : categoryColor(owner)),
+                            kind: .subscription(
+                                color: hidden ? nil : categoryColor(owner),
+                                service: hidden
+                                    ? nil : owner.subscription.profile.service.flatMap(NativeServiceCatalog.brand)),
                             name: hidden ? Localizer(locale: locale)("Subscription") : owner.subscription.name))
                     if let today = ledger.financialDay(referenceDate) {
                         NativeSubscriptionPageSections(

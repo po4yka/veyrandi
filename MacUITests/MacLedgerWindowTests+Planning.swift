@@ -6,8 +6,7 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        openPlanSection("Life tools", in: app)
+        openPlanning("Life tools", in: window)
         let add = app.buttons["lifeAdd"]
         XCTAssertTrue(add.waitForExistence(timeout: 6))
         add.click()
@@ -39,8 +38,7 @@ extension MacLedgerWindowTests {
         let balance = reopened.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
-        reopened.staticTexts["Planning"].firstMatch.click()
-        openPlanSection("Life tools", in: app)
+        openPlanning("Life tools", in: reopened)
         let row = app.staticTexts["701"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 6))
         row.click()
@@ -53,8 +51,7 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        openPlanSection("Spending plans", in: app)
+        openPlanning("Spending plans", in: window)
         let create = app.menuButtons["newSpendingPlan"]
         XCTAssertTrue(create.waitForExistence(timeout: 8))
         create.click()
@@ -126,8 +123,7 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        openPlanSection("Budgets", in: app)
+        openPlanning("Budgets", in: window)
         window.buttons["newPlan"].click()
         let name = window.textFields["planName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -157,12 +153,13 @@ extension MacLedgerWindowTests {
 
     private func addEnvelope(_ label: String, amount: String, index: Int, in window: XCUIElement) {
         let category = window.textFields["envelopeCategory"]
-        reveal(category, in: window)
+        let form = window.scrollViews.containing(.textField, identifier: "envelopeCategory").firstMatch
+        reveal(category, in: form)
         category.click()
-        category.typeText(label)
-        window.buttons["addEnvelope"].click()
+        category.typeText(label + "\r")
         let limit = window.textFields.matching(identifier: "envelopeLimit").element(boundBy: index)
         XCTAssertTrue(limit.waitForExistence(timeout: 5))
+        reveal(limit, in: form)
         limit.click()
         limit.typeText(amount)
     }
@@ -172,8 +169,7 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        openPlanSection("Goals", in: app)
+        openPlanning("Goals", in: window)
         window.buttons["newPlan"].click()
         let name = window.textFields["planName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -289,7 +285,6 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("95.00"))
     }
-
 }
 
 extension MacLedgerWindowTests {
@@ -373,8 +368,7 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        openPlanSection("Subscriptions", in: app)
+        openPlanning("Subscriptions", in: window)
         window.buttons["newPlan"].click()
         let name = window.textFields["subscriptionName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -420,30 +414,5 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         save.click()
         XCTAssertTrue(save.waitForNonExistence(timeout: 8))
-    }
-
-    func reveal(_ element: XCUIElement, in window: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 6))
-        let column = window.scrollViews.allElementsBoundByIndex.filter {
-            $0.frame.minX <= element.frame.midX && element.frame.midX <= $0.frame.maxX
-        }.min { $0.frame.width < $1.frame.width }
-        guard let form = column else { return }
-        for _ in 0..<10 where !form.frame.insetBy(dx: 0, dy: 8).contains(element.frame) {
-            form.scroll(byDeltaX: 0, deltaY: element.frame.midY > form.frame.midY ? -120 : 120)
-        }
-    }
-
-    func openPlanSection(_ name: String, in app: XCUIApplication) {
-        let window = app.windows.firstMatch
-        let segment = window.radioGroups["planKind"].radioButtons[name]
-        let menu = window.popUpButtons["planKind"]
-        XCTAssertTrue(segment.waitForExistence(timeout: 6) || menu.exists, name)
-        if segment.exists {
-            segment.click()
-        } else {
-            menu.click()
-            menu.menuItems[name].firstMatch.click()
-        }
-        XCTAssertFalse(app.sheets.firstMatch.exists)
     }
 }

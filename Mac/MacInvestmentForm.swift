@@ -23,6 +23,10 @@ struct MacInvestmentForm: View {
     private var read: FinancialEngineRead { review.edit.source }
 
     var body: some View {
+        MacCapitalForm(review: review, prepare: { review.prepare(checking: issue, prepare) }, fields: { fields })
+    }
+
+    @ViewBuilder private var fields: some View {
         Group {
             switch review.edit.action {
             case .investment:
@@ -57,10 +61,6 @@ struct MacInvestmentForm: View {
             default: EmptyView()
             }
         }.disabled(review.ready).onAppear { if !loaded { load() } }
-        if !review.ready {
-            Button("Review changes") { review.prepare(prepare) }
-                .disabled(review.stale || !review.ledger.canSave)
-        }
     }
 
     @ViewBuilder private var identity: some View {
@@ -109,6 +109,24 @@ struct MacInvestmentForm: View {
         }
     }
 
+    private var issue: Text? {
+        let today = review.edit.today
+        switch review.edit.action {
+        case .investment:
+            return MacFormIssue.name(name) ?? MacCapitalIssue.currency(currency)
+                ?? MacCapitalIssue.future(date, cutoff: today)
+                ?? MacCapitalIssue.number(quantity, in: Text("Position quantity"), places: precision, locale: locale)
+                ?? MacCapitalIssue.percent(ownership, in: Text("Ownership percent"), locale: locale)
+                ?? MacCapitalIssue.number(cost, in: Text("Cost basis (optional)"), locale: locale, optional: true)
+        case .metadata:
+            return MacFormIssue.name(name) ?? MacCapitalIssue.days(freshness, in: Text("Freshness, days"))
+        case .price:
+            return MacCapitalIssue.currency(currency) ?? MacCapitalIssue.future(date, cutoff: today)
+                ?? MacCapitalIssue.number(cost, in: Text("Unit price"), locale: locale)
+        default: return nil
+        }
+    }
+
     private func prepare(_ device: UUID, _ now: Date) throws -> LedgerCommand {
         guard let day = MacFinancialDateText.localDay(date) else { throw DomainValidationError.invalidValue("date") }
         switch review.edit.action {
@@ -128,12 +146,14 @@ struct MacInvestmentForm: View {
                     quantity, maximumFractionDigits: precision, localeIdentifier: locale.identifier),
                 ownershipPercent: NativeLocalizedDecimalInput.parse(
                     ownership, maximumFractionDigits: 126, localeIdentifier: locale.identifier),
-                cost: cost.isEmpty ? nil : money())
+                cost: cost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : money())
             return try NativeInvestmentPreparation.prepare(
                 input, opening: opening, read: read, deviceID: device, at: now
             ).command
         case .metadata(let asset):
-            guard let days = Int(freshness) else { throw DomainValidationError.invalidValue("freshness") }
+            guard let days = Int(freshness.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+                throw DomainValidationError.invalidValue("freshness")
+            }
             var input = NativeInvestmentMetadataInput(source: asset)
             input.name = name
             input.symbol = symbol

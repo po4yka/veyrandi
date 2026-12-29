@@ -274,6 +274,7 @@
         let points: [NativeTrendPoint]
         let title: String
         let locale: Locale
+        var emptyIsHidden = true
 
         func makeChartDescriptor() -> AXChartDescriptor {
             let valued = points.filter { $0.value != nil }
@@ -305,7 +306,7 @@
             }
             return AXChartDescriptor(
                 title: title,
-                summary: valued.isEmpty ? Localizer(locale: locale)("Amounts are hidden") : nil,
+                summary: valued.isEmpty && emptyIsHidden ? Localizer(locale: locale)("Amounts are hidden") : nil,
                 xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: series)
         }
     }

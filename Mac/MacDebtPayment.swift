@@ -21,6 +21,20 @@ struct MacDebtPayment: View {
     }
 
     var body: some View {
+        MacCapitalForm(
+            review: review, complete: !needsConsent, prepare: { prepare(confirmed: false) },
+            fields: { fields })
+    }
+
+    @ViewBuilder private var fields: some View {
+        if let preview, review.ready || needsConsent {
+            MacDebtPaymentFacts(prepared: preview, book: book, account: account)
+        }
+        if needsConsent {
+            Button("Confirm overpayment credit") { prepare(confirmed: true) }
+                .disabled(review.stale || !review.ledger.canSave)
+            Button("Edit") { preview = nil }
+        }
         Section("Record repayment") {
             Text(verbatim: plan.debt.definition.name).font(Font.allo(.body, weight: .medium))
             Text(plan.debt.definition.direction == .owed ? LocalizedStringKey("Money I owe") : "Owed to me")
@@ -31,17 +45,6 @@ struct MacDebtPayment: View {
             TextField("Interest", text: $interest)
             TextField("Fee", text: $fees)
         }.disabled(review.ready || needsConsent)
-        if let preview, review.ready || needsConsent {
-            MacDebtPaymentFacts(prepared: preview, book: book, account: account)
-        }
-        if needsConsent {
-            Button("Confirm overpayment credit") { prepare(confirmed: true) }
-                .disabled(review.stale || !review.ledger.canSave)
-            Button("Edit") { preview = nil }
-        } else if !review.ready {
-            Button("Review changes") { prepare(confirmed: false) }
-                .disabled(review.stale || !review.ledger.canSave)
-        }
     }
 
     private var accounts: some View {

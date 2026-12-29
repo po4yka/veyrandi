@@ -15,7 +15,8 @@ that custom icon animations are implemented or tested.
 | Widget blocks | Veyrandi surface symbols | The header of each other widget, the Budget widget on the Lock Screen, the trip cover, and the trip Live Activity |
 | Actions | SF Symbols | Toolbars, menus, search, Add, Edit, Delete, and other commands |
 | Categories and contexts | Lucide | Category identity, category breakdowns, trips, and other life contexts |
-| Settings rows | Veyrandi settings symbols, and `tag`, `wallet`, `arrow-left-right`, `gift` of the category set | The rows of the Settings root and of Setup guides on iPhone and iPad |
+| Subscription services | Veyrandi service marks | A subscription of a known service in the rows, the calendar, the subscription page, Transactions, and the choice of a service |
+| Page rows | Veyrandi settings symbols and row symbols, and the category symbol of the same object, such as `tag`, `wallet`, `book`, or `scale` | On iPhone and iPad: the rows of the Settings root, Setup guides, Connections, Personal facts, batch edit, and What's new, and the link rows of Planning |
 
 Keep native navigation and control behavior. A category picker can show a Lucide
 category image; its command and selection controls still use the native symbol
@@ -73,6 +74,7 @@ The category glyphs and the tab symbols are in
 | `tab-overview`, `tab-transactions`, `tab-planning`, `tab-capital`, `tab-analytics`, `tab-review` | Veyrandi drawings in [`docs/design/tab-symbols`](design/tab-symbols) | Filled outlines by `tools/lucide_symbol.py` |
 | `surface-*` | Veyrandi drawings in [`docs/design/surface-symbols`](design/surface-symbols) | Filled outlines by `tools/lucide_symbol.py` |
 | `settings-*` | Veyrandi drawings in [`docs/design/settings-symbols`](design/settings-symbols) | Drawn as a glass thread by `tools/lucide_symbol.py --thread` |
+| `row-*` | Veyrandi drawings in [`docs/design/row-symbols`](design/row-symbols) | Drawn as a glass thread by `tools/lucide_symbol.py --thread` |
 
 Each result is an SF Symbols template v4.0 at scale 3.6, centered on the cap height, with one outline for the
 Ultralight, Regular, and Black variants. To add a category glyph, fetch the SVG at the recorded revision, run
@@ -80,8 +82,8 @@ Ultralight, Regular, and Black variants. To add a category glyph, fetch the SVG 
 `name.symbolset`, and check it with `xcrun actool`. For a tab symbol, edit its drawing and run the tool without
 `--thread` and with the name `"Veyrandi tab-<destination>"`; a test compares the symbol with the drawing. A widget
 symbol follows the same steps with the name `"Veyrandi surface-<block>"`. For a
-Settings symbol, edit its drawing and run the tool with `--thread` and the name `"Veyrandi settings-<row>"`; a test
-compares these symbols too. A Veyrandi category drawing follows the same steps with the name `"Veyrandi <name>"`.
+Settings symbol, edit its drawing and run the tool with `--thread` and the name `"Veyrandi settings-<row>"`. A row symbol
+follows the same steps with the name `"Veyrandi row-<object>"`. A test compares these symbols too. A Veyrandi category drawing follows the same steps with the name `"Veyrandi <name>"`.
 Use it where the Lucide icon has details that merge at 20 points, or where Lucide has no clear icon for the object.
 The cloud and the globe use the drawings of the Settings rows, so that one object has one drawing. The eye of Hide amounts is a SwiftUI shape, because its lid moves with the state. It has no
 strip of light: the strip would need a new outline for each position of the lid.
@@ -94,6 +96,21 @@ The other symbols show an object and keep one direction.
 One object has one drawing, and one action has one SF Symbol, on each platform. Before you draw or select a symbol,
 look for the object or the action in the app.
 
+### Service marks
+
+A service mark is the Veyrandi drawing of the current official logo of the service: one glass thread, with no color of
+the brand. The drawings are in [`docs/design/service-symbols`](design/service-symbols), on the same 24-unit grid. The
+list of services is `Sources/VeyrandiApplication/Resources/SubscriptionServices.json`, one service in each line. The
+field `mark` names the drawing, and services of one brand can share it.
+
+- To add a mark, draw `docs/design/service-symbols/<name>.svg`, run `python3 tools/service_marks.py --write`, and put
+  `"mark": "<name>"` in the line of the service. A test compares the marks with the drawings and with the list.
+- To replace a logo by the letter, remove `mark` from the line of the service, then remove the drawing if no other
+  service uses it, and run the tool again.
+- A service with no mark shows its first letter in `letter-frame`.
+- Draw from the public page of the service. Do not trace a file and do not add a logo file to the repository. Leave
+  out a holiday decoration.
+
 ### Glass thread
 
 The line of a category glyph is a glass rod. The light comes from the upper left. The body of the rod is the
@@ -102,7 +119,8 @@ stops before the rim, and it goes out where another line is near. A straight lin
 also keeps its strip: the tool turns the light to 10 degrees off that line. A line shorter than 3 units, such as a
 dot, has no strip, because the strip looks like dust there. `symbolRenderingMode(.hierarchical)` shows the
 glass, in one drawing for light and dark appearance. Monochrome rendering shows a plain line. Use the glass only in
-`NativeEntityMark` and `SettingsGlyph`, at 20 to 28 points; at a smaller size the strip is thinner than a pixel.
+`NativeEntityMark`, `NativeServiceGlyph`, and `SettingsGlyph`, at 20 to 28 points; at a smaller size the strip is thinner than a pixel. The map of
+Connections, the life line of Personal facts, and the inbox draw the same symbols smaller, with a plain line.
 
 ## Native animation and interactive response
 

@@ -133,12 +133,17 @@ struct MacLimitFields: View {
             }
         }
         HStack {
-            TextField("New category", text: $category).labelsHidden().accessibilityIdentifier("envelopeCategory")
-            Button("Add", systemImage: "plus") {
-                limits.envelopes.append(.init(input: .init(categoryID: .init(), newCategoryName: category)))
-                category = ""
-            }.disabled(category.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .accessibilityIdentifier("addEnvelope")
+            TextField("New category", text: $category).labelsHidden().onSubmit(add)
+                .accessibilityIdentifier("envelopeCategory")
+            Button("Add", systemImage: "plus", action: add).disabled(blank).accessibilityIdentifier("addEnvelope")
         }
+    }
+
+    private var blank: Bool { category.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private func add() {
+        guard !blank else { return }
+        limits.envelopes.append(.init(input: .init(categoryID: .init(), newCategoryName: category)))
+        category = ""
     }
 }

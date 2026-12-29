@@ -39,6 +39,7 @@ public struct SubscriptionCancellation: Hashable, Sendable {
 
 public struct SubscriptionProfile: Hashable, Sendable {
     public let kind: SubscriptionKind
+    public let service: String?
     public let paymentAccount: ScopedReference<Account>?
     public let category: ScopedReference<Category>?
     public let website: URL?
@@ -48,10 +49,13 @@ public struct SubscriptionProfile: Hashable, Sendable {
     public var cancelOn: FinancialDate? { cancellation?.day }
 
     public init(
-        kind: SubscriptionKind = .other, paymentAccount: ScopedReference<Account>? = nil,
+        kind: SubscriptionKind = .other, service: String? = nil, paymentAccount: ScopedReference<Account>? = nil,
         category: ScopedReference<Category>? = nil, website: URL? = nil, usage: SubscriptionUsageAnswer? = nil,
         reminder: SubscriptionReminder = .standard, cancellation: SubscriptionCancellation? = nil
     ) throws {
+        if let service, service.wholeMatch(of: /[a-z0-9-]{1,64}/) == nil {
+            throw DomainValidationError.invalidValue("subscription service")
+        }
         if let website {
             guard website.scheme?.lowercased() == "https", website.host?.isEmpty == false,
                 website.absoluteString.count <= 2_000
@@ -61,6 +65,7 @@ public struct SubscriptionProfile: Hashable, Sendable {
             throw DomainValidationError.outOfRange("subscription reminder")
         }
         self.kind = kind
+        self.service = service
         self.paymentAccount = paymentAccount
         self.category = category
         self.website = website
@@ -80,7 +85,7 @@ public struct SubscriptionProfile: Hashable, Sendable {
         reminder: SubscriptionReminder? = nil, cancellation: SubscriptionCancellation?? = nil
     ) throws -> Self {
         try .init(
-            kind: kind ?? self.kind, paymentAccount: paymentAccount, category: category,
+            kind: kind ?? self.kind, service: service, paymentAccount: paymentAccount, category: category,
             website: website ?? self.website, usage: usage ?? self.usage, reminder: reminder ?? self.reminder,
             cancellation: cancellation ?? self.cancellation)
     }
@@ -89,8 +94,8 @@ public struct SubscriptionProfile: Hashable, Sendable {
         paymentAccount: ScopedReference<Account>?, category: ScopedReference<Category>?
     ) throws -> Self {
         try .init(
-            kind: kind, paymentAccount: paymentAccount, category: category, website: website, usage: usage,
-            reminder: reminder, cancellation: cancellation)
+            kind: kind, service: service, paymentAccount: paymentAccount, category: category, website: website,
+            usage: usage, reminder: reminder, cancellation: cancellation)
     }
 
     public static func website(from text: String) throws -> URL? {

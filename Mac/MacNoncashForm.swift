@@ -18,6 +18,11 @@ struct MacNoncashForm: View {
     private var book: LedgerBook { review.edit.source.ledger }
 
     var body: some View {
+        MacCapitalForm(
+            review: review, complete: draft != nil, prepare: { if let draft { prepare(draft) } }, fields: { fields })
+    }
+
+    @ViewBuilder private var fields: some View {
         Group {
             if let input = Binding($draft) {
                 Group {
@@ -49,10 +54,6 @@ struct MacNoncashForm: View {
                         }
                     }
                 }.disabled(review.ready)
-                if !review.ready {
-                    Button("Review changes") { prepare(input.wrappedValue) }
-                        .disabled(review.stale || !review.ledger.canSave)
-                }
             } else if !review.invalid {
                 ProgressView().onAppear { load() }
             }
@@ -86,12 +87,27 @@ struct MacNoncashForm: View {
         freshness = String(input.freshnessDays)
     }
 
+    private func issue(_ entered: NativeNoncashInput) -> Text? {
+        let valuation: Text? =
+            appraise
+            ? MacCapitalIssue.currency(currency) ?? MacCapitalIssue.future(dated, cutoff: review.edit.today)
+                ?? currency.flatMap { found in
+                    MacFormIssue.amount(
+                        amount, in: Text("Valuation"), currency: found, locale: locale, allowsZero: true)
+                }
+            : nil
+        return MacFormIssue.name(entered.name)
+            ?? MacCapitalIssue.percent(ownership, in: Text("Ownership percent"), places: 4, locale: locale)
+            ?? MacCapitalIssue.days(freshness, in: Text("Freshness, days")) ?? valuation
+    }
+
     private func prepare(_ entered: NativeNoncashInput) {
-        review.prepare { device, now in
+        review.prepare(checking: issue(entered)) { device, now in
             let percent = try NativeLocalizedDecimalInput.parse(
                 ownership, maximumFractionDigits: 4, localeIdentifier: locale.identifier)
             guard let fraction = NativePercentFraction.value(percent: percent), fraction.isPositive, fraction <= .one,
-                let days = Int(freshness), let day = MacFinancialDateText.localDay(dated)
+                let days = Int(freshness.trimmingCharacters(in: .whitespacesAndNewlines)),
+                let day = MacFinancialDateText.localDay(dated)
             else { throw DomainValidationError.invalidValue("valuation") }
             var input = entered
             input.ownership = fraction
@@ -115,22 +131,23 @@ struct MacNoncashArchive: View {
     @State private var date = Date()
 
     var body: some View {
-        Section("Archive") {
-            Text(verbatim: item.definition.name)
-            DatePicker("Archive date", selection: $date, displayedComponents: .date).disabled(review.ready)
-            if !review.ready {
-                Button("Review changes") {
-                    review.prepare { device, now in
-                        guard let day = MacFinancialDateText.localDay(date) else {
-                            throw DomainValidationError.invalidValue("date")
-                        }
-                        return try NativeNoncashArchivePreparation.prepare(
-                            position: item.id, on: day, cutoff: review.edit.today,
-                            read: review.edit.source, deviceID: device, operationID: UUID(), at: now
-                        ).command
-                    }
-                }.disabled(review.stale || !review.ledger.canSave)
+        MacCapitalForm(review: review, prepare: prepare) {
+            Section("Archive") {
+                Text(verbatim: item.definition.name)
+                DatePicker("Archive date", selection: $date, displayedComponents: .date).disabled(review.ready)
             }
+        }
+    }
+
+    private func prepare() {
+        review.prepare { device, now in
+            guard let day = MacFinancialDateText.localDay(date) else {
+                throw DomainValidationError.invalidValue("date")
+            }
+            return try NativeNoncashArchivePreparation.prepare(
+                position: item.id, on: day, cutoff: review.edit.today,
+                read: review.edit.source, deviceID: device, operationID: UUID(), at: now
+            ).command
         }
     }
 }

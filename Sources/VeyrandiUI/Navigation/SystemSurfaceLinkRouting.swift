@@ -42,7 +42,7 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
     private static func root(of link: SystemSurfaceLink) -> RootDestination {
         switch link {
         case .overview, .add, .trip: .overview
-        case .planning, .upcoming, .budget, .subscription, .purchaseWait, .purchaseReview, .shoppingList,
+        case .planning, .upcoming, .budget, .goal, .subscription, .purchaseWait, .purchaseReview, .shoppingList,
             .weekendWindow:
             .planning
         case .capital, .accounts, .account: .capital
@@ -55,6 +55,7 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
         case .overview, .planning, .capital, .accounts, .add, .upcoming: nil
         case .budget(let space, let id): .budget(root: .planning, spaceID: space, budgetID: id)
         case .account(let space, let id): .accountUnit(root: .capital, spaceID: space, unitID: id)
+        case .goal(let space, let id): .goal(root: .planning, spaceID: space, goalID: id)
         case .trip(let space, let id): .overview(spaceID: space, .trip(tripID: id))
         case .record(let space, let id): .transactionEvent(root: .transactions, spaceID: space, eventID: id)
         case .subscription(let space, let id): .subscription(root: .planning, spaceID: space, ownerID: id)
@@ -81,9 +82,9 @@ extension SystemSurfaceLink {
         case .overview(let space, _): space
         case .planning(let space), .upcoming(let space), .capital(let space), .accounts(let space):
             space
-        case .budget(let space, _), .account(let space, _), .trip(let space, _), .record(let space, _),
-            .subscription(let space, _), .purchaseWait(let space, _), .purchaseReview(let space, _),
-            .weekendWindow(let space, _):
+        case .budget(let space, _), .account(let space, _), .goal(let space, _), .trip(let space, _),
+            .record(let space, _), .subscription(let space, _), .purchaseWait(let space, _),
+            .purchaseReview(let space, _), .weekendWindow(let space, _):
             space
         case .shoppingList(let space, _): space
         case .add(let space): space
@@ -123,7 +124,9 @@ extension ShellState {
 
     private static func root(of route: ShellRoute) -> RootDestination {
         switch route {
-        case .budget(let root, _, _), .accountUnit(let root, _, _), .transactionEvent(let root, _, _): root
+        case .budget(let root, _, _), .accountUnit(let root, _, _), .transactionEvent(let root, _, _),
+            .goal(let root, _, _):
+            root
         default: .overview
         }
     }
@@ -134,6 +137,7 @@ extension ShellState {
         case .account(_, let id): book.units.contains { $0.id.rawValue == id && $0.metadata.state.isActive }
         case .budget(_, let id):
             book.planning.budgets.contains { $0.budget.id.rawValue == id && $0.budget.metadata.state.isActive }
+        case .goal(_, let id): book.planning.goals.contains { $0.id.rawValue == id && $0.metadata.state.isActive }
         default: true
         }
     }

@@ -144,7 +144,7 @@ Corrections of 2026-11-22 to earlier entries of this log. The entries above stay
 The owner answered the last four open rows of section 15.
 
 - The aurora loop also runs on a pushed page, as on a root (section 10; the [Lumen foundation](overview-visual-foundation.md)). Not built.
-- While a sheet is open, the light of the page below stays visible and its loop stops. It continues from the same frame when the sheet closes (sections 9 and 10). Not built.
+- While a sheet is open, the light of the page below stays visible and its loop stops. It continues from the same frame when the sheet closes (sections 9 and 10).
 - With Reduce Motion, the light of the old page cross-fades to the light of the new page with no movement, in the reduced duration (section 10). Not built.
 - "Recently" for the category chips is the last 90 days. Categories with an equal count are in order of their names; with no record in the period, the order is by name (section 6; `docs/product-decisions.md`).
 - The owner asked for the glass marker of the reference images on line charts. A selected value on the net worth chart, and on each trend line that takes a selection, shows a small round marker of floating glass on the line, with a solid dot in the tint and a dotted guide down to the baseline (sections 5 and 10). From the decision of 2026-10-17, these stay: the 36 pt magnifier of the Over time columns while the finger is down, the readout as the source of truth, the fast duration, and no lens with Reduce Motion. A column has no line for the marker to sit on, so Over time keeps the magnifier. Built.
@@ -594,6 +594,14 @@ screens. But make them stunning and interesting", and accepted the flow of the t
 ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
 the full-screen life-time form of 2026-12-22.
 
+Owner decision (2026-12-24): the owner asked for a richer Categories area that matches the rest of the app and does
+not look like a default screen. One category has its own page in place of a list of records. The page answers how much,
+when, how this compares with the usual level, and what made up the total. Its lead is the gather mark, which a person
+can touch ([section 5](spec/05-cash-flow-and-chart-language.md),
+[requirement](../specs/native-charts.md), [calculation](../specs/calculation-foundation.md)). The owner did not select
+the form. A comparison of two native sketches on the example book selected it. The owner approved the look on
+2026-12-25.
+
 ## 2026-12-25
 
 Owner decision (2026-12-25): the currency page of the first setup takes three parts of a second currency step that was
@@ -614,6 +622,18 @@ icons; the bus stays a side view. One object has one drawing, and one action has
 Add sheet and of the menus keep SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [section 16](spec/16-widgets.md), [iconography](../iconography.md)).
 
+The same approval covers the rows of Planning, Connections, Personal facts, batch edit, and What's new: each row has a
+glass thread in the label color, in place of a gray system symbol. A new object has a drawing in `row-symbols/`; an
+object that is also a category uses the category drawing, so the setup guides are the book and purchases and access is the
+shopping bag. The map of Connections and the life line of Personal facts show the drawings of the rows below them. The page
+Shortcuts and Siri keeps SF Symbols, because its rows are App Intents.
+
+Owner decision (2026-12-25): the mark of a subscription is the Veyrandi drawing of the current official logo of its
+service, and about 300 services get a drawing. The owner saw the app screens with four forms of the mark and answered:
+"use our interpretation (in our design) of the current official logos of the services". A service with no drawing keeps
+its letter ([section 2](spec/02-native-foundation-and-identity.md#icon-roles), [iconography](../iconography.md#service-marks),
+[ADR 0052](../adr/0052-subscriptions.md)).
+
 Owner decision (2026-12-25): the ink and clay palette. The owner found the accent color too generic, not clean, and too
 far from the style of iOS 27, and refused a first set of brighter colors as too acid. The owner selected the pigment
 direction, asked for a check of the corrections in the app, and then said "Вносить сейчас". The decision has these parts:
@@ -630,6 +650,13 @@ direction, asked for a check of the corrections in the app, and then said "Вн�
   capsule.
 
 The names of the four palettes stay.
+
+Owner decision (2026-12-25): the Mac Settings window has seven native tabs: General, Space, Currencies, Notifications,
+iCloud sync, Backup, and Connections. The Settings window uses "space", as iPhone does
+([section 17](spec/17-mac.md#settings)).
+
+Owner decision (2026-12-25): in the first account form of the Mac, an empty opening balance counts as 0. The field
+shows 0 as its example ([section 17](spec/17-mac.md)).
 
 ## 2026-12-26
 

@@ -26,10 +26,8 @@ extension MacLedgerWindowTests {
         createAccount(in: app.windows.firstMatch)
         XCTAssertTrue(app.staticTexts["accountBalance"].firstMatch.waitForExistence(timeout: 8))
         app.typeKey(",", modifierFlags: .command)
-        let settings = app.buttons["displaySettings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 6))
-        settings.click()
         let theme = app.popUpButtons["macTheme"]
+        XCTAssertTrue(theme.waitForExistence(timeout: 6))
         let palette = app.popUpButtons["macPalette"]
         let week = app.popUpButtons["macWeekStart"]
         choose("Dark", in: theme)
@@ -42,9 +40,9 @@ extension MacLedgerWindowTests {
         app.activate()
         XCTAssertTrue(app.staticTexts["accountBalance"].firstMatch.waitForExistence(timeout: 8))
         app.typeKey(",", modifierFlags: .command)
-        XCTAssertTrue(settings.waitForExistence(timeout: 6))
-        settings.click()
         XCTAssertTrue(week.waitForExistence(timeout: 6))
+        XCTAssertTrue(theme.wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        XCTAssertTrue(week.wait(for: \.isEnabled, toEqual: true, timeout: 6))
         XCTAssertEqual(theme.value as? String, "Dark")
         XCTAssertEqual(palette.value as? String, "Sage")
         XCTAssertEqual(week.value as? String, "Monday")
@@ -54,8 +52,17 @@ extension MacLedgerWindowTests {
         let app = launchBook()
         let window = app.windows.firstMatch
         createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.buttons["customizeOverview"].click()
+        let blocks = app.menuButtons["Add blocks"].firstMatch
+        XCTAssertTrue(blocks.waitForExistence(timeout: 6))
+        XCTAssertTrue(blocks.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        blocks.click()
+        app.menuItems["Insight"].firstMatch.click()
+        app.sheets.buttons["Save"].click()
+        XCTAssertTrue(blocks.waitForNonExistence(timeout: 6))
         let edit = window.buttons["editWorkEquivalent"]
-        XCTAssertTrue(edit.waitForExistence(timeout: 10))
+        reveal(edit, in: window.scrollViews.containing(.button, identifier: "editWorkEquivalent").firstMatch)
         edit.click()
         let form = app.sheets.firstMatch
         let values = [("workName", "471"), ("workPrice", "120"), ("workPay", "200"), ("workPaidHours", "10")]
@@ -68,7 +75,7 @@ extension MacLedgerWindowTests {
         let preview = form.staticTexts["workHours"]
         XCTAssertTrue(preview.waitForExistence(timeout: 5))
         XCTAssertEqual(preview.valueDescription, "6")
-        form.buttons["Save"].click()
+        app.typeKey(.return, modifierFlags: [])
         XCTAssertTrue(form.waitForNonExistence(timeout: 6))
         let hours = window.staticTexts["workHours"]
         XCTAssertTrue(hours.waitForExistence(timeout: 6))
@@ -319,5 +326,39 @@ extension MacLedgerWindowTests {
         window.staticTexts["Overview"].firstMatch.click()
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
+    }
+
+    func testSyncPanelOnLocalBuild() {
+        let app = launchBook()
+        let window = app.windows.firstMatch
+        checkLocalSyncPanel(in: window, app: app)
+        createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 6))
+    }
+
+    private func checkLocalSyncPanel(in window: XCUIElement, app: XCUIApplication) {
+        let sync = window.buttons["iCloud sync"]
+        XCTAssertTrue(sync.waitForExistence(timeout: 12))
+        sync.click()
+        let settings = app.windows.containing(
+            .staticText, identifier: "This build needs an iCloud provisioning profile to sync."
+        ).firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 6))
+        XCTAssertTrue(
+            settings.staticTexts["This build needs an iCloud provisioning profile to sync."].waitForExistence(
+                timeout: 5))
+        XCTAssertFalse(settings.buttons["Turn on iCloud sync"].exists)
+        XCTAssertTrue(settings.descendants(matching: .any)["syncState"].exists)
+        let panel = XCTAttachment(screenshot: settings.screenshot())
+        panel.name = "Mac sync without a provisioning profile"
+        panel.lifetime = .keepAlways
+        add(panel)
+        settings.toolbars.buttons["Backup"].click()
+        let backup = app.buttons["macBackup"]
+        XCTAssertTrue(backup.waitForExistence(timeout: 10))
+        XCTAssertTrue(backup.isEnabled)
+        app.menuBars.menuBarItems["File"].click()
+        app.menuItems["Close"].click()
+        XCTAssertTrue(settings.waitForNonExistence(timeout: 5))
     }
 }

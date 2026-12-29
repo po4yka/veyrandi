@@ -27,6 +27,15 @@ struct MacCatalog: View {
             case .rule: "Rules"
             }
         }
+        var empty: LocalizedStringKey {
+            switch self {
+            case .template: "No templates"
+            case .category: "No categories"
+            case .tag: "No tags"
+            case .payee: "No payees"
+            case .rule: "No rules"
+            }
+        }
     }
 
     struct Item: Identifiable {
@@ -35,6 +44,7 @@ struct MacCatalog: View {
         let archived: Bool
         let route: NativeCatalogEditorRoute?
         let rule: ClassificationRule?
+        var category: VeyrandiCore.Category?
     }
 
     private struct Editing: Identifiable {
@@ -80,12 +90,25 @@ struct MacCatalog: View {
 
     private func collection(_ read: FinancialEngineRead) -> some View {
         VStack(alignment: .leading) {
-            Table(items(read.ledger).sorted(using: sort), selection: $selection, sortOrder: $sort) {
-                TableColumn("Name", value: \.name)
+            let rows = items(read.ledger)
+            Table(rows.sorted(using: sort), selection: $selection, sortOrder: $sort) {
+                TableColumn("Name", value: \.name) { item in
+                    if let category = item.category {
+                        Label {
+                            Text(verbatim: item.name)
+                        } icon: {
+                            Image(category.icon.rawValue, bundle: .presentation)
+                                .foregroundStyle(Lumen.category(category.color))
+                        }
+                    } else {
+                        Text(verbatim: item.name)
+                    }
+                }
                 TableColumn("Status") { item in
                     Text(item.archived ? LocalizedStringKey("Archived") : "Active")
                 }.width(90)
             }.alternatingRowBackgrounds(.disabled)
+                .overlay { if rows.isEmpty { ContentUnavailableView(kind.empty, systemImage: "tray") } }
             Button("Create", systemImage: "plus") {
                 editing = Editing(source: read, item: newItem())
             }.disabled(!ledger.canSave)
@@ -111,6 +134,11 @@ struct MacCatalog: View {
             if kind == .template, use != nil { recent(read.ledger) }
             if failed { Text("Could not open the draft. Try again.") }
         }.formStyle(.grouped).frame(minWidth: 300)
+            .overlay {
+                if selection == nil, !(kind == .template && use != nil) {
+                    Text("Select an item, or create one.").foregroundStyle(.secondary)
+                }
+            }
     }
 
     @ViewBuilder private func recent(_ book: LedgerBook) -> some View {
@@ -160,15 +188,21 @@ struct MacCatalog: View {
             }
         return Item(id: UUID(), name: "", archived: false, route: route, rule: nil)
     }
+}
 
-    private func items(_ book: LedgerBook) -> [Item] {
+extension MacCatalog {
+    fileprivate func items(_ book: LedgerBook) -> [Item] {
         let catalog = book.catalog
         func row(_ id: UUID, _ name: String, _ route: NativeCatalogEditorRoute) -> Item {
             .init(id: id, name: name, archived: route.metadata?.state == .archived, route: route, rule: nil)
         }
         switch kind {
         case .category:
-            return catalog.categories.map { row($0.id.rawValue, $0.name, .init(category: $0, locale: locale)) }
+            return catalog.categories.map { category in
+                var item = row(category.id.rawValue, category.name, .init(category: category, locale: locale))
+                item.category = category
+                return item
+            }
         case .tag: return catalog.tags.map { row($0.id.rawValue, $0.name, .init(tag: $0, locale: locale)) }
         case .payee:
             return catalog.counterparties.map { row($0.id.rawValue, $0.name, .init(counterparty: $0, locale: locale)) }

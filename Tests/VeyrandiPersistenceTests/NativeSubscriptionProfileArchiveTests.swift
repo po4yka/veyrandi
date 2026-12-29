@@ -13,7 +13,7 @@ struct NativeSubscriptionProfileArchiveTests {
             .applying(fixture.command("card", [.account(card)]), at: fixture.instant).book
         let owner = try NativeSubscriptionOwnerTests().annual(fixture)
         let profile = try SubscriptionProfile(
-            kind: .video, paymentAccount: .init(spaceID: fixture.space, id: card.id),
+            kind: .video, service: "netflix", paymentAccount: .init(spaceID: fixture.space, id: card.id),
             website: SubscriptionProfile.website(from: "example.com/plan"),
             usage: .init(inUse: false, day: fixture.day), reminder: .daysBefore(3))
         let profiled = try NativeSubscriptionEditing.profile(owner, profile: profile, at: fixture.instant)
@@ -30,6 +30,7 @@ struct NativeSubscriptionProfileArchiveTests {
         let restoredProfile = try #require(restored.book.planning.subscriptions.first?.subscription.profile)
         #expect(restoredProfile.paymentAccount?.id == restoredCard.id)
         #expect(restoredProfile.website == profile.website)
+        #expect(restoredProfile.service == "netflix")
         #expect(restoredProfile.reminder == .daysBefore(3))
     }
 }

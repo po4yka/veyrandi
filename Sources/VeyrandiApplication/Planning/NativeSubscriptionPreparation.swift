@@ -161,7 +161,7 @@ public enum NativeSubscriptionPreparation {
             case .daysBefore(let days): String(days)
             }
         return [
-            value.kind.rawValue, value.paymentAccount?.id.rawValue.uuidString ?? "",
+            value.kind.rawValue, value.service ?? "", value.paymentAccount?.id.rawValue.uuidString ?? "",
             value.category?.id.rawValue.uuidString ?? "",
             value.website?.absoluteString ?? "",
             value.usage.map { "\($0.inUse) \(day($0.day))" } ?? "", reminder,

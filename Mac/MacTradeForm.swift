@@ -27,6 +27,12 @@ struct MacTradeForm: View {
     }
 
     var body: some View {
+        MacCapitalForm(
+            review: review, complete: account != nil, prepare: { review.prepare(checking: issue, prepare) },
+            fields: { fields })
+    }
+
+    @ViewBuilder private var fields: some View {
         Section {
             Text(verbatim: asset.asset.definition.name)
             accounts
@@ -53,10 +59,7 @@ struct MacTradeForm: View {
                 Text("Selected lot quantities must match the trade quantity.")
             }.disabled(review.ready)
         }
-        if !review.ready {
-            Button("Review changes") { review.prepare(prepare) }
-                .disabled(review.stale || !review.ledger.canSave || account == nil)
-        } else if let projection {
+        if review.ready, let projection {
             MacTradeImpact(
                 book: read.ledger, before: projection.before, after: projection.after,
                 prior: projection.beforeBalances, balances: projection.balances)
@@ -77,6 +80,23 @@ struct MacTradeForm: View {
                     .tag(Optional(ScopedReference(spaceID: book.spaceID, id: unit.id)))
             }
         }
+    }
+
+    private var issue: Text? {
+        let places = asset.asset.definition.quantityPrecision
+        return MacCapitalIssue.future(date, cutoff: review.edit.today)
+            ?? MacCapitalIssue.number(quantity, in: Text("Quantity"), places: places, locale: locale)
+            ?? MacFormIssue.amount(gross, in: Text("Gross amount"), currency: currency, locale: locale)
+            ?? (fee.isEmpty
+                ? nil : MacFormIssue.amount(fee, in: Text("Fee"), currency: currency, locale: locale, allowsZero: true))
+            ?? inventory.lazy.compactMap { lot in
+                lots[lot.lot.id].flatMap { text in
+                    text.isEmpty
+                        ? nil
+                        : MacCapitalIssue.number(
+                            text, in: Text("Selected lot quantity"), places: places, locale: locale)
+                }
+            }.first
     }
 
     private func prepare(_ device: UUID, _ now: Date) throws -> LedgerCommand {
@@ -116,29 +136,33 @@ struct MacReverseTrade: View {
     @State private var projection: InvestmentReversalProjection?
 
     var body: some View {
+        MacCapitalForm(
+            review: review, complete: !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, prepare: prepare
+        ) { fields }
+    }
+
+    @ViewBuilder private var fields: some View {
         Section("Reverse trade") {
             Text(verbatim: asset.asset.definition.name)
             MacTradeSummary(trade: trade)
             TextField("Reason", text: $reason, axis: .vertical).disabled(review.ready)
         }
-        if !review.ready {
-            Button("Review changes") {
-                review.prepare { device, now in
-                    let prepared = try NativeInvestmentReversalPreparation.prepare(
-                        position: source.position.id, trade: trade.id,
-                        reason: reason, read: review.edit.source, deviceID: device, operationID: UUID(), at: now,
-                        cutoff: review.edit.today,
-                        timeZoneIdentifier: TimeZone.current.identifier)
-                    projection = prepared.projection
-                    return prepared.command
-                }
-            }.disabled(
-                review.stale || !review.ledger.canSave || reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            )
-        } else if let projection {
+        if review.ready, let projection {
             MacTradeImpact(
                 book: review.edit.source.ledger, before: projection.before, after: projection.after,
                 prior: projection.beforeBalances, balances: projection.balances)
+        }
+    }
+
+    private func prepare() {
+        review.prepare { device, now in
+            let prepared = try NativeInvestmentReversalPreparation.prepare(
+                position: source.position.id, trade: trade.id,
+                reason: reason, read: review.edit.source, deviceID: device, operationID: UUID(), at: now,
+                cutoff: review.edit.today,
+                timeZoneIdentifier: TimeZone.current.identifier)
+            projection = prepared.projection
+            return prepared.command
         }
     }
 }

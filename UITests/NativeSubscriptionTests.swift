@@ -102,6 +102,26 @@ final class NativeSubscriptionTests: XCTestCase {
         revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("380.00"))
     }
+    func testServiceFoundByNameFillsTheFormWithoutAPrice() {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Subscription cash", opening: "500"), ShellLaunch.english)
+        shellTabButton(.planning, in: app).tap()
+        let create = revealRootMoreItem("native.subscription.new", in: app)
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout)); search.tap(); search.typeText("netflix")
+        let service = app.buttons["native.subscription.brand.netflix"]
+        XCTAssertTrue(service.waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Service search")
+        service.tap()
+        let name = app.textFields["native.subscription.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(name.value as? String, "Netflix")
+        let amount = app.textFields["native.subscription.amount"]
+        revealInEditor(amount, in: app)
+        XCTAssertEqual(amount.value as? String, amount.placeholderValue, "A service suggests no price.")
+        capture(app, name: "Form of a service")
+    }
+
     func testStoredCategoryShowsInDetailsAcrossARelaunch() async throws {
         try await categoryJourney(ShellLaunch.english, years: "Years", done: "Done", name: "EN")
     }

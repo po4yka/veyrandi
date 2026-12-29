@@ -38,30 +38,9 @@ struct NativeFirstLaunchView: View {
                 .environment(\.nativeOverviewReferenceDate, referenceDate)
                 .environment(\.nativeOverviewValuationInstant, valuationInstant)
             } else if failed {
-                ContentUnavailableView {
-                    if example {
-                        Text(
-                            "The example could not be opened. Your data is kept.",
-                            bundle: Bundle.veyrandiUI)
-                    } else {
-                        Text("Your records could not be opened.", bundle: Bundle.veyrandiUI)
-                    }
-                } actions: {
-                    if example {
-                        Button {
-                            Task { await resetExample() }
-                        } label: {
-                            Text("Reset example", bundle: Bundle.veyrandiUI)
-                        }
-                        .accessibilityIdentifier("native.example.reset")
-                    } else {
-                        Button {
-                            Task { await open() }
-                        } label: {
-                            Text("Retry", bundle: Bundle.veyrandiUI)
-                        }
-                    }
-                }
+                NativeOpenFailure(
+                    isExample: example, reset: example ? { Task { await resetExample() } } : nil,
+                    retry: { Task { await open() } }, opening: opening, leavingExample: leavingExample, restore: nil)
             } else {
                 AppShell(state: shell, ledger: nil, opensSetup: !example).allowsHitTesting(false)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
