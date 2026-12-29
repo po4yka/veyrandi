@@ -31,7 +31,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 } else if model.rows.isEmpty {
-                    Text(verbatim: OverviewPresentation.period(model.timeline.current.period, locale: locale))
+                    Text(verbatim: OverviewPresentation.period(model.timeline.period, locale: locale))
                         .font(Font.allo(.subheadline)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                     Text.shell("No spending in this period").foregroundStyle(Lumen.secondaryInk)
                 } else if let sheet {
@@ -46,10 +46,10 @@
         }
 
         private func rows(_ sheet: NativeCategoriesSheet) -> some View {
-            let group = model.group(focus).map { model.groups[$0] }
+            let group = model.group(focus)
             let widest = sheet.rows.compactMap { NativeCategoriesText.change($0, locale: locale)?.shown }
                 .max { $0.count < $1.count }
-            let isChosen = { (index: Int) in group?.members.contains(model.rows[index].categoryID) }
+            let isChosen = { (index: Int) in group.map { model.group($0, holds: model.rows[index]) } }
             return VStack(spacing: 0) {
                 ForEach(Array(model.rows.enumerated()), id: \.element.selectionKey) { index, category in
                     if index > 0 {
@@ -62,7 +62,7 @@
                             percent: sheet.percents.indices.contains(index) ? sheet.percents[index] : nil,
                             isStopped: index >= model.categories.count, day: day, widest: widest,
                             isChosen: isChosen(index),
-                            plateColor: OverviewColors.category(group?.category ?? category)
+                            plateColor: OverviewColors.category(group.map { model.marks[$0] } ?? category)
                         )
                         .accessibilityIdentifier("native.categories.recordLink.\(index)")
                     }

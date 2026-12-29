@@ -146,7 +146,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
     finger. The amount, the comparison, the rows, and the threads show the report as
     of that day. The top line has the round glass marker and the dotted guide of a
     selected value (owner decision 2026-11-23). A release brings back the complete
-    period.
+    period. The hold wins over the back swipe of the page.
   - With no selection, a line below the comparison names the category with the
     largest change and its signed amount, as Overview does. During a selection the
     plot takes the height of that line.

@@ -108,11 +108,11 @@
         @Test("The mark and the day lines cover the counted days, from the first record of a long period")
         func shownDays() async throws {
             let month = try await model()
-            #expect(month.firstDay == 0 && month.shown == month.timeline.current.period)
+            #expect(month.firstDay == 0 && month.shown == month.timeline.period)
             #expect(month.daily(month.categories[0]).count == month.lastDay + 1)
             let year = try await model(range: .year)
-            let first = try #require(year.timeline.current.trails.compactMap(\.days.first?.date).min())
-            #expect(year.shown == (try FinancialDateRange(start: first, end: year.timeline.current.period.end)))
+            let first = try #require(year.timeline.current.sum().days.map(\.date).min())
+            #expect(year.shown == (try FinancialDateRange(start: first, end: year.timeline.period.end)))
             #expect(year.daily(year.categories[0]).count == year.lastDay - year.firstDay + 1)
             #expect(year.day(year.firstDay, movedBy: -1) == year.firstDay)
         }

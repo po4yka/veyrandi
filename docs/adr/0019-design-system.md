@@ -182,6 +182,7 @@ the decisions here. Each entry names the file that holds the code.
 - The mark has no value axis, so its scale can follow what it shows: the total with its earlier line, or the selected category with its own. A small category stays readable, and the amount above the mark gives the size. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
 - The plot covers the counted days only. Days that did not come, and a long time before the first record, have no value to show, and they took up to 80 percent of the plot. A quarter of the counted days is the limit, so an ordinary first day without spending does not move the start. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
 - A cumulative total below zero, after a refund, draws at zero. A category with a negative total has no cloth, because its share has no meaning. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- The hold and drag of the cloth is one UIKit long press, `LumenHold`. A SwiftUI long press before a drag starts only when the finger moves, so the back swipe of the pushed page can take the touch and close the page. (`Sources/VeyrandiUI/CategoriesReport/NativeCategoriesLead.swift`)
 
 ### VeyrandiUI: Reserve
 

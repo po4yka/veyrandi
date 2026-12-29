@@ -12,7 +12,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
-        @GestureState private var dragging = false
         @AccessibilityFocusState private var spoken: Bool
         @Environment(\.layoutDirection) private var direction
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,7 +33,7 @@
             VStack(alignment: .leading, spacing: 16) {
                 if let figure {
                     NativeCategoriesReadout(
-                        model: model, category: group.map { model.groups[$0].category }, figure: figure,
+                        model: model, category: group.map { model.marks[$0] }, figure: figure,
                         largest: hasLargest ? largest ?? (" ", "") : nil, lineHeight: $lineHeight)
                 }
                 if hidden {
@@ -44,13 +43,16 @@
                         mark(cloth).padding(.top, -rise)
                             .animation(reduceMotion ? nil : Motion.settle(Motion.long), value: rise)
                         if !textSize.isAccessibilitySize {
-                            LumenPeriodAxis(period: model.shown, fraction: model.timeline.isInProgress ? 1 : nil)
-                                .padding(.trailing, gutter)
+                            LumenPeriodAxis(
+                                start: NativeFinancialDay.display(model.shown.start),
+                                end: NativeFinancialDay.display(model.shown.end),
+                                fraction: model.timeline.isInProgress ? 1 : nil
+                            )
+                            .padding(.trailing, gutter)
                         }
                     }
                 }
             }
-            .onChange(of: dragging) { if !dragging { restore() } }
             .onChange(of: spoken) { if !spoken { restore() } }
         }
 
@@ -60,7 +62,7 @@
 
         private func mark(_ cloth: LumenCloth) -> some View {
             LumenClothMark(
-                cloth: cloth, colors: model.groups.map { OverviewColors.category($0.category) }, focus: group, day: day
+                cloth: cloth, colors: model.marks.map { OverviewColors.category($0) }, focus: group, day: day
             )
             .overlay { icons(cloth).animation(reduceMotion ? nil : Motion.settle(Motion.long), value: focus) }
             .frame(height: height)
@@ -75,7 +77,13 @@
                 SpatialTapGesture().onEnded { tap in
                     select(touched(tap.location, in: cloth))
                 }
-                .exclusively(before: scrub(cloth))
+            )
+            .gesture(
+                LumenHold {
+                    scrub(to: $0, in: cloth)
+                } ended: {
+                    restore()
+                }
             )
             .nativeScrubHaptic(day)
             .accessibilityElement(children: .ignore)
@@ -83,11 +91,11 @@
             .accessibilityValue(Text(verbatim: speech))
             .accessibilityAction { select(nil) }
             .accessibilityActions {
-                ForEach(model.groups, id: \.key) { item in
+                ForEach(model.marks, id: \.selectionKey) { category in
                     Button {
-                        focus = item.key
+                        focus = category.selectionKey
                     } label: {
-                        Text(verbatim: item.category.displayName(locale))
+                        Text(verbatim: category.displayName(locale))
                     }
                 }
             }
@@ -99,13 +107,13 @@
 
         private var speech: String {
             [
-                group.map { model.groups[$0].category.displayName(locale) },
+                group.map { model.marks[$0].displayName(locale) },
                 figure.map { NativeCategoriesText.summary($0, locale: locale) },
             ].compactMap(\.self).joined(separator: ", ")
         }
 
         private func select(_ index: Int?) {
-            let key = index.map { model.groups[$0].key }
+            let key = index.map { model.marks[$0].selectionKey }
             focus = key == focus ? nil : key
         }
 
@@ -116,10 +124,9 @@
         }
 
         private func touched(_ point: CGPoint, in cloth: LumenCloth) -> Int? {
-            let plot = CGSize(width: width - gutter, height: height)
-            let place = CGPoint(x: fraction(point) * plot.width, y: point.y)
-            guard place.x > plot.width else {
-                return cloth.pose(focus: group).band(at: place, in: plot, count: cloth.count)
+            let place = fraction(point)
+            guard place > 1 else {
+                return cloth.pose(focus: group).band(at: place, level: point.y, height: height, count: cloth.count)
             }
             return centers(cloth).enumerated().min { abs($0.element - point.y) < abs($1.element - point.y) }?.offset
         }
@@ -128,8 +135,8 @@
             GeometryReader { proxy in
                 let centers = centers(cloth)
                 let place = proxy.size.width + 8 + glyph / 2
-                ForEach(Array(model.groups.enumerated()), id: \.element.key) { index, item in
-                    symbol(item.category)
+                ForEach(Array(model.marks.enumerated()), id: \.element.selectionKey) { index, category in
+                    symbol(category)
                         .font(.system(size: glyph)).imageScale(.small)
                         .opacity(group == nil || group == index ? 1 : NativeChartStyle.dimOpacity)
                         .position(x: place, y: centers[index])
@@ -148,16 +155,10 @@
             return (direction == .rightToLeft ? width - point.x : point.x) / (width - gutter)
         }
 
-        private func scrub(_ cloth: LumenCloth) -> some Gesture {
-            LongPressGesture(minimumDuration: 0.25).sequenced(before: DragGesture(minimumDistance: 0))
-                .updating($dragging) { value, state, _ in
-                    if case .second(true, _) = value { state = true }
-                }
-                .onChanged { value in
-                    guard case .second(true, let drag?) = value, width > gutter else { return }
-                    let next = cloth.day(at: fraction(drag.location))
-                    if next != day { day = next }
-                }
+        private func scrub(to point: CGPoint, in cloth: LumenCloth) {
+            guard width > gutter else { return }
+            let next = cloth.day(at: fraction(point))
+            if next != day { day = next }
         }
 
         private func restore() {

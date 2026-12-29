@@ -25,18 +25,18 @@
     }
 
     struct NativeCategoriesModel {
-        struct Group {
+        private struct Group {
             let category: NativeOverviewCategory
             let members: NativeCategoryMembers
             var key: NativeOverviewCategoryKey { category.selectionKey }
         }
 
         let categories: [NativeOverviewCategory]
-        let groups: [Group]
         let timeline: NativeAnalyticsSpendingTimeline
         let cloth: LumenCloth?
         let peak: Double
         let chosenPeriod: FinancialDateRange?
+        private let groups: [Group]
         private let amounts: [NativeOverviewCategoryKey: [Double]]
         private let figures: FigureRenderer
 
@@ -61,11 +61,12 @@
             let groups = grouped.map { Group(category: $0, members: $0.isOther ? rest : [$0.categoryID]) }
             self.groups = groups
 
-            let days = timeline.current.daily(in: figures)
-            let span = timeline.current.period.start.days(to: timeline.current.period.end) + 1
+            let span = timeline.current.span
+            let days = Self.lines(timeline.current, in: figures, over: span)
             let compared = Self.standings([nil], of: timeline, through: nil).first?.earlier
             let earlier =
-                compared?.missingRates.isEmpty == true ? timeline.earlier?.daily(in: figures, over: span) : nil
+                compared?.missingRates.isEmpty == true
+                ? timeline.earlier.flatMap { Self.lines($0, in: figures, over: span) } : nil
             let none = [Double](repeating: 0, count: span)
             amounts = Dictionary(
                 uniqueKeysWithValues: categories.map {
@@ -86,10 +87,11 @@
         var rows: [NativeOverviewCategory] { categories + timeline.stopped }
         var isSingle: Bool { categories.count == 1 }
         var firstDay: Int { cloth?.start ?? 0 }
-        var lastDay: Int { timeline.current.period.start.days(to: timeline.current.period.end) }
+        var lastDay: Int { timeline.current.span - 1 }
+        var marks: [NativeOverviewCategory] { groups.map(\.category) }
 
         var shown: FinancialDateRange {
-            let period = timeline.current.period
+            let period = timeline.period
             do {
                 return try .init(start: period.start.adding(days: firstDay), end: period.end)
             } catch {
@@ -100,6 +102,10 @@
 
         func group(_ key: NativeOverviewCategoryKey?) -> Int? {
             key.flatMap { key in groups.firstIndex { $0.key == key } }
+        }
+
+        func group(_ index: Int, holds category: NativeOverviewCategory) -> Bool {
+            groups[index].members.contains(category.categoryID)
         }
 
         func day(_ day: Int?, movedBy step: Int) -> Int? {
@@ -126,6 +132,15 @@
         func totals(through days: [Int]) -> [NativeCategoriesFigure] {
             let standings = days.flatMap { Self.standings([nil], of: timeline, through: $0) }
             return Self.times(standings, in: figures) ?? standings.map { .init(standing: $0) }
+        }
+
+        private static func lines(
+            _ trails: NativeAnalyticsSpendingTrails, in figures: FigureRenderer, over span: Int
+        ) -> [EntityID<VeyrandiCore.Category>?: [Double]]? {
+            trails.lines(over: span, none: 0) { day in
+                let exact = figures.showsTime ? figures.measure { $0.expense(day.life) }?.expense : day.amount.value
+                return exact.flatMap { OverviewChartGeometry.number($0) }
+            }
         }
 
         private static func standings(
@@ -199,27 +214,6 @@
             days.filter { members.contains($0.key) }.values.reduce(nil) { total, line in
                 total.map { zip($0, line).map(+) } ?? line
             }
-        }
-    }
-
-    extension NativeAnalyticsSpendingTrails {
-        fileprivate func daily(
-            in figures: FigureRenderer, over span: Int = .max
-        ) -> [EntityID<VeyrandiCore.Category>?: [Double]]? {
-            let count = min(span, period.start.days(to: period.end) + 1)
-            var result: [EntityID<VeyrandiCore.Category>?: [Double]] = [:]
-            for trail in trails {
-                var line = [Double](repeating: 0, count: count)
-                for day in trail.days.prefix(while: { period.start.days(to: $0.date) < count }) {
-                    let exact =
-                        figures.showsTime
-                        ? figures.measure { $0.expense(day.life) }?.expense : day.amount.value
-                    guard let exact, let value = OverviewChartGeometry.number(exact) else { return nil }
-                    line[period.start.days(to: day.date)] = value
-                }
-                result[trail.categoryID] = line
-            }
-            return result
         }
     }
 #endif

@@ -1,24 +1,24 @@
 #if os(iOS)
     import SwiftUI
-    import VeyrandiCore
 
     struct LumenPeriodAxis: View {
-        let period: FinancialDateRange
+        let start: Date?
+        let end: Date?
         let fraction: Double?
         @Environment(\.locale) private var locale
 
         var body: some View {
             LumenPeriodAxisLayout(fraction: fraction ?? 1) {
-                date(period.start).opacity(fraction ?? 1 >= 0.3 ? 1 : 0)
+                date(start).opacity(fraction ?? 1 >= 0.3 ? 1 : 0)
                 Text.shell("Today").foregroundStyle(Color.primary).opacity(fraction == nil ? 0 : 1)
-                date(period.end).opacity(fraction ?? 0 <= 0.7 ? 1 : 0)
+                date(end).opacity(fraction ?? 0 <= 0.7 ? 1 : 0)
             }
             .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             .accessibilityHidden(true)
         }
 
-        private func date(_ day: FinancialDate) -> Text {
-            guard let date = NativeFinancialDay.display(day) else { return Text(verbatim: "") }
+        private func date(_ day: Date?) -> Text {
+            guard let date = day else { return Text(verbatim: "") }
             return Text(date, format: .dateTime.day().month().shown(in: locale))
         }
     }

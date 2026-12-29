@@ -1,5 +1,3 @@
-package import CoreFoundation
-
 package struct LumenCloth: Equatable, Sendable {
     package static let slots = 5
     package static let steps = 0...120
@@ -121,13 +119,12 @@ package struct LumenClothPose: Equatable, Sendable {
         Int((min(max(place, 0), 1) * Double(Self.last)).rounded())
     }
 
-    package func band(at point: CGPoint, in size: CGSize, count: Int) -> Int? {
-        guard size.width > 0, size.height > 0 else { return nil }
-        let step = step(at: point.x / size.width)
+    package func band(at place: Double, level: Double, height whole: Double, count: Int) -> Int? {
+        let step = step(at: place)
         let away = (0..<count).filter { light($0) > 0 && height($0, step) > 0 }.map { band in
-            let low = size.height * (1 - base(band, step))
-            let high = low - size.height * height(band, step)
-            return (band: band, distance: max(high - point.y, point.y - low, 0))
+            let low = whole * (1 - base(band, step))
+            let high = low - whole * height(band, step)
+            return (band: band, distance: max(high - level, level - low, 0))
         }
         return away.min { $0.distance < $1.distance }.flatMap { $0.distance <= LumenCloth.reach ? $0.band : nil }
     }

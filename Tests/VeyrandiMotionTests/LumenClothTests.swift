@@ -1,4 +1,3 @@
-import CoreGraphics
 import Testing
 
 @testable import VeyrandiPresentation
@@ -94,13 +93,12 @@ struct LumenClothTests {
     @Test("A touch finds the band under it and an empty area finds none")
     func touch() {
         let pose = cloth.pose()
-        let size = CGSize(width: 400, height: 200)
-        #expect(pose.band(at: CGPoint(x: 399, y: 190), in: size, count: 2) == 0)
-        #expect(pose.band(at: CGPoint(x: 399, y: 50), in: size, count: 2) == 1)
-        #expect(pose.band(at: CGPoint(x: 60, y: 20), in: size, count: 2) == nil)
+        #expect(pose.band(at: 0.9975, level: 190, height: 200, count: 2) == 0)
+        #expect(pose.band(at: 0.9975, level: 50, height: 200, count: 2) == 1)
+        #expect(pose.band(at: 0.15, level: 20, height: 200, count: 2) == nil)
         let chosen = cloth.pose(focus: 1)
-        #expect(chosen.band(at: CGPoint(x: 399, y: 20), in: size, count: 2) == 1)
-        #expect(chosen.band(at: CGPoint(x: 60, y: 190), in: size, count: 2) == nil)
+        #expect(chosen.band(at: 0.9975, level: 20, height: 200, count: 2) == 1)
+        #expect(chosen.band(at: 0.15, level: 190, height: 200, count: 2) == nil)
     }
 
     @Test("The marks at the band ends keep their order and do not meet")

@@ -295,6 +295,22 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(total.wait(for: \.label, toEqual: whole, timeout: shellTimeout), total.label)
     }
 
+    func testAHoldAndDragOnTheClothKeepsThePage() {
+        let app = launchAnalytics()
+        open("native.analytics.report.categories", in: app)
+        let cloth = app.shellElement("native.analytics.categories.cloth")
+        XCTAssertTrue(cloth.waitForExistence(timeout: shellTimeout))
+        let total = app.shellElement("native.analytics.categories.total")
+        let whole = total.label
+        for _ in 0..<3 {
+            cloth.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
+                .press(forDuration: 0.5, thenDragTo: cloth.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)))
+            XCTAssertTrue(cloth.exists, "A hold and a drag do not close the pushed page.")
+        }
+        XCTAssertTrue(
+            total.wait(for: \.label, toEqual: whole, timeout: shellTimeout), "The end of the period returns to today.")
+    }
+
     func testComparePeriodsOpensTheComparisonAndHiddenStateHidesItsFigures() {
         let app = launchAnalytics()
         _ = openShellMoreMenu(root: .analytics, in: app)

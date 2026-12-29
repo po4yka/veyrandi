@@ -107,7 +107,7 @@ struct NativeAnalyticsSpendingTimelineTests {
         var filter = NativeAnalyticsFilter()
         filter.period = try .init(start: day(9, 5), end: day(9, 12))
         let chosen = try timeline(twoMonths(), today: day(9, 22), filter: filter)
-        #expect(chosen.current.period == filter.period && !chosen.isInProgress)
+        #expect(chosen.period == filter.period && !chosen.isInProgress)
         #expect(chosen.earlier == nil)
         #expect(try chosen.standing().current.amount?.value == rational("10"))
     }

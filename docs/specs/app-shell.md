@@ -13,10 +13,10 @@ paths:
   - Sources/VeyrandiUI/Navigation
   - Sources/VeyrandiUI/Sheets
   - Sources/VeyrandiUI/Privacy
-  - Sources/VeyrandiUI/Analytics/NativeCategoriesBreakdown.swift
-  - Sources/VeyrandiUI/Analytics/NativeCategoriesLead.swift
-  - Sources/VeyrandiUI/Analytics/NativeCategoriesModel.swift
-  - Sources/VeyrandiUI/Analytics/NativeCategoriesText.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesBreakdown.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesLead.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesModel.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesText.swift
   - Sources/VeyrandiApplication/Reporting/NativeAnalyticsSpendingTimeline.swift
   - Sources/VeyrandiUI/Calendar/NativePlanningAgendaSection.swift
   - Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift
@@ -1640,6 +1640,7 @@ The Categories report SHALL show the expense of the period, the change from the 
 
 - **WHEN** the person touches and holds the mark, then drags to 13 September
 - **THEN** the readout, the rows, and the percents show 1 to 13 September against 1 to 13 August
+- **AND** the page stays open when the drag goes in the direction of the back swipe
 - **AND** a release shows the complete period again
 
 #### Scenario: Category that stopped

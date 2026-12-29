@@ -57,7 +57,9 @@
                 )
                 .nativeScrubHaptic(selection)
                 if !textSize.isAccessibilitySize, pace.today != nil {
-                    LumenPeriodAxis(period: pace.period, fraction: reserve.fraction)
+                    LumenPeriodAxis(
+                        start: NativeFinancialDay.display(pace.period.start),
+                        end: NativeFinancialDay.display(pace.period.end), fraction: reserve.fraction)
                 }
             }
             .accessibilityElement(children: .ignore)

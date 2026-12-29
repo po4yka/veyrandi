@@ -9,9 +9,9 @@ public struct NativeAnalyticsSpendingDay: Hashable, Sendable {
     public let life: NativeLifeTimeReportParts
 }
 
-public struct NativeAnalyticsSpendingTrail: Hashable, Sendable {
-    public let categoryID: EntityID<VeyrandiCore.Category>?
-    public let days: [NativeAnalyticsSpendingDay]
+struct NativeAnalyticsSpendingTrail: Hashable, Sendable {
+    let categoryID: EntityID<VeyrandiCore.Category>?
+    let days: [NativeAnalyticsSpendingDay]
 }
 
 public struct NativeAnalyticsSpendingSum: Hashable, Sendable {
@@ -29,8 +29,8 @@ public struct NativeAnalyticsSpendingSum: Hashable, Sendable {
 }
 
 public struct NativeAnalyticsSpendingTrails: Hashable, Sendable {
-    public let period: FinancialDateRange
-    public let trails: [NativeAnalyticsSpendingTrail]
+    private let period: FinancialDateRange
+    private let trails: [NativeAnalyticsSpendingTrail]
     private let zero: ExactQuantity
 
     init(report: FinancialReport) throws {
@@ -58,10 +58,34 @@ public struct NativeAnalyticsSpendingTrails: Hashable, Sendable {
             .sorted { ($0.categoryID?.rawValue.uuidString ?? "") < ($1.categoryID?.rawValue.uuidString ?? "") }
     }
 
+    public var span: Int { period.start.days(to: period.end) + 1 }
+
+    func categories(through offset: Int? = nil) throws -> Set<EntityID<VeyrandiCore.Category>?> {
+        let end = try day(offset)
+        return Set(trails.filter { $0.days.contains { $0.date <= end } }.map(\.categoryID))
+    }
+
+    public func lines<Value>(
+        over limit: Int, none: Value, value: (NativeAnalyticsSpendingDay) -> Value?
+    ) -> [EntityID<VeyrandiCore.Category>?: [Value]]? {
+        var lines: [EntityID<VeyrandiCore.Category>?: [Value]] = [:]
+        for trail in trails {
+            var line = [Value](repeating: none, count: min(limit, span))
+            for day in trail.days {
+                let offset = period.start.days(to: day.date)
+                guard line.indices.contains(offset) else { break }
+                guard let shown = value(day) else { return nil }
+                line[offset] = shown
+            }
+            lines[trail.categoryID] = line
+        }
+        return lines
+    }
+
     public func sum(
-        of categories: Set<EntityID<VeyrandiCore.Category>?>? = nil, through last: FinancialDate? = nil
+        of categories: Set<EntityID<VeyrandiCore.Category>?>? = nil, through offset: Int? = nil
     ) throws -> NativeAnalyticsSpendingSum {
-        let end = min(max(last ?? period.end, period.start), period.end)
+        let end = try day(offset)
         let days = trails.filter { categories?.contains($0.categoryID) ?? true }
             .flatMap { $0.days.prefix { $0.date <= end } }
         let missing = days.reduce(into: Set<Currency>()) { $0.formUnion($1.missingRates) }
@@ -70,6 +94,10 @@ public struct NativeAnalyticsSpendingTrails: Hashable, Sendable {
             period: .init(start: period.start, end: end), amount: missing.isEmpty ? amount : nil,
             isEstimated: days.contains(where: \.isConverted) || ReportQualification.wasRounded(amount),
             missingRates: missing.sorted { $0.code < $1.code }, days: days)
+    }
+
+    private func day(_ offset: Int?) throws -> FinancialDate {
+        try period.start.adding(days: min(max(offset ?? .max, 0), span - 1))
     }
 }
 
@@ -86,12 +114,14 @@ public struct NativeAnalyticsSpendingStanding: Hashable, Sendable {
 
 public struct NativeAnalyticsSpendingTimeline: Hashable, Sendable {
     public let isInProgress: Bool
+    public let period: FinancialDateRange
     public let current: NativeAnalyticsSpendingTrails
     public let earlier: NativeAnalyticsSpendingTrails?
     public let stopped: [NativeOverviewCategory]
 
     init(isInProgress: Bool, current: FinancialReport, earlier: FinancialReport?) throws {
         self.isInProgress = isInProgress
+        period = current.query.period
         let now = try NativeAnalyticsSpendingTrails(report: current)
         self.current = now
         guard let earlier else {
@@ -99,9 +129,8 @@ public struct NativeAnalyticsSpendingTimeline: Hashable, Sendable {
             return
         }
         let before = try NativeAnalyticsSpendingTrails(report: earlier)
-        let compared = try Self.day(now.period.start.days(to: now.period.end), in: before.period)
-        let spent = Set(before.trails.filter { $0.days.contains { $0.date <= compared } }.map(\.categoryID))
-        let continued = Set(now.trails.map(\.categoryID))
+        let spent = try before.categories(through: now.span - 1)
+        let continued = try now.categories()
         self.earlier = spent.isEmpty ? nil : before
         stopped = try NativeOverviewReportProjection.categories(
             report: earlier, book: earlier.read.source.ledger
@@ -111,15 +140,10 @@ public struct NativeAnalyticsSpendingTimeline: Hashable, Sendable {
     public func standing(
         of categories: Set<EntityID<VeyrandiCore.Category>?>? = nil, through offset: Int? = nil
     ) throws -> NativeAnalyticsSpendingStanding {
-        let covered = current.period.start.days(to: current.period.end)
-        let offset = min(max(offset ?? covered, 0), covered)
-        let now = try current.sum(of: categories, through: current.period.start.adding(days: offset))
-        let before = try earlier.map { try $0.sum(of: categories, through: Self.day(offset, in: $0.period)) }
+        let offset = min(offset ?? .max, current.span - 1)
+        let now = try current.sum(of: categories, through: offset)
+        let before = try earlier?.sum(of: categories, through: offset)
         let change = try now.amount.flatMap { value in try before?.amount.map { try value.subtracting($0) } }
         return .init(current: now, earlier: before, change: change)
-    }
-
-    private static func day(_ offset: Int, in period: FinancialDateRange) throws -> FinancialDate {
-        try period.start.adding(days: min(offset, period.start.days(to: period.end)))
     }
 }
