@@ -1,4 +1,5 @@
 public import SwiftUI
+public import VeyrandiApplication
 public import VeyrandiCore
 import VeyrandiPresentation
 
@@ -8,7 +9,7 @@ public struct SummaryChip: Hashable, Sendable {
         case uncategorized
         case account
         case trip
-        case subscription(color: Color?)
+        case subscription(color: Color?, service: NativeServiceBrand? = nil)
     }
 
     public enum Tone: Hashable, Sendable {
@@ -18,10 +19,12 @@ public struct SummaryChip: Hashable, Sendable {
 
     public struct Style: Hashable, Sendable {
         public let glyph: String
+        public let service: NativeServiceBrand?
         public let tone: Tone
 
-        public init(glyph: String, tone: Tone) {
+        public init(glyph: String, service: NativeServiceBrand? = nil, tone: Tone) {
             self.glyph = glyph
+            self.service = service
             self.tone = tone
         }
     }
@@ -54,8 +57,8 @@ public struct SummaryChip: Hashable, Sendable {
         case .uncategorized: return Style(glyph: "circle-question-mark", tone: .label)
         case .account: return Style(glyph: "wallet", tone: .label)
         case .trip: return Style(glyph: "plane", tone: .label)
-        case .subscription(let color?): return Style(glyph: "refresh-cw", tone: .category(color))
-        case .subscription(nil): return Style(glyph: "refresh-cw", tone: .label)
+        case .subscription(let color, let service):
+            return Style(glyph: "refresh-cw", service: service, tone: color.map(Tone.category) ?? .label)
         }
     }
 }

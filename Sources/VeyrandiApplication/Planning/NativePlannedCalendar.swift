@@ -135,7 +135,8 @@ public enum NativePlannedCalendar {
             let expansion = try NativeSubscriptionExpansion(plan: plan, window: window)
             let source = NativePlannedItem.Source.subscription(plan.subscription.id)
             let category = book.flatMap { NativeEntityIdentity.subscriptionCategory(plan.subscription, in: $0) }
-            let identity = NativeEntityIdentity.subscription(category?.color)
+            let identity =
+                book.map { NativeEntityIdentity.subscription(plan.subscription, in: $0) } ?? .subscription(nil)
             return expansion.charges.map {
                 NativePlannedItem(
                     source: source, name: $0.name, date: $0.date, amount: $0.amount, isEstimate: $0.isEstimate,
