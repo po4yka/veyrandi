@@ -468,6 +468,11 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
     "tap-gesture": ("Sources/VeyrandiUI/A.swift", "row.onTapGesture { open() }\n", "Button(action: open) { row }\n"),
     "ad-hoc-formatter": ("Sources/VeyrandiUI/A.swift", "let f = DateFormatter()\nlet s = String(format: \"%d\", n)\n",
                          "let s = date.formatted(.dateTime)\n"),
+    "locale-digits": ("Sources/VeyrandiUI/A.swift",
+                      "Text(verbatim: String(day.date.day))\nText(String(count))\n"
+                      "Text(\n    verbatim: String(format: \"%02d\", hour))\n",
+                      "Text(count, format: .number)\nText(verbatim: String(localized: \"Today\"))\n"
+                      "Text(verbatim: name)\nlet key = String(count)\n"),
     "locale-current": ("Widgets/A.swift", "let l = Locale.current\n", "@Environment(\\.locale) var locale\n"),
     "color-picker": ("Sources/VeyrandiUI/A.swift", "ColorPicker(\"Color\", selection: $c)\n",
                      "CategoryColorPicker(selection: $c)\n"),
@@ -523,7 +528,7 @@ class ProjectRuleTests(unittest.TestCase):
     def test_each_form_of_a_bad_sample_fires(self):
         for rule, lines in (("swiftdata-cloud-sync", [1, 2]), ("pasteboard-local-only", [1, 2]),
                             ("console-log", [1, 2, 3]), ("core-codable", [1, 2, 3]), ("ai-sparkle-symbol", [1, 2]),
-                            ("directional-symbol", [1, 2]), ("debug-only-file", [1]), ("placeholder-ink", [1, 2, 3]),
+                            ("directional-symbol", [1, 2]), ("locale-digits", [1, 2, 3]), ("debug-only-file", [1]), ("placeholder-ink", [1, 2, 3]),
                             ("real-clock", [1, 2, 3, 4, 5, 6, 7, 8])):
             path, bad, _ = SAMPLES[rule]
             with self.subTest(rule=rule):

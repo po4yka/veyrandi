@@ -106,17 +106,7 @@
                 .frame(maxWidth: .infinity)
                 .padding(.top, 12)
             } else {
-                ContentUnavailableView {
-                    if verticalSizeClass == .compact && textSize.isAccessibilitySize {
-                        Text.shell("No matching records")
-                    } else {
-                        Label {
-                            Text.shell("No matching records")
-                        } icon: {
-                            Image(systemName: "magnifyingglass")
-                        }
-                    }
-                }
+                NativeNoRecords()
             }
         }
 

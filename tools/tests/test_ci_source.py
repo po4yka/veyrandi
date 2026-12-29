@@ -245,7 +245,13 @@ class SourceRangeTests(unittest.TestCase):
             added = ci.package_key()
             self.assertNotEqual(added, edited)
             self.assertEqual(added.rsplit("-", 1)[0], cold.rsplit("-", 1)[0])
-            edited = added
+            # A restored build does not copy an added resource, so this change starts a new build.
+            resource = target / "Added.json"
+            graph["targets"][0]["resources"] = [{"path": str(resource), "rule": {"process": {}}}]
+            resource.write_text("{}")
+            self.commit("add resource")
+            edited = ci.package_key()
+            self.assertNotEqual(edited.rsplit("-", 1)[0], cold.rsplit("-", 1)[0])
             test.unlink()
             self.commit("remove test")
             self.assertNotEqual(ci.package_key(), edited)

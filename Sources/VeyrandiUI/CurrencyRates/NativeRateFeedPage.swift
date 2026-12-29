@@ -83,7 +83,7 @@
                     .accessibilityIdentifier("native.settings.rateFeed.updated")
                 }
                 LabeledContent {
-                    Text(verbatim: String(state.rates.count)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    Text(state.rates.count, format: .number).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Rates")
                 }

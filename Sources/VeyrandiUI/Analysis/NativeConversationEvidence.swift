@@ -37,7 +37,7 @@ struct NativeAnalysisMoneyText {
 
         var body: some View {
             HStack(spacing: 4) {
-                Text(verbatim: String(number)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                Text(number, format: .number).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 name
             }
             .lineLimit(1).font(Font.allo(.footnote))

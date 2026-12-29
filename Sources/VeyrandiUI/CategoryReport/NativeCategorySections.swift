@@ -193,7 +193,7 @@
             let spoken = day?.formatted(.dateTime.year().month(.wide).day().weekday(.wide).shown(in: locale)) ?? ""
             VStack(spacing: 4) {
                 if leadsDay, let day {
-                    Text(verbatim: String(event.dates.financialDate.day))
+                    Text(event.dates.financialDate.day, format: .number)
                         .font(Font.allo(.body, weight: .medium)).monospacedDigit()
                     let plain = Date.FormatStyle.dateTime
                     let style = showsMonth ? plain.month(.abbreviated) : plain.weekday(.abbreviated)
