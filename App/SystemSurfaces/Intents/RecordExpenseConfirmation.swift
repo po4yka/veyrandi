@@ -87,10 +87,21 @@ extension RecordExpenseIntent {
 }
 
 struct RecordExpenseConfirmationView: View {
+    static let height: CGFloat = 340
+
     let confirmation: RecordExpenseConfirmation
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        RecordExpenseConfirmationContent(confirmation: confirmation)
+            .frame(maxWidth: .infinity, maxHeight: Self.height, alignment: .topLeading)
+    }
+}
+
+struct RecordExpenseConfirmationContent: View {
+    let confirmation: RecordExpenseConfirmation
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
             Text(LocalizedStringResource("Expense", table: "AppIntents"))
                 .font(SystemSurfaceFigure.text(.footnote, weight: .medium))
                 .foregroundStyle(.secondary)
@@ -102,26 +113,31 @@ struct RecordExpenseConfirmationView: View {
                 confirmation.amountsHidden
                     ? Text(LocalizedStringResource("Amount hidden", table: "AppIntents"))
                     : Text(verbatim: confirmation.amount))
-            row(LocalizedStringResource("Account", table: "AppIntents"), confirmation.account)
+            row(LocalizedStringResource("Account", table: "AppIntents"), Text(verbatim: confirmation.account))
             row(
                 LocalizedStringResource("Category", table: "AppIntents"),
-                confirmation.category ?? String(localized: LocalizedStringResource("No category", table: "AppIntents")))
-            row(LocalizedStringResource("Date", table: "AppIntents"), confirmation.date)
-            row(LocalizedStringResource("Book", table: "AppIntents"), confirmation.book)
+                confirmation.category.map { Text(verbatim: $0) }
+                    ?? Text(LocalizedStringResource("No category", table: "AppIntents")))
+            row(LocalizedStringResource("Date", table: "AppIntents"), Text(verbatim: confirmation.date))
+            row(LocalizedStringResource("Book", table: "AppIntents"), Text(verbatim: confirmation.book))
             if let note = confirmation.note {
-                row(LocalizedStringResource("Note", table: "AppIntents"), note).lineLimit(2)
+                row(LocalizedStringResource("Note", table: "AppIntents"), Text(verbatim: note))
             }
         }
         .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: 340, alignment: .topLeading)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .environment(\.locale, Locale(identifier: confirmation.localeIdentifier))
         .accessibilityElement(children: .combine)
     }
 
-    private func row(_ title: LocalizedStringResource, _ value: String) -> some View {
+    private func row(_ title: LocalizedStringResource, _ value: Text) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title).foregroundStyle(.secondary)
             Spacer(minLength: 12)
-            Text(verbatim: value).multilineTextAlignment(.trailing)
+            value
+                .multilineTextAlignment(.trailing)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .font(SystemSurfaceFigure.text(.body))
     }
