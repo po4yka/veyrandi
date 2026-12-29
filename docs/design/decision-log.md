@@ -550,6 +550,21 @@ several screens got new drawings at the same time ([section 9](spec/09-visual-sy
 Owner decision (2026-12-24): the AI analysis row in the root of Settings has a drawn icon in place of the Thinking Orb.
 The orb stays the AI mark in each other place ([section 7](spec/07-reports-facts-and-ai-dialogue.md)).
 
+Owner decision (2026-12-24): the Categories report gets a new visualization in place of the share strip of 2026-11-11.
+The strip stays in the Categories block of Overview. The report now answers three questions: where the money went, on
+which days, and what changed from the earlier period. The owner asked for a richer screen in the thread language and did
+not select the form, so the form is a design default until the owner accepts it ([section 5](spec/05-cash-flow-and-chart-language.md),
+[section 10](spec/10-motion-and-feedback.md), [requirement](../specs/app-shell.md)). Three forms ran in SwiftUI with the
+example book:
+
+- The cloth, selected: one mark shows the total, the categories, the days, and the earlier period, and one touch selects a
+  category or moves the end of the period.
+- One cumulative line in each row: it shows the earlier period of each category, but each line has its own scale and no
+  mark shows the total.
+- A grid of days and categories: it shows the days only and repeats the rows.
+
+The threads stay in the ink color, as in the spectrum (2026-12-21). A form with threads in the category colors also ran.
+
 Owner decision (2026-12-24): "Welcome with choice. One screen: own data or example; the life-time form moves to the
 end of setup". The first launch opens a welcome, not the example. The owner compared three SwiftUI variants on the
 Simulator, in light, in dark, and at the largest text size: a drawn thread, a card with example amounts, and two cards
@@ -650,6 +665,12 @@ direction, asked for a check of the corrections in the app, and then said "Вн�
   capsule.
 
 The names of the four palettes stay.
+
+Owner decision (2026-12-25): the marks of the cloth fill its plot. The owner found too much empty space in it. The
+plot had space for the days that did not come, for months before the first record, and for the earlier period after the
+compared days, and a selected category kept the scale of the total. The plot now covers the counted days, a selected
+category has its own scale, and a plain fill shows the difference below the earlier line. A version that kept the other
+categories dim behind the selected one was noisy and is not used ([section 5](spec/05-cash-flow-and-chart-language.md)).
 
 Owner decision (2026-12-25): the Mac Settings window has seven native tabs: General, Space, Currencies, Notifications,
 iCloud sync, Backup, and Connections. The Settings window uses "space", as iPhone does

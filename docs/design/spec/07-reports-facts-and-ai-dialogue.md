@@ -184,9 +184,9 @@ cost of 8 hours or less shows no question. This replaces the limit of 24 hours.
 
 The category report follows the display unit. In the life-time unit, each category
 row and the expense total of the period show time, the rows rank by time, and the
-bars and percents are the share of the time expense. The total and its rows are one
-block: when one row has no time equivalent that follows its money, the total and all
-rows show money, with the order, bars, and percents of the money expense.
+bands and percents are the share of the time expense. The total, its rows, and their
+changes are one block: when one figure has no time equivalent that follows its money,
+all of them show money, with the order, bands, and percents of the money expense.
 
 ### AI change preview
 

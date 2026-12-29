@@ -13,6 +13,11 @@ paths:
   - Sources/VeyrandiUI/Navigation
   - Sources/VeyrandiUI/Sheets
   - Sources/VeyrandiUI/Privacy
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesBreakdown.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesLead.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesModel.swift
+  - Sources/VeyrandiUI/CategoriesReport/NativeCategoriesText.swift
+  - Sources/VeyrandiApplication/Reporting/NativeAnalyticsSpendingTimeline.swift
   - Sources/VeyrandiUI/Calendar/NativePlanningAgendaSection.swift
   - Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift
   - Sources/VeyrandiUI/Calendar/NativeCalendarGrid.swift
@@ -1610,6 +1615,63 @@ With hidden amounts, the spectrum SHALL show a neutral fan of equal groups with 
 
 - **WHEN** the rows of the labels are so high that a group would rise at 45 degrees or more
 - **THEN** a ranked list with one row and one bar for each group replaces the fan
+
+### Requirement: Categories report by day
+
+The Categories report SHALL show the expense of the period, the change from the earlier period, one mark with the cumulative spending of the four largest categories and Other across the days, and one row for each category. The change SHALL use equal days: the period from its first day to today, or to its last day when it ended, against the same count of first days of the earlier period, cut at the end of that period. The report SHALL show no comparison for a custom period, for a future period, and when the earlier period has no expense and no refund in the compared days of the complete period. A comparison that the report shows SHALL stay visible while the person moves the end of the period. In the life-time unit, the total, the rows, their changes, and their percents SHALL be one block, so all of them show time or all of them show money. A comparison with a missing rate SHALL name each currency with no rate and show no change amount. The changes of the rows SHALL add up to the change of the total, so a category with spending only in the earlier period SHALL have a row. When each row has a change and there are two or more rows, the report SHALL name the category with the largest change, up or down.
+
+#### Scenario: Equal days
+
+- **WHEN** today is 24 September and the person opens the Categories report for the month
+- **THEN** the change of the total and of each row is against 1 to 24 August
+- **AND** a line below the change of the total names the category with the largest change
+
+#### Scenario: Select a category
+
+- **WHEN** the person taps the band of a category in the mark
+- **THEN** the readout shows the name, the amount, and the change of that category, and its row is selected
+- **AND** the higher of the band of that category and its earlier line has the full height of the mark, and the other bands are not visible
+- **AND** a tap on the plot shows the total again, and a tap on the icon of another category selects that category
+
+#### Scenario: Days that the mark shows
+
+- **WHEN** today is 24 September and the person opens the Categories report for the month
+- **THEN** the mark and the day lines of the rows cover 1 to 24 September, and the earlier line covers 1 to 24 August
+- **AND** for a year with its first record on 1 June, they start on 1 June, and the date below the mark shows that day
+
+#### Scenario: Move the end of the period
+
+- **WHEN** the person touches and holds the mark, then drags to 13 September
+- **THEN** the readout, the rows, and the percents show 1 to 13 September against 1 to 13 August
+- **AND** the page stays open when the drag goes in the direction of the back swipe
+- **AND** a release shows the complete period again
+
+#### Scenario: Category that stopped
+
+- **WHEN** a category has spending in the compared days of August and none in September
+- **THEN** its row is after the other rows, with a zero amount and the change, and it opens no page
+- **AND** the report shows that row and the comparison also when September has no expense
+
+#### Scenario: Filters
+
+- **WHEN** the person filters the report by an account or a category
+- **THEN** the days, the total, and the comparison use the same filter for the two periods
+
+#### Scenario: Hidden amounts
+
+- **WHEN** Hide amounts is on
+- **THEN** the mark shows equal neutral threads that do not use the amounts, and no row, amount, percent, or change is visible
+
+#### Scenario: Shares not available
+
+- **WHEN** the total is incomplete or a category has a negative amount
+- **THEN** the report shows no mark and no percent, a caption gives the reason, and the rows stay
+
+#### Scenario: VoiceOver
+
+- **WHEN** VoiceOver is on the mark and the person adjusts its value
+- **THEN** the end of the period moves by one day, and VoiceOver speaks the period, the total or the amount of the selected category, and the change
+- **AND** the mark has one action for each category that selects it, and activation of the mark clears the selection
 
 ### Requirement: Spectrum motion
 

@@ -175,6 +175,17 @@ the decisions here. Each entry names the file that holds the code.
 - The Double passed to numericText is an animation hint only. The text stays the exact amount. (`Sources/VeyrandiPresentation/LumenMoneyText.swift`)
 - The Double passed to the text transition is an animation hint only. The text stays the exact amount. (`Sources/VeyrandiUI/DesignSystem/LumenTripFigure.swift`)
 
+### VeyrandiPresentation: Cloth
+
+- The math of the cloth is in a file with no view, so a host test reaches it. Its amounts are plotted values and are geometry only. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- One flat vector holds the complete pose: the height and the base of each band, their light, the top line, and the earlier line. SwiftUI interpolates that vector, so a selection changes the mark from its present picture and never through zero. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- The top line has its own values in the pose. A band stops at zero while a refund is larger than the spending of its category, so the sum of the bands is not the total on those days. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- The pose has the base of each band, not its place in the order. A selection changes the scale and the order at the same time. With an order in the pose, the selected band went up to the top of the plot first and then came down. With a base, it goes to the bottom in one direction. The other bands keep the scale of the total and stay in contact immediately above the plot, so a change from one category to another category does not go through an empty plot. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- The mark has no value axis, so its scale can follow what it shows: the total with its earlier line, or the selected category with its own. A small category stays readable, and the amount above the mark gives the size. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- The plot covers the counted days only. Days that did not come, and a long time before the first record, have no value to show, and they took up to 80 percent of the plot. A quarter of the counted days is the limit, so an ordinary first day without spending does not move the start. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- A cumulative total below zero, after a refund, draws at zero. A category with a negative total has no cloth, because its share has no meaning. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- The hold and drag of the cloth is one UIKit long press, `LumenHold`. A SwiftUI long press before a drag starts only when the finger moves, so the back swipe of the pushed page can take the touch and close the page. (`Sources/VeyrandiUI/CategoriesReport/NativeCategoriesLead.swift`)
+
 ### VeyrandiUI: Reserve
 
 - The math of the reserve is in a file with no view and no platform condition, so a host test reaches it. Its amounts are plotted values and are geometry only. (`Sources/VeyrandiUI/DesignSystem/LumenReserveMath.swift`)
