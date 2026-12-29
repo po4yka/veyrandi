@@ -82,7 +82,7 @@
         let confirmed: Int
         @Binding var selection: Int?
         @State private var spokenDay: Int?
-        @GestureState private var held: Double?
+        @State private var held: Double?
         @ScaledMetric(relativeTo: .caption) private var height: CGFloat = 112
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -126,7 +126,13 @@
                 .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
                 .environment(\.layoutDirection, .leftToRight)
                 .contentShape(.rect)
-                .gesture(tap(in: area).exclusively(before: scrub(in: area)))
+                .gesture(tap(in: area))
+                .gesture(
+                    LumenHold { point in
+                        held = place(of: point, in: area)
+                    } ended: {
+                        held = nil
+                    })
             }
             .frame(height: min(max(height, 96), 180))
             .nativeScrubHaptic(selection)
@@ -197,14 +203,6 @@
             SpatialTapGesture().onEnded { tap in
                 select(selection == nil ? place(of: tap.location, in: area) : nil)
             }
-        }
-
-        private func scrub(in area: CGRect) -> some Gesture {
-            LongPressGesture(minimumDuration: 0.25)
-                .sequenced(before: DragGesture(minimumDistance: 0))
-                .updating($held) { value, state, _ in
-                    if case .second(true, let drag?) = value { state = place(of: drag.location, in: area) }
-                }
         }
 
         private func select(_ place: Double?) {

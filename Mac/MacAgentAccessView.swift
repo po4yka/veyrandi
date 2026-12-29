@@ -5,10 +5,11 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiPresentation
 
-struct MacAgentAccessView: View {
+struct MacAgentAccessView<Connections: View>: View {
     @Environment(\.locale) private var locale
     let ledger: MacLedger
-    let close: () -> Void
+    let connections: Connections
+    var close: (() -> Void)?
     @State private var grants: [NativePersonalAPIGrant] = []
     @State private var lastUse: [UUID: Date] = [:]
     @State private var name = ""
@@ -27,6 +28,7 @@ struct MacAgentAccessView: View {
 
     var body: some View {
         Form {
+            if issued == nil { connections }
             Section {
                 if let issued {
                     token(issued)
@@ -39,10 +41,11 @@ struct MacAgentAccessView: View {
             }
             if issued == nil {
                 Section { lockedAccessToggle }
-                Button("Done", action: close).keyboardShortcut(.cancelAction)
+                if let close { Button("Done", action: close).keyboardShortcut(.cancelAction) }
             }
         }
         .formStyle(.grouped)
+        .onDisappear { issued = nil }
         .task {
             await load()
             if let root = ledger.agentRoot {
@@ -157,20 +160,12 @@ extension MacAgentAccessView {
         if let root = ledger.agentRoot { lockedAccess = MacAgentFiles.lockedAccess(root: root).isAllowed }
         guard let store, let book else { return }
         do {
-            let snapshot = try await Self.snapshot(store, book: book)
+            let snapshot = try await MacAgentAccessWork.snapshot(store, book: book)
             guard !Task.isCancelled, book == self.book else { return }
             (grants, lastUse) = snapshot
         } catch {
             failed = true
         }
-    }
-
-    @concurrent private static func snapshot(_ store: NativePersonalAPIStore, book: UUID) async throws
-        -> ([NativePersonalAPIGrant], [UUID: Date])
-    {
-        let grants = try store.readGrants().filter { $0.book == book }
-        let use = grants.compactMap { grant in store.lastUse(grant.id).map { (grant.id, $0) } }
-        return (grants, Dictionary(uniqueKeysWithValues: use))
     }
 
     private func beginIssue(replacingUnreadable: Bool = false) {
@@ -199,7 +194,7 @@ extension MacAgentAccessView {
         do {
             try await MacAgentFiles.imports(root: root).revoke(
                 grant, proposals: MacAgentFiles.proposals(root: root), at: Date())
-            try await Self.removeRegistration(grant.id)
+            try await MacAgentAccessWork.removeRegistration(grant.id)
             failed = false
         } catch {
             failed = true
@@ -219,19 +214,29 @@ extension MacAgentAccessView {
         }
         let access = MacAgentFiles.lockedAccess(root: root)
         do {
-            try await Self.allow(allowed, in: access)
+            try await MacAgentAccessWork.allow(allowed, in: access)
             failed = false
         } catch {
             failed = true
         }
         lockedAccess = access.isAllowed
     }
+}
 
-    @concurrent private static func allow(_ allowed: Bool, in access: NativeAgentLockedAccess) async throws {
+private enum MacAgentAccessWork {
+    @concurrent static func snapshot(_ store: NativePersonalAPIStore, book: UUID) async throws
+        -> ([NativePersonalAPIGrant], [UUID: Date])
+    {
+        let grants = try store.readGrants().filter { $0.book == book }
+        let use = grants.compactMap { grant in store.lastUse(grant.id).map { (grant.id, $0) } }
+        return (grants, Dictionary(uniqueKeysWithValues: use))
+    }
+
+    @concurrent static func allow(_ allowed: Bool, in access: NativeAgentLockedAccess) async throws {
         try access.allow(allowed)
     }
 
-    @concurrent private static func removeRegistration(_ grant: UUID) async throws {
+    @concurrent static func removeRegistration(_ grant: UUID) async throws {
         #if DEBUG
             if ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] != nil { return }
         #endif
@@ -272,5 +277,11 @@ struct MacAgentGrantRequest: Equatable, Sendable {
         _ store: NativePersonalAPIStore, next: NativePersonalAPIIssued
     ) async throws {
         try store.revoke(next.grant.id, at: Date())
+    }
+}
+
+extension MacAgentAccessView where Connections == EmptyView {
+    init(ledger: MacLedger, close: @escaping () -> Void) {
+        self.init(ledger: ledger, connections: EmptyView(), close: close)
     }
 }

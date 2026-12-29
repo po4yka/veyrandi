@@ -86,12 +86,27 @@ struct MacNoncashForm: View {
         freshness = String(input.freshnessDays)
     }
 
+    private func issue(_ entered: NativeNoncashInput) -> Text? {
+        let valuation: Text? =
+            appraise
+            ? MacCapitalIssue.currency(currency) ?? MacCapitalIssue.future(dated, cutoff: review.edit.today)
+                ?? currency.flatMap { found in
+                    MacFormIssue.amount(
+                        amount, in: Text("Valuation"), currency: found, locale: locale, allowsZero: true)
+                }
+            : nil
+        return MacFormIssue.name(entered.name)
+            ?? MacCapitalIssue.percent(ownership, in: Text("Ownership percent"), places: 4, locale: locale)
+            ?? MacCapitalIssue.days(freshness, in: Text("Freshness, days")) ?? valuation
+    }
+
     private func prepare(_ entered: NativeNoncashInput) {
-        review.prepare { device, now in
+        review.prepare(checking: issue(entered)) { device, now in
             let percent = try NativeLocalizedDecimalInput.parse(
                 ownership, maximumFractionDigits: 4, localeIdentifier: locale.identifier)
             guard let fraction = NativePercentFraction.value(percent: percent), fraction.isPositive, fraction <= .one,
-                let days = Int(freshness), let day = MacFinancialDateText.localDay(dated)
+                let days = Int(freshness.trimmingCharacters(in: .whitespacesAndNewlines)),
+                let day = MacFinancialDateText.localDay(dated)
             else { throw DomainValidationError.invalidValue("valuation") }
             var input = entered
             input.ownership = fraction

@@ -13,6 +13,7 @@ struct MacCapital: View {
     let create: () -> Void
     @Environment(\.amountsHidden) private var hidden
     @Environment(\.macInspectorReserve) private var reserve
+    @Environment(\.openSettings) private var openSettings
     @State private var sort = [KeyPathComparator(\MacReport.Balance.name)]
     @State private var compact = false
     @State private var restoreFailed = false
@@ -29,18 +30,20 @@ struct MacCapital: View {
             MacCapitalTrend(capital: capital, display: ledger.display, chart: selection)
             VStack(alignment: .leading, spacing: 12) {
                 LabeledContent("Assets") {
-                    LumenMoneyText(money: capital.assetTotal, size: .row, estimated: capital.estimates.assets)
-                }
+                    MacKnownAmount(
+                        total: capital.assetTotal, estimated: capital.estimates.assets,
+                        known: capital.partial?.assets, knownEstimated: capital.partial?.estimates.assets == true,
+                        size: .row)
+                }.accessibilityIdentifier("capitalAssets")
                 LabeledContent("Liabilities") {
-                    LumenMoneyText(
-                        money: capital.liabilityTotal, size: .row, estimated: capital.estimates.liabilities)
+                    MacKnownAmount(
+                        total: capital.liabilityTotal, estimated: capital.estimates.liabilities,
+                        known: capital.partial?.liabilities,
+                        knownEstimated: capital.partial?.estimates.liabilities == true, size: .row)
                 }
                 if !hidden {
                     ForEach((capital.assets + capital.liabilities).filter { $0.gap != nil }, id: \.id) { item in
-                        VStack(alignment: .leading) {
-                            Text(verbatim: item.name)
-                            MacPositionGap(item: item).foregroundStyle(.secondary)
-                        }
+                        repair(item)
                     }
                 }
                 Button("Growth scenario", systemImage: "chart.xyaxis.line") { selection.insight = .growth }
@@ -84,6 +87,47 @@ struct MacCapital: View {
             compact = $0 - reserve < 560
         }
         .padding().navigationTitle(String(localized: LocalizedStringResource("Capital", locale: locale)))
+    }
+
+    @ViewBuilder private func repair(_ item: NativeOverviewPosition) -> some View {
+        let owners = read.ledger.capital
+        HStack {
+            Text(verbatim: item.name)
+            Spacer()
+            switch item.gap {
+            case .price:
+                if let holding = owners.holdings.first(where: { $0.position.id == item.holdingID }),
+                    let asset = owners.assets.first(where: { $0.asset.id == holding.position.asset.id })
+                {
+                    Button("Add price") { selection.open(.price(asset, nil), in: read) }
+                        .disabled(!ledger.canSave).accessibilityIdentifier("capitalAddPrice")
+                } else {
+                    MacPositionGap(item: item).foregroundStyle(.secondary)
+                }
+            case .rate:
+                Button("Add a rate") {
+                    ledger.settingsRequest = MacSettingsRequest(tab: .currencies, rate: rateCurrency(item))
+                    openSettings()
+                }.accessibilityIdentifier("capitalAddRate")
+            case .notOpened, nil:
+                MacPositionGap(item: item).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func rateCurrency(_ item: NativeOverviewPosition) -> Currency? {
+        let book = read.ledger
+        if let unit = item.accountUnitID, let found = book.units.first(where: { $0.id == unit }) {
+            return found.currency
+        }
+        if let holding = book.capital.holdings.first(where: { $0.position.id == item.holdingID }),
+            let asset = book.capital.assets.first(where: { $0.asset.id == holding.position.asset.id })
+        {
+            let quote = asset.quotes.first { $0.id == asset.selectedQuote?.id } ?? asset.quotes.last
+            return quote?.basis.unitPrice.currency
+        }
+        let rates = Set(capital.missing.compactMap { if case .rate(let currency) = $0 { currency } else { nil } })
+        return rates.count == 1 ? rates.first : nil
     }
 
     @ViewBuilder private var accountHeader: some View {
@@ -281,6 +325,29 @@ private struct MacAccountReconciliation: View {
         Task {
             failed = !(await ledger.apply(in: check.source) { _, _ in check.result.command })
             if !failed { statement = ""; review = nil }
+        }
+    }
+}
+
+struct MacKnownAmount: View {
+    let total: Money?
+    let estimated: Bool
+    let known: Money?
+    let knownEstimated: Bool
+    var size = LumenMoneyText.Size.card
+    @Environment(\.amountsHidden) private var hidden
+
+    var body: some View {
+        if total == nil, let known {
+            VStack(alignment: size == .row ? .trailing : .leading, spacing: 4) {
+                LumenMoneyText(money: known, size: size, estimated: knownEstimated)
+                if !hidden {
+                    Text("Known amounts only").font(Font.allo(.subheadline)).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("capitalPartial")
+                }
+            }
+        } else {
+            LumenMoneyText(money: total, size: size, estimated: estimated)
         }
     }
 }

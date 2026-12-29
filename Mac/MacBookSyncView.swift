@@ -8,28 +8,30 @@ struct MacBookSyncView: View {
     @Environment(\.locale) private var locale
     let ledger: MacLedger
     let covered: Bool
-    let close: () -> Void
     @State private var input = ""
     @State private var revealed: NativeSyncRecoveryKit?
     @State private var code: CGImage?
     @State private var codes: NativeSyncKitCodes?
     @State private var confirmation = ""
     @State private var confirmingOff = false
-    @State private var transfer = false
-    @Environment(\.amountsHidden) private var masked
 
     var body: some View {
         Form {
             Section {
                 if ledger.books.count > 1, let space = ledger.read?.ledger.spaceID {
                     let selection = Binding(get: { space }, set: { id in Task { await ledger.select(id) } })
-                    Picker("Book", selection: selection) {
+                    Picker("Space", selection: selection) {
                         ForEach(ledger.books, id: \.spaceID) { book in
                             Text(verbatim: book.name).tag(book.spaceID)
                         }
                     }
                     .disabled(ledger.changingBook || ledger.retentionUnknown || revealed != nil)
                     .accessibilityIdentifier("bookPicker")
+                }
+                if revealed == nil {
+                    LabeledContent("Status") {
+                        Text(ledger.cloudAvailable && ledger.status.enabled ? LocalizedStringKey("On") : "Off")
+                    }.accessibilityIdentifier("syncState")
                 }
                 if let revealed {
                     recovery(revealed)
@@ -49,24 +51,17 @@ struct MacBookSyncView: View {
             }
             .disabled(ledger.changingBook && revealed == nil)
             if ledger.changingBook { ProgressView() }
-            if revealed == nil {
-                Section {
-                    Button("Backup, export and restore…") { transfer = true }
-                        .disabled(
-                            masked || covered || ledger.changingBook || ledger.bookReadFailed || ledger.store == nil
-                        )
-                        .accessibilityIdentifier("bookTransfer")
-                }
-                Button("Done", action: close).keyboardShortcut(.cancelAction)
-            }
         }
         .formStyle(.grouped)
+        .onDisappear {
+            revealed = nil
+            code = nil
+            codes = nil
+            confirmation = ""
+        }
         .task(id: ledger.status) {
             guard revealed == nil, ledger.cloudAvailable, let care = ledger.care else { return }
             await care.load(ledger.status)
-        }
-        .sheet(isPresented: $transfer) {
-            MacTransferPanel(ledger: ledger).modifier(MacSheetPrivacy())
         }
         .sheet(isPresented: removalShown) {
             if !covered, let care = ledger.care { MacSyncRemovalSheet(care: care, message: message) }

@@ -249,9 +249,9 @@ Each page SHALL have its own light. In a push or a pop, the light of a page SHAL
 - **WHEN** Reduce Motion is on and the person opens or closes a pushed page
 - **THEN** the light of the old page cross-fades to the light of the new page with no movement, in the reduced duration
 
-### Requirement: Aurora loop on a pushed page and under a sheet
+### Requirement: Aurora loop on a pushed page and under a sheet or a cover
 
-The aurora loop SHALL run on a pushed page under the same conditions as on a root: the page is on screen, the scene is active, Reduce Motion is off, and Low Power Mode is off. While a sheet is open above a page, the light of that page SHALL stay visible and its loop SHALL stop. The loop SHALL continue from the same frame when the sheet closes.
+The aurora loop SHALL run on a pushed page under the same conditions as on a root: the page is on screen, the scene is active, Reduce Motion is off, and Low Power Mode is off. While a sheet is open above a page, the light of that page SHALL stay visible and its loop SHALL stop. While a full-screen cover, such as Settings, hides a page, the loop of its light and each hero loop of the page SHALL stop. The loop SHALL continue from the same frame when the sheet or the cover closes.
 
 #### Scenario: Pushed page
 
@@ -263,9 +263,14 @@ The aurora loop SHALL run on a pushed page under the same conditions as on a roo
 - **WHEN** the person opens a sheet above a page that shows the light
 - **THEN** the aurora of the page stays visible and does not move while the sheet is open
 
-#### Scenario: Sheet closes
+#### Scenario: Full-screen cover
 
-- **WHEN** the sheet closes
+- **WHEN** Settings covers the Overview root
+- **THEN** the light and the hero of Overview draw no new frame
+
+#### Scenario: Sheet or cover closes
+
+- **WHEN** the sheet or the cover closes
 - **THEN** the loop continues from the frame at which it stopped, with no jump
 
 #### Scenario: Reduce Motion or Low Power Mode

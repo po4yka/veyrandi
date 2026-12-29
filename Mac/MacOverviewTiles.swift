@@ -179,13 +179,20 @@ struct MacPositionBlock: View {
                 }
         ) {
             MacFinancialDateText(day: capital.asOf).foregroundStyle(.secondary)
-            LumenMoneyText(
-                money: liabilities ? capital.liabilityTotal : capital.assetTotal,
-                estimated: liabilities ? capital.estimates.liabilities : capital.estimates.assets)
+            known
             if !hidden {
                 if liabilities { changes } else { composition }
             }
         }
+    }
+
+    private var known: some View {
+        MacKnownAmount(
+            total: liabilities ? capital.liabilityTotal : capital.assetTotal,
+            estimated: liabilities ? capital.estimates.liabilities : capital.estimates.assets,
+            known: liabilities ? capital.partial?.liabilities : capital.partial?.assets,
+            knownEstimated: liabilities
+                ? capital.partial?.estimates.liabilities == true : capital.partial?.estimates.assets == true)
     }
 
     @ViewBuilder private var changes: some View {
@@ -254,9 +261,12 @@ struct MacPositionList: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(liabilities ? LocalizedStringKey("Liabilities") : "Assets").font(Font.allo(.body, weight: .medium))
             MacFinancialDateText(day: capital.asOf)
-            LumenMoneyText(
-                money: liabilities ? capital.liabilityTotal : capital.assetTotal,
-                estimated: liabilities ? capital.estimates.liabilities : capital.estimates.assets)
+            MacKnownAmount(
+                total: liabilities ? capital.liabilityTotal : capital.assetTotal,
+                estimated: liabilities ? capital.estimates.liabilities : capital.estimates.assets,
+                known: liabilities ? capital.partial?.liabilities : capital.partial?.assets,
+                knownEstimated: liabilities
+                    ? capital.partial?.estimates.liabilities == true : capital.partial?.estimates.assets == true)
             if !hidden && items.isEmpty {
                 ContentUnavailableView("No positions", systemImage: "list.bullet")
             } else if !hidden {

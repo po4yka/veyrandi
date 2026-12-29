@@ -144,7 +144,7 @@ Corrections of 2026-11-22 to earlier entries of this log. The entries above stay
 The owner answered the last four open rows of section 15.
 
 - The aurora loop also runs on a pushed page, as on a root (section 10; the [Lumen foundation](overview-visual-foundation.md)). Not built.
-- While a sheet is open, the light of the page below stays visible and its loop stops. It continues from the same frame when the sheet closes (sections 9 and 10). Not built.
+- While a sheet is open, the light of the page below stays visible and its loop stops. It continues from the same frame when the sheet closes (sections 9 and 10).
 - With Reduce Motion, the light of the old page cross-fades to the light of the new page with no movement, in the reduced duration (section 10). Not built.
 - "Recently" for the category chips is the last 90 days. Categories with an equal count are in order of their names; with no record in the period, the order is by name (section 6; `docs/product-decisions.md`).
 - The owner asked for the glass marker of the reference images on line charts. A selected value on the net worth chart, and on each trend line that takes a selection, shows a small round marker of floating glass on the line, with a solid dot in the tint and a dotted guide down to the baseline (sections 5 and 10). From the decision of 2026-10-17, these stay: the 36 pt magnifier of the Over time columns while the finger is down, the readout as the source of truth, the fast duration, and no lens with Reduce Motion. A column has no line for the marker to sit on, so Over time keeps the magnifier. Built.
@@ -609,6 +609,14 @@ screens. But make them stunning and interesting", and accepted the flow of the t
 ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
 the full-screen life-time form of 2026-12-22.
 
+Owner decision (2026-12-24): the owner asked for a richer Categories area that matches the rest of the app and does
+not look like a default screen. One category has its own page in place of a list of records. The page answers how much,
+when, how this compares with the usual level, and what made up the total. Its lead is the gather mark, which a person
+can touch ([section 5](spec/05-cash-flow-and-chart-language.md),
+[requirement](../specs/native-charts.md), [calculation](../specs/calculation-foundation.md)). The owner did not select
+the form. A comparison of two native sketches on the example book selected it. The owner approved the look on
+2026-12-25.
+
 ## 2026-12-25
 
 Owner decision (2026-12-25): the currency page of the first setup takes three parts of a second currency step that was
@@ -651,6 +659,13 @@ plot had space for the days that did not come, for months before the first recor
 compared days, and a selected category kept the scale of the total. The plot now covers the counted days, a selected
 category has its own scale, and a plain fill shows the difference below the earlier line. A version that kept the other
 categories dim behind the selected one was noisy and is not used ([section 5](spec/05-cash-flow-and-chart-language.md)).
+
+Owner decision (2026-12-25): the Mac Settings window has seven native tabs: General, Space, Currencies, Notifications,
+iCloud sync, Backup, and Connections. The Settings window uses "space", as iPhone does
+([section 17](spec/17-mac.md#settings)).
+
+Owner decision (2026-12-25): in the first account form of the Mac, an empty opening balance counts as 0. The field
+shows 0 as its example ([section 17](spec/17-mac.md)).
 
 ## 2026-12-26
 
