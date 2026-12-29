@@ -451,7 +451,7 @@ extension NativeOverviewTests {
     private func replaceInitialExampleBook(in app: XCUIApplication) async -> Bool {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let deletion = app.buttons["native.data.delete.open"]
-        showCoreControl(deletion, in: app)
+        showCoreControl(deletion, in: app, completeFrame: true)
         guard await waitForNativeAction(deletion, in: app) else {
             XCTFail("Deletion route must be ready"); return false
         }
@@ -586,7 +586,7 @@ private extension NativeOverviewTests {
         let form = app.shellElement(editor)
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
         func viewport() -> CGRect {
-            var frame = form.frame.intersection(app.windows.firstMatch.frame)
+            var frame = app.belowSheetTitle(form.frame.intersection(app.windows.firstMatch.frame))
             let keyboard = app.keyboards.firstMatch
             if keyboard.exists, keyboard.frame.intersects(frame) {
                 frame.size.height = max(0, keyboard.frame.minY - frame.minY)
@@ -599,13 +599,11 @@ private extension NativeOverviewTests {
             if element.exists {
                 let target = element.frame
                 if element.isHittable && visible.contains(target) { return }
-                if target.minY < visible.minY {
-                    form.swipeDown()
-                } else if target.maxY > visible.maxY {
-                    form.swipeUp()
-                } else {
-                    break
-                }
+                let shift =
+                    target.minY < visible.minY
+                    ? visible.minY - target.minY + 12 : target.maxY > visible.maxY ? visible.maxY - target.maxY - 12 : 0
+                guard shift != 0 else { break }
+                app.drag(in: visible, by: max(-visible.height * 0.6, min(visible.height * 0.6, shift)))
             } else {
                 form.swipeUp()
             }

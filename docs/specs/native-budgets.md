@@ -48,6 +48,14 @@ Each amount field of a budget, an envelope, a cash budget, and a scheduled payme
 - **AND** VoiceOver reads the field as Groceries
 - Test: `NativeBudgetEnvelopeTests.testRemovingAnEnvelopeInTheEditorSavesAndUndoes`
 
+### Requirement: The category list stays behind its title
+The budget form SHALL present Choose a category, so that at the accessibility text sizes the categories that scroll below its title row are not readable through that row.
+
+#### Scenario: Choose a category at the largest size
+- **WHEN** a person at the largest text size opens Add an envelope in a new budget and scrolls the category list
+- **THEN** the title row reads only Choose a category
+- Test: `NativeBudgetEnvelopeTests.testCategoryListStaysUnreadableBehindTheTitleAtTheLargestTextSize`
+
 ### Requirement: Planning shows every budget without a contradiction
 The Budgets group of Planning SHALL list each active budget, an expense budget and a cash budget alike, with its left or over figure. It MUST NOT say that there is no budget while it lists one.
 

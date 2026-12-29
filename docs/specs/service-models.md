@@ -935,6 +935,10 @@ On a fresh installation the app SHALL first show one welcome screen with two cho
 - **WHEN** the welcome shows at the largest accessibility text size in Russian
 - **THEN** the name, the sentence, and both choices are complete, and the user can reach each choice
 
+#### Scenario: Leave the example at the largest size
+- **WHEN** Overview shows the example in Russian at the largest accessibility text size and the user opens Example data
+- **THEN** its menu shows Start with my data, and the user can choose it
+
 #### Scenario: Leave an empty replacement example book
 - **WHEN** a user replaces the example book and reaches first-account setup before adding an account
 - **THEN** Example data and Start with my data remain available, and that action opens personal setup and preserves the personal choice after relaunch
