@@ -123,9 +123,15 @@
                             .tint(ShellTint.color(for: palette))
                     } label: {
                         Label {
-                            Text.shell(LocalizedStringKey(destination.titleKey))
+                            if sidebarShown && textSize.isAccessibilitySize {
+                                SidebarWords(key: destination.titleKey)
+                            } else {
+                                Text.shell(LocalizedStringKey(destination.titleKey))
+                            }
                         } icon: {
-                            Image(destination.symbolName, bundle: .presentation)
+                            if !(sidebarShown && textSize.isAccessibilitySize) {
+                                Image(destination.symbolName, bundle: .presentation)
+                            }
                         }
                     }
                     .accessibilityIdentifier(destination.accessibilityIdentifier)
@@ -142,7 +148,10 @@
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
             .tabViewSidebarHeader { SidebarSpaceButton().allowsHitTesting(isOpen).shellEnvironment(state) }
-            .tabViewSidebarBottomBar { SidebarSettingsButton().allowsHitTesting(isOpen).shellEnvironment(state) }
+            .tabViewSidebarBottomBar {
+                SidebarSettingsButton().allowsHitTesting(isOpen).shellEnvironment(state)
+                    .environment(\.dynamicTypeSize, textSize)
+            }
             .tint(
                 sidebarShown && colorScheme == .dark
                     ? ShellTint.darkSidebar(for: palette) : ShellTint.color(for: palette)

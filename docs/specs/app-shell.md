@@ -137,6 +137,14 @@ The tab bar on iPhone and the sidebar on iPad SHALL come from one native contain
 - **THEN** a native sidebar lists the same five destinations in the same order
 - **AND** selecting a destination shows its root
 
+#### Scenario: Sidebar at the largest text size
+
+- **WHEN** the sidebar is shown at an accessibility text size in English, German or Russian
+- **THEN** the destination names, the space name and Settings grow with the text size and show no symbol
+- **AND** Settings starts at the same edge as the destination names
+- **AND** a name breaks between words, or inside a word only at a hyphenation point of the app language, where it shows a hyphen; a part that still does not fit in the width of the system sidebar becomes smaller, to 0.7 of its size at most
+- **AND** VoiceOver reads each name with no hyphen
+
 #### Scenario: Width change keeps the state
 
 - **WHEN** a page is open in Analytics and the window changes between compact and regular width

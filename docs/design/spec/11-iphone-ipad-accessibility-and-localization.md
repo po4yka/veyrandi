@@ -64,6 +64,11 @@ check confirms them.
   of the readable width.
 - Settings: in a regular-width window, the list of Settings is a sidebar and
   the page shows beside it. In a compact-width window, each page pushes.
+- Sidebar at accessibility text sizes: the system sets the width of the
+  sidebar. The names and Settings show no symbol and start at one edge. A name
+  breaks between words, or at a hyphenation point of the app language with a
+  hyphen, as in "Over-view". A part that does not fit becomes smaller, to 0.7
+  of its size at most. VoiceOver reads the name with no hyphen.
 - Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
   640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
 - Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
