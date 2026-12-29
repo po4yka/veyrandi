@@ -20,6 +20,11 @@ struct MacEntryInput {
     var type = AccountType.bank
     var date = Date()
     var failed = false
+
+    var openingText: String {
+        let text = amount.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? "0" : text
+    }
 }
 
 struct MacWindowDrafts {

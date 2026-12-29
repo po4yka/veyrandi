@@ -54,7 +54,7 @@ struct MacTradeForm: View {
             }.disabled(review.ready)
         }
         if !review.ready {
-            Button("Review changes") { review.prepare(prepare) }
+            Button("Review changes") { review.prepare(checking: issue, prepare) }
                 .disabled(review.stale || !review.ledger.canSave || account == nil)
         } else if let projection {
             MacTradeImpact(
@@ -77,6 +77,23 @@ struct MacTradeForm: View {
                     .tag(Optional(ScopedReference(spaceID: book.spaceID, id: unit.id)))
             }
         }
+    }
+
+    private var issue: Text? {
+        let places = asset.asset.definition.quantityPrecision
+        return MacCapitalIssue.future(date, cutoff: review.edit.today)
+            ?? MacCapitalIssue.number(quantity, in: Text("Quantity"), places: places, locale: locale)
+            ?? MacFormIssue.amount(gross, in: Text("Gross amount"), currency: currency, locale: locale)
+            ?? (fee.isEmpty
+                ? nil : MacFormIssue.amount(fee, in: Text("Fee"), currency: currency, locale: locale, allowsZero: true))
+            ?? inventory.lazy.compactMap { lot in
+                lots[lot.lot.id].flatMap { text in
+                    text.isEmpty
+                        ? nil
+                        : MacCapitalIssue.number(
+                            text, in: Text("Selected lot quantity"), places: places, locale: locale)
+                }
+            }.first
     }
 
     private func prepare(_ device: UUID, _ now: Date) throws -> LedgerCommand {

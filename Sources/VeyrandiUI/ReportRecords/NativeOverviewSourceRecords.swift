@@ -58,18 +58,8 @@
         @Environment(\.nativeOverviewRouteRoot) var routeRoot
         let eventIDs: Set<EntityID<LedgerEvent>>
         let title: String
-        var category: OverviewRoute.CategorySelector?
-        var report: NativeAnalyticsReport?
-        @Figures private var figures
-        var reportCategory: NativeOverviewCategory?
-        @Environment(\.amountsHidden) private var amountsHidden
         @Environment(NativeLedgerSession.self) var ledger
-        @Environment(\.locale) var locale
 
-        private var titleChip: SummaryChip? {
-            guard let category, !category.isOther else { return nil }
-            return .categoryTitle(category.categoryID, in: ledger.book, locale: locale)
-        }
         var events: [LedgerEvent] {
             (ledger.book?.events ?? []).filter { eventIDs.contains($0.id) && $0.metadata.state.hasFinancialEffect }
                 .sorted(by: NativeTransactionQuery.newestFirst)
@@ -78,30 +68,6 @@
         var body: some View {
             let events = events
             return List {
-                if !amountsHidden, let titleChip { NativeTitleChip(chip: titleChip) }
-                if let report, let reportCategory {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale)).font(
-                            Font.allo(.subheadline))
-                        if !amountsHidden {
-                            NativeAnalyticsReportNotice(report: report, category: reportCategory)
-                            LumenMoneyText(
-                                money: reportCategory.complete
-                                    ? OverviewPresentation.money(reportCategory.amount) : nil,
-                                estimated: reportCategory.isEstimated,
-                                time: reportCategory.complete
-                                    ? figures.text(
-                                        FigureEntry(
-                                            hours: NativeAnalyticsHours.of(report, figures)?.categories[
-                                                reportCategory.categoryID],
-                                            money: reportCategory.amount.value, as: .level,
-                                            estimated: reportCategory.isEstimated)) : nil)
-                        }
-                    }
-                    .lumenOpenRows()
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("native.analytics.categorySummary")
-                }
                 if events.isEmpty {
                     Text.shell("No matching records").lumenOpenRows()
                 }

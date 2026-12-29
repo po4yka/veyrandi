@@ -84,7 +84,18 @@
                     .frame(height: height + Self.lift * 2)
                 }
                 .contentShape(.rect)
-                .gesture(selectGesture(widths, in: geometry.size.width))
+                .gesture(
+                    SpatialTapGesture().onEnded { tap in
+                        guard let key = key(at: tap.location.x, widths: widths, in: geometry.size.width) else { return }
+                        choose(selection == key ? nil : key)
+                    }
+                )
+                .gesture(
+                    LumenHold { point in
+                        guard let key = key(at: point.x, widths: widths, in: geometry.size.width), key != chosen
+                        else { return }
+                        choose(key)
+                    })
             }
             .frame(height: height + Self.lift * 2 + Self.caret.height + Self.caretGap)
             .animation(reduceMotion ? Motion.fade : Motion.settle(), value: parts)
@@ -173,24 +184,6 @@
         private func key(at position: CGFloat, widths: [CGFloat], in width: CGFloat) -> Key? {
             let offset = direction == .rightToLeft ? width - position : position
             return Self.index(at: offset, widths: widths).map { shown[$0].key }
-        }
-
-        private func selectGesture(_ widths: [CGFloat], in width: CGFloat) -> some Gesture {
-            SpatialTapGesture()
-                .onEnded { value in
-                    guard let key = key(at: value.location.x, widths: widths, in: width) else { return }
-                    choose(selection == key ? nil : key)
-                }
-                .exclusively(
-                    before: LongPressGesture(minimumDuration: 0.25)
-                        .sequenced(before: DragGesture(minimumDistance: 0))
-                        .onChanged { value in
-                            guard case .second(true, let drag?) = value,
-                                let key = key(at: drag.location.x, widths: widths, in: width), key != chosen
-                            else { return }
-                            choose(key)
-                        }
-                )
         }
     }
 

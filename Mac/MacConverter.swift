@@ -7,6 +7,7 @@ struct MacConverter: View {
     let ledger: MacLedger
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openSettings) private var openSettings
     @State private var from = "USD"
     @State private var destination = "EUR"
     @State private var amount = ""
@@ -93,6 +94,11 @@ struct MacConverter: View {
                 }
             } else {
                 Text("No rate for this pair. Enter a rate for this calculation.")
+                Button("Add a rate") {
+                    ledger.settingsRequest = MacSettingsRequest(tab: .currencies, rate: original)
+                    openSettings()
+                    dismiss()
+                }.accessibilityIdentifier("convertAddRate")
             }
         } else {
             Text("Enter an amount.")
