@@ -126,6 +126,7 @@ the decisions here. Each entry names the file that holds the code.
 - A route subject that is no longer in the published result resolves to nil. The page then shows its recovery state, never another subject. (`Sources/VeyrandiUI/ReportSummary/OverviewRouteResolution.swift`)
 - The Other row of the Overview strip groups the smaller categories. It is not in the ledger result, so the resolver rebuilds it with NativeOverviewProjection.chartCategories. (`Sources/VeyrandiUI/ReportSummary/OverviewRouteResolution.swift`)
 - A missing result or subject shows the recovery page, never another subject. (`Sources/VeyrandiUI/Overview/OverviewRouteView.swift`)
+- The Cash flow card opens its pages with buttons, not with `NavigationLink`. In the Analytics report the card is one list row, and a tap that a link takes in a list row starts each link of that row. The list also draws its own chevron on a link in place of the capsule. (`Sources/VeyrandiUI/CashFlow/NativeOverviewCashFlow.swift`, `Sources/VeyrandiUI/CashFlowCharts/NativeOverviewFlowChart.swift`)
 
 ### VeyrandiUI: Overview runway
 
