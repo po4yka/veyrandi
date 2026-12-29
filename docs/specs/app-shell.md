@@ -246,6 +246,7 @@ Every root SHALL show a system large title, except Transactions during a search 
 - **THEN** the list column shows the avatar and the More menu
 - **AND** the context item and Add are at the trailing top of the record pane, next to the actions of the record
 - **AND** during a search the record pane shows neither of them
+- **AND** while the record pane shows a page opened from the record, the context item and Add are in the list column
 
 #### Scenario: Avatar hit area
 

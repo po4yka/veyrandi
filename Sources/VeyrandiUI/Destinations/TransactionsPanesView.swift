@@ -46,7 +46,7 @@
                             .navigationTitle(Text(verbatim: " "))
                             .toolbarTitleDisplayMode(.large)
                     } else {
-                        list.environment(\.nativeRootActionsInPane, true)
+                        list.environment(\.nativeRootActionsInPane, shell.recordPanePath.isEmpty)
                     }
                 }
                 .environment(\.horizontalSizeClass, .regular)

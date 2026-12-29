@@ -53,7 +53,8 @@ check confirms them.
   records has no detail pane: its page is one column of the readable width, and
   the two panes come back with the first record. Record panes stay for
   Transactions only. There, the context item and Add are at the top of the
-  record pane, next to the actions of the record. The account page is one column in each width: the balance with its
+  record pane, next to the actions of the record. When a page from the record
+  shows in the pane, they go back to the list column. The account page is one column in each width: the balance with its
   level line, then the records. **Design default (2026-12-23):** this replaces the
   trailing balance-history column of the owner decision of 2026-10-15, because the
   line is now part of the hero.
