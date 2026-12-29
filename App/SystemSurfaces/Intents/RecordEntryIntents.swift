@@ -190,7 +190,7 @@ struct RecordExpenseIntent: AppIntent {
             let confirmation = RecordExpenseConfirmation(
                 request: request, catalog: catalog,
                 localeIdentifier: SystemSurfaceIntentAnswer.snapshot?.localeIdentifier
-                    ?? Bundle.main.preferredLocalizations.first ?? "en")
+                    ?? Bundle.main.preferredLocalizations.first ?? "en", accountName: account.name)
             let choice = try await choose(confirmation)
             guard choice != .cancel else {
                 return .result(dialog: IntentDialog(LocalizedStringResource("Nothing was saved.", table: "AppIntents")))

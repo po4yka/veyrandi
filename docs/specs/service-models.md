@@ -2149,7 +2149,7 @@ When hidden mode or the app lock comes on, the app SHALL remove the system surfa
 
 ### Requirement: Widget gallery sample
 
-When the widget gallery shows a Veyrandi widget and the app has written no system surface snapshot, the widget SHALL show a sample with made-up names and amounts of the current month. The sample SHALL use the currency and the formats of the device language. When a snapshot exists, the gallery SHALL show the widget from that snapshot.
+When the widget gallery shows a Veyrandi widget and no readable system surface snapshot exists, the widget SHALL show a sample with made-up names and amounts of the current month. The sample SHALL use the currency and the formats of the device language. When a readable snapshot exists, the gallery SHALL show the widget from that snapshot.
 
 #### Scenario: Gallery with an empty store
 

@@ -57,9 +57,9 @@ struct SurfaceSample {
         return FinancialDateRange(checkedStart: start, end: end)
     }
 
-    func value(_ amount: Int, _ estimated: Bool = false) -> SystemSurfaceAmount? {
+    func value(_ amount: Int) -> SystemSurfaceAmount? {
         guard !hidden, let money = Money(exactly: "\(amount)", currency: currency) else { return nil }
-        return SystemSurfaceAmount(money, isEstimated: estimated)
+        return SystemSurfaceAmount(money)
     }
 
     func content() -> SystemSurfaceContent? {
@@ -69,7 +69,7 @@ struct SurfaceSample {
             cashFlow: cashFlow(month), budgets: [budget(month)], accounts: accounts(),
             upcoming: SystemSurfaceUpcoming(horizonEnd: horizon, total: value(705), items: items()),
             netWorth: SystemSurfaceNetWorth(
-                value: value(11_059, true), change: value(2_076, true), changeSince: later(-today.day),
+                value: value(11_059), change: value(2_076), changeSince: later(-today.day),
                 trend: hidden ? [] : [8_420, 8_760, 8_983, 11_059]),
             trips: range(later(9), later(15)).map {
                 [
@@ -84,9 +84,10 @@ struct SurfaceSample {
     func cashFlow(_ month: FinancialDateRange) -> SystemSurfaceCashFlow {
         let spans = [(1, 7, 827, true), (8, 14, 186, false), (15, 21, 228, true), (22, 28, 138, false)]
         var weeks: [SystemSurfaceCashFlow.Week] = spans.compactMap { span in
-            range(day(span.0), day(span.1)).map {
+            let past = span.0 <= today.day
+            return range(day(span.0), day(span.1)).map {
                 .init(
-                    dates: $0, expense: span.0 <= today.day ? value(span.2) : nil, hasIncome: !hidden && span.3,
+                    dates: $0, expense: past ? value(span.2) : nil, hasIncome: !hidden && span.3 && past,
                     isCurrent: (span.0...span.1).contains(today.day))
             }
         }
@@ -97,7 +98,7 @@ struct SurfaceSample {
             ("Housing", 753), ("Groceries", 243), ("Eating out", 168), ("Transport", 96),
         ]
         return SystemSurfaceCashFlow(
-            period: month, difference: value(2_032, true), income: value(3_410), expense: value(1_378, true),
+            period: month, difference: value(2_032), income: value(3_410), expense: value(1_378),
             weeks: weeks,
             categories: hidden ? [] : names.map { .init(categoryID: UUID(), name: text($0.0), amount: value($0.1)) })
     }

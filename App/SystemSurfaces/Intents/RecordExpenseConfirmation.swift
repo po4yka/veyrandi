@@ -8,6 +8,9 @@ import VeyrandiPresentation
 
 struct RecordExpenseConfirmation: Hashable, Sendable {
     let amount: String
+    let figure: SystemSurfaceAmount?
+    let currency: String
+    let localeIdentifier: String
     let account: String
     let category: String?
     let date: String
@@ -15,8 +18,14 @@ struct RecordExpenseConfirmation: Hashable, Sendable {
     let note: String?
     let amountsHidden: Bool
 
-    init(request: NativeAutomationEntryRequest, catalog: NativeAutomationCatalog, localeIdentifier: String) {
+    init(
+        request: NativeAutomationEntryRequest, catalog: NativeAutomationCatalog, localeIdentifier: String,
+        accountName: String = ""
+    ) {
         let text = SystemSurfaceText(localeIdentifier: localeIdentifier)
+        self.localeIdentifier = localeIdentifier
+        currency = request.currency
+        figure = catalog.amountsHidden ? nil : Self.money(request).map { SystemSurfaceAmount($0) }
         amountsHidden = catalog.amountsHidden
         amount =
             amountsHidden
@@ -27,7 +36,7 @@ struct RecordExpenseConfirmation: Hashable, Sendable {
             guard let id else { return nil }
             return catalog.items.first { $0.kind == kind && $0.id == id.uuidString }?.name
         }
-        account = name(.account, request.sourceUnitID) ?? ""
+        account = name(.account, request.sourceUnitID) ?? accountName
         category = name(.category, request.categoryID)
         date = text.dayMonth(request.date)
         book = catalog.spaceName
@@ -52,7 +61,7 @@ struct RecordExpenseConfirmation: Hashable, Sendable {
         case (true, _):
             IntentDialog(
                 LocalizedStringResource(
-                    "Amounts are hidden. Review this expense from \(account) in Veyrandi?", table: "AppIntents"))
+                    "Amounts are hidden. Edit this expense from \(account) in Veyrandi?", table: "AppIntents"))
         case (false, let category?):
             IntentDialog(
                 LocalizedStringResource("Save \(amount) from \(account) in \(category)?", table: "AppIntents"))
@@ -85,15 +94,14 @@ struct RecordExpenseConfirmationView: View {
             Text(LocalizedStringResource("Expense", table: "AppIntents"))
                 .font(SystemSurfaceFigure.text(.footnote, weight: .medium))
                 .foregroundStyle(.secondary)
-            Text(verbatim: confirmation.amount)
-                .font(.system(.largeTitle, design: .rounded, weight: .semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityLabel(
-                    confirmation.amountsHidden
-                        ? Text(LocalizedStringResource("Amount hidden", table: "AppIntents"))
-                        : Text(verbatim: confirmation.amount))
+            SystemSurfaceFigure(
+                confirmation.figure, currencyCode: confirmation.currency,
+                text: SystemSurfaceText(localeIdentifier: confirmation.localeIdentifier), precision: .exact, size: 34
+            )
+            .accessibilityLabel(
+                confirmation.amountsHidden
+                    ? Text(LocalizedStringResource("Amount hidden", table: "AppIntents"))
+                    : Text(verbatim: confirmation.amount))
             row(LocalizedStringResource("Account", table: "AppIntents"), confirmation.account)
             row(
                 LocalizedStringResource("Category", table: "AppIntents"),

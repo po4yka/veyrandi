@@ -21883,157 +21883,157 @@
         }
       }
     },
-    "Amounts are hidden. Review this expense from %@ in Veyrandi?" : {
+    "Amounts are hidden. Edit this expense from %@ in Veyrandi?" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المبالغ مخفية. هل تريد مراجعة هذا المصروف من %@ في Veyrandi؟"
+            "value" : "المبالغ مخفية. هل تريد تعديل هذا المصروف من %@ في Veyrandi؟"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beløb er skjult. Gennemse denne udgift fra %@ i Veyrandi?"
+            "value" : "Beløb er skjult. Rediger denne udgift fra %@ i Veyrandi?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beträge sind ausgeblendet. Diese Ausgabe von %@ in Veyrandi prüfen?"
+            "value" : "Beträge sind ausgeblendet. Diese Ausgabe von %@ in Veyrandi bearbeiten?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Amounts are hidden. Review this expense from %@ in Veyrandi?"
+            "value" : "Amounts are hidden. Edit this expense from %@ in Veyrandi?"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los importes están ocultos. ¿Revisar este gasto de %@ en Veyrandi?"
+            "value" : "Los importes están ocultos. ¿Editar este gasto de %@ en Veyrandi?"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summat on piilotettu. Tarkistetaanko tämä meno tililtä %@ Veyrandissa?"
+            "value" : "Summat on piilotettu. Muokataanko tätä menoa tililtä %@ Veyrandissa?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les montants sont masqués. Vérifier cette dépense depuis %@ dans Veyrandi ?"
+            "value" : "Les montants sont masqués. Modifier cette dépense depuis %@ dans Veyrandi ?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הסכומים מוסתרים. לבדוק את ההוצאה הזו מ־%@ ב־Veyrandi?"
+            "value" : "הסכומים מוסתרים. לערוך את ההוצאה הזו מ־%@ ב־Veyrandi?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "राशियाँ छिपी हैं। क्या %@ से यह खर्च Veyrandi में जाँचें?"
+            "value" : "राशियाँ छिपी हैं। क्या %@ से यह खर्च Veyrandi में एडिट करें?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jumlah disembunyikan. Periksa pengeluaran ini dari %@ di Veyrandi?"
+            "value" : "Jumlah disembunyikan. Ubah pengeluaran ini dari %@ di Veyrandi?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gli importi sono nascosti. Controllare questa spesa da %@ in Veyrandi?"
+            "value" : "Gli importi sono nascosti. Modificare questa spesa da %@ in Veyrandi?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金額は非表示です。%@からのこの支出をVeyrandiで確認しますか？"
+            "value" : "金額は非表示です。%@からのこの支出をVeyrandiで編集しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "금액이 숨겨져 있습니다. %@에서 나간 이 지출을 Veyrandi에서 확인할까요?"
+            "value" : "금액이 숨겨져 있습니다. %@에서 나간 이 지출을 Veyrandi에서 편집할까요?"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beløp er skjult. Se gjennom denne utgiften fra %@ i Veyrandi?"
+            "value" : "Beløp er skjult. Rediger denne utgiften fra %@ i Veyrandi?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bedragen zijn verborgen. Deze uitgave van %@ in Veyrandi controleren?"
+            "value" : "Bedragen zijn verborgen. Deze uitgave van %@ in Veyrandi wijzigen?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kwoty są ukryte. Sprawdzić ten wydatek z konta %@ w Veyrandi?"
+            "value" : "Kwoty są ukryte. Edytować ten wydatek z konta %@ w Veyrandi?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os valores estão ocultos. Revisar esta despesa de %@ no Veyrandi?"
+            "value" : "Os valores estão ocultos. Editar esta despesa de %@ no Veyrandi?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Суммы скрыты. Проверить этот расход со счёта «%@» в Veyrandi?"
+            "value" : "Суммы скрыты. Изменить этот расход со счёта «%@» в Veyrandi?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belopp är dolda. Granska den här utgiften från %@ i Veyrandi?"
+            "value" : "Belopp är dolda. Redigera den här utgiften från %@ i Veyrandi?"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ซ่อนจำนวนเงินอยู่ ตรวจสอบรายจ่ายนี้จาก %@ ใน Veyrandi ไหม"
+            "value" : "ซ่อนจำนวนเงินอยู่ แก้ไขรายจ่ายนี้จาก %@ ใน Veyrandi ไหม"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutarlar gizli. %@ hesabından bu gider Veyrandi’de incelensin mi?"
+            "value" : "Tutarlar gizli. %@ hesabından bu gider Veyrandi’de düzenlensin mi?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Суми приховано. Перевірити цю витрату з рахунку «%@» у Veyrandi?"
+            "value" : "Суми приховано. Редагувати цю витрату з рахунку «%@» у Veyrandi?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Số tiền đang bị ẩn. Xem lại khoản chi này từ %@ trong Veyrandi?"
+            "value" : "Số tiền đang bị ẩn. Sửa khoản chi này từ %@ trong Veyrandi?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金额已隐藏。要在 Veyrandi 中查看来自%@的这笔支出吗？"
+            "value" : "金额已隐藏。要在 Veyrandi 中编辑来自%@的这笔支出吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金額已隱藏。要在 Veyrandi 中查看來自%@的這筆支出嗎？"
+            "value" : "金額已隱藏。要在 Veyrandi 中編輯來自%@的這筆支出嗎？"
           }
         }
       }
