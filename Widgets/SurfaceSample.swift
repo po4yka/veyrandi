@@ -11,6 +11,12 @@ struct SurfaceSample {
     let now: Date
     let calendar: Calendar
 
+    static let scales: [String: Int] = [
+        "DKK": 10, "NOK": 10, "SEK": 10, "PLN": 10, "CZK": 10, "MXN": 10, "TRY": 10, "UAH": 10, "EGP": 10,
+        "CNY": 10, "HKD": 10, "TWD": 10, "THB": 10, "RUB": 100, "JPY": 100, "INR": 100, "KRW": 1_000,
+        "IDR": 10_000, "VND": 10_000,
+    ]
+
     static let space = UUID(uuidString: "00000000-0000-0000-0000-000000000001") ?? UUID()
 
     static func snapshot(
@@ -57,8 +63,12 @@ struct SurfaceSample {
         return FinancialDateRange(checkedStart: start, end: end)
     }
 
+    var scale: Int { Self.scales[currency.code] ?? 1 }
+
+    func scaled(_ amounts: [Double]) -> [Double] { hidden ? [] : amounts.map { $0 * Double(scale) } }
+
     func value(_ amount: Int) -> SystemSurfaceAmount? {
-        guard !hidden, let money = Money(exactly: "\(amount)", currency: currency) else { return nil }
+        guard !hidden, let money = Money(exactly: "\(amount * scale)", currency: currency) else { return nil }
         return SystemSurfaceAmount(money)
     }
 
@@ -70,7 +80,7 @@ struct SurfaceSample {
             upcoming: SystemSurfaceUpcoming(horizonEnd: horizon, total: value(705), items: items()),
             netWorth: SystemSurfaceNetWorth(
                 value: value(11_059), change: value(2_076), changeSince: later(-today.day),
-                trend: hidden ? [] : [8_420, 8_760, 8_983, 11_059]),
+                trend: scaled([8_420, 8_760, 8_983, 11_059])),
             trips: range(later(9), later(15)).map {
                 [
                     SystemSurfaceTrip(
@@ -108,9 +118,9 @@ struct SurfaceSample {
         return SystemSurfaceBudget(
             budgetID: UUID(), name: text("Monthly"), period: month, daysLeft: last - today.day, limit: value(400),
             spent: value(318), remaining: value(82), isOver: hidden ? nil : false,
-            cumulative: hidden ? [] : (1...today.day).map { spent * Double($0) / Double(today.day) },
+            cumulative: scaled((1...today.day).map { spent * Double($0) / Double(today.day) }),
             envelopes: envelopes(),
-            evenPace: hidden ? [] : (1...last).map { 400 * Double($0) / Double(last) },
+            evenPace: scaled((1...last).map { 400 * Double($0) / Double(last) }),
             paceShare: hidden ? nil : 0.8)
     }
 

@@ -2149,7 +2149,7 @@ When hidden mode or the app lock comes on, the app SHALL remove the system surfa
 
 ### Requirement: Widget gallery sample
 
-When the widget gallery shows a Veyrandi widget and no readable system surface snapshot exists, the widget SHALL show a sample with made-up names and amounts of the current month. The sample SHALL use the currency and the formats of the device language. When a readable snapshot exists, the gallery SHALL show the widget from that snapshot.
+When the widget gallery shows a Veyrandi widget and no readable system surface snapshot exists, the widget SHALL show a sample with made-up names and amounts of the current month. The sample SHALL use the currency and the formats of the device language. Its amounts SHALL fit the currency: each amount, chart line and total SHALL be multiplied by one power of ten for the currency, such as 100 for rubles and yen and 1 for euros and dollars, so that a rent of 650 EUR shows as 65 000 RUB (owner decision 34, 2026-12-29). The sample SHALL use no exchange rate. When a readable snapshot exists, the gallery SHALL show the widget from that snapshot.
 
 #### Scenario: Gallery with an empty store
 
