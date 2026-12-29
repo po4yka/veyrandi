@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -64,5 +65,34 @@ struct RecordExpenseConfirmationTests {
         #expect(dinar.confirmation(hidden: false).amount.contains("1.234"))
         let euro = try Fixture(currency: .eur, amount: "12.5")
         #expect(euro.confirmation(hidden: false, locale: "ru_RU").amount.contains("12,50"))
+    }
+
+    @Test func everyValueFitsTheSnippetAtTheLargestTextSize() throws {
+        let fixture = try Fixture(currency: .eur, amount: "1234.56")
+        let made = fixture.catalog(hidden: false)
+        var json = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(made)) as? [String: Any])
+        let category = UUID()
+        var items = try #require(json["items"] as? [Any])
+        let long = NativeAutomationCatalog.Item(
+            kind: .category, id: category.uuidString, name: "Kitchen renovation and household repairs",
+            permitsExpense: true)
+        items.append(try JSONSerialization.jsonObject(with: JSONEncoder().encode(long)))
+        json["items"] = items
+        let catalog = try JSONDecoder().decode(
+            NativeAutomationCatalog.self, from: JSONSerialization.data(withJSONObject: json))
+        let request = NativeAutomationEntryRequest(
+            spaceID: fixture.request.spaceID, kind: .expense, amountText: "1234.56", currency: "EUR",
+            date: fixture.day, sourceUnitID: UUID(), destinationUnitID: nil, categoryID: category,
+            note: "Dinner with the whole team after the quarterly planning meeting in the old town")
+        let confirmation = RecordExpenseConfirmation(
+            request: request, catalog: catalog, localeIdentifier: "en_US",
+            accountName: "Everyday spending account with a long name")
+        #expect(confirmation.category == "Kitchen renovation and household repairs")
+        let renderer = ImageRenderer(
+            content: RecordExpenseConfirmationContent(confirmation: confirmation)
+                .environment(\.dynamicTypeSize, .accessibility5))
+        renderer.proposedSize = ProposedViewSize(width: 360, height: nil)
+        let height = try #require(renderer.uiImage?.size.height)
+        #expect(height <= RecordExpenseConfirmationView.height, "Height \(height) exceeds the snippet limit.")
     }
 }
