@@ -62,6 +62,8 @@ check confirms them.
   card and the work of the period; the second holds the other sections. In a
   narrower window and at accessibility text sizes, the content is one column
   of the readable width.
+- Settings: in a regular-width window, the list of Settings is a sidebar and
+  the page shows beside it. In a compact-width window, each page pushes.
 - Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
   640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
 - Sheets: a small sheet is a popover; entry and review use the large or form sheet size.

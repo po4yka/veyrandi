@@ -2882,7 +2882,7 @@ When amount hiding or a lock requires the privacy cover, the coordinator SHALL e
 - **AND** explicitly pausing, showing amounts, and reopening the draft reveals exactly `12.`
 
 ### Requirement: Adaptive Settings viewport
-Settings SHALL use one native full-screen cover on iPhone and iPad with its own navigation stack and usable scrollable content at supported text sizes. Its presentation SHALL preserve Close, the current root and stack, privacy state and existing commands without hiding accessibility content or replacing the native host.
+Settings SHALL use one native full-screen cover on iPhone and iPad with a native split view and usable scrollable content at supported text sizes. In a regular-width window the list of Settings SHALL be the sidebar column and the chosen page SHALL show beside it, with one Close action at the trailing top of the page column; before a choice the page column SHALL say "Choose a setting". In a compact-width window the split view SHALL collapse to one stack that pushes each page, as on iPhone. Its presentation SHALL preserve Close, the current root and stack, privacy state and existing commands without hiding accessibility content or replacing the native host.
 
 #### Scenario: Largest localized Settings
 - **WHEN** Settings opens at the largest supported text size in English or Russian on iPad
