@@ -28,4 +28,19 @@ struct SurfaceSampleTests {
         #expect(budget.remaining == nil && budget.limit == nil && budget.cumulative.isEmpty)
         #expect(budget.period.end.day == 28)
     }
+
+    @Test(arguments: [("ru_RU", "RUB", 100), ("ja_JP", "JPY", 100), ("de_DE", "EUR", 1), ("en_US", "USD", 1)])
+    func scalesTheAmountsToTheCurrency(locale: String, code: String, scale: Int) throws {
+        let moment = try Date("2026-12-20T12:00:00Z", strategy: .iso8601)
+        let content = try #require(content(SurfaceSample.snapshot(on: moment, localeIdentifier: locale)))
+        let budget = try #require(content.budgets.first)
+        let limit = try #require(budget.limit?.money), spent = try #require(budget.spent?.money)
+        let remaining = try #require(budget.remaining?.money)
+        #expect(limit.currency.code == code)
+        #expect(limit.amount.decimalValue == Decimal(400 * scale))
+        #expect(limit.amount.decimalValue == spent.amount.decimalValue + remaining.amount.decimalValue)
+        #expect(budget.evenPace.last == Double(400 * scale))
+        #expect(content.netWorth?.trend.last == Double(5_059 * scale))
+        #expect(content.upcoming.items.last?.amount?.money.amount.decimalValue == Decimal(650 * scale))
+    }
 }
