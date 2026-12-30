@@ -192,6 +192,15 @@ Receipt and PDF capture SHALL report failures and partial reads, support accessi
 - **THEN** the page gives the reason and a button that opens the entry form
 - **AND** the reason goes away when the person chooses another image
 
+### Requirement: A dropped receipt uses the same capture
+
+An image or a PDF that a person drops on the app window SHALL use the same reading, limits, failures, and review as the Receipt method and the File method. An image larger than the photo limit SHALL show the failure of the Receipt method. [App shell: Dropped receipt](app-shell.md#requirement-dropped-receipt) owns where the drop opens.
+
+#### Scenario: A dropped image is too large
+
+- **WHEN** the person drops an image larger than the photo limit
+- **THEN** Add opens the Receipt method with the message that the file is too large, and nothing is read or saved
+
 ### Requirement: Recognition follows the languages of the person
 
 Text recognition of an image or a scanned page SHALL use the preferred languages of the device that the recognizer supports, in their order, and then English and Russian. A preferred language that the recognizer does not support SHALL NOT stop the recognition.
