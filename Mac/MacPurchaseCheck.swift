@@ -69,7 +69,7 @@ struct MacPurchaseCheck: View {
                     .disabled(input == nil).keyboardShortcut(.defaultAction).accessibilityIdentifier("purchaseCheck")
                     .id(context.read.basis)
                 if let issue { issue }
-            }.formStyle(.grouped).frame(minWidth: 310)
+            }.formStyle(.grouped).frame(minWidth: 250)
             resultPanel
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -115,7 +115,7 @@ struct MacPurchaseCheck: View {
                     input == nil ? LocalizedStringKey("Enter a price to check the purchase") : "Ready to check",
                     systemImage: "cart")
             }
-        }.frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+        }.frame(minWidth: 240, maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func clear(keepConfirmation: Bool = false) {

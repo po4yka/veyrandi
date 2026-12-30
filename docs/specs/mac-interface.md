@@ -546,6 +546,12 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **WHEN** the section names and Create cannot fit on one line
 - **THEN** the section picker becomes a menu and Create keeps its full label
 
+#### Scenario: Open Life tools or Purchase decisions in a narrow window
+
+- **WHEN** the window is too narrow for the Life tools kinds on one line
+- **THEN** the kind picker becomes a menu, and the page keeps the width of the window
+- **AND** the purchase check form and its answer fit side by side, with the answer text on more lines
+
 #### Scenario: Change the plan section
 
 - **WHEN** a person changes between Payments and income, Budgets, and the other sections

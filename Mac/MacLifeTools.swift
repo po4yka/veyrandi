@@ -94,13 +94,20 @@ struct MacLifeTools: View {
     @State private var failed = false
     @State private var search = ""
 
+    private var kinds: some View {
+        Picker("Life tools", selection: $kind) {
+            ForEach(MacLifeKind.allCases, id: \.self) { Text($0.title).tag($0) }
+        }.labelsHidden()
+    }
+
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Picker("Life tools", selection: $kind) {
-                    ForEach(MacLifeKind.allCases, id: \.self) { Text($0.title).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden().fixedSize()
-                Spacer()
+                ViewThatFits(in: .horizontal) {
+                    kinds.pickerStyle(.segmented).fixedSize()
+                    kinds.pickerStyle(.menu).fixedSize()
+                }
+                Spacer(minLength: 0)
             }
             if ledger.lifeFailed {
                 Button("Retry") { Task { await ledger.loadLife() } }
