@@ -30,9 +30,15 @@
             case .fits where hidden, .over where hidden, .allowance where hidden:
                 Text.shell("Amounts are hidden.")
             case .fits(let value):
-                Text.shell("It fits: \(text.money(value.after)) left in \(value.envelope.name) after it.")
+                let (name, estimated) = (value.envelope.name, value.isEstimated)
+                let spoken = text.spokenMoney(value.after, estimated: estimated, phrase: true)
+                Text.shell("It fits: \(text.money(value.after, estimated: estimated)) left in \(name) after it.")
+                    .accessibilityLabel(Text.shell("It fits: \(spoken) left in \(name) after it."))
             case .over(let value):
-                Text.shell("Over \(value.envelope.name) by \(text.money(value.after.negated())).")
+                let (over, name, estimated) = (value.after.negated(), value.envelope.name, value.isEstimated)
+                let spoken = text.spokenMoney(over, estimated: estimated, phrase: true)
+                Text.shell("Over \(name) by \(text.money(over, estimated: estimated)).")
+                    .accessibilityLabel(Text.shell("Over \(name) by \(spoken)."))
             case .allowance(let value):
                 if let short = value.shortBy {
                     Text.shell("Short by \(text.money(short)) until the period ends.")
