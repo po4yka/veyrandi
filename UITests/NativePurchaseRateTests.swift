@@ -3,21 +3,24 @@ import XCTest
 @MainActor
 final class NativePurchaseRateTests: XCTestCase {
     func testCheckNamesTheRateAndCalculatesAgainAfterSave() async {
-        await checkFlow(
+        let app = await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "New rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27")
+            editor: "New rate", pair: "USD to EUR", rate: "0.92", result: "Over by about 243.27")
+        XCTAssertTrue(
+            text(containing: "Over Monthly budget by about 243.27", in: app).exists,
+            "The answer says that a converted amount is about.")
     }
 
     func testRussianCheckNamesTheRateAndCalculatesAgainAfterSave() async {
         await checkFlow(
             language: ShellLaunch.russian, caption: "Недоступно: нет курса USD к EUR на 24 сентября",
-            editor: "Новый курс", pair: "USD к EUR", rate: "0,92", result: "Перерасход 243,27")
+            editor: "Новый курс", pair: "USD к EUR", rate: "0,92", result: "Перерасход примерно 243,27")
     }
 
     func testCheckAtTheLargestTextSize() async {
         await checkFlow(
             language: ShellLaunch.english, caption: "Not available: No USD to EUR rate for September 24",
-            editor: "New rate", pair: "USD to EUR", rate: "0.92", result: "Over by €243.27", largestText: true)
+            editor: "New rate", pair: "USD to EUR", rate: "0.92", result: "Over by about 243.27", largestText: true)
     }
 
     func testCheckWithHiddenAmountsNamesTheRateAndHidesTheResult() async {
@@ -46,10 +49,10 @@ final class NativePurchaseRateTests: XCTestCase {
         retain("Wait form after the rate", in: app)
     }
 
-    private func checkFlow(
+    @discardableResult private func checkFlow(
         language: [String], caption: String, editor: String, pair: String, rate: String, result: String,
         hidden: Bool = false, largestText: Bool = false
-    ) async {
+    ) async -> XCUIApplication {
         let app = await prepared(language, hidden: hidden, largestText: largestText)
         let check = app.buttons["native.purchases.check"]
         reveal(check, in: app)
@@ -83,6 +86,7 @@ final class NativePurchaseRateTests: XCTestCase {
             retain("Purchase decisions", in: app)
             assertDecisionsStack(in: app)
         }
+        return app
     }
 
     private func addRate(_ rate: String, editor: String, pair: String, in app: XCUIApplication) async {

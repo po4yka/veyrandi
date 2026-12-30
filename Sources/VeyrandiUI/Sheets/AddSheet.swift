@@ -43,6 +43,7 @@
         @State var formIsRoot = true
         @State var contextLinkFailed = false
         @State var explained: NativeCaptureExplainedMethod?
+        @State var droppedFile: URL?
 
         var body: some View {
             NavigationStack {
@@ -108,10 +109,13 @@
                     })
             )
             .onAppear(perform: openAtOnce)
-            .onDisappear { overview?.clearPendingEntry() }
+            .onDisappear {
+                overview?.clearPendingEntry(); removeDroppedFile()
+            }
             .onChange(of: shell.reviewDraftID) { Task { _ = await openReviewDraft() } }
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger, attachments: attachmentStore) }
+                if await openDroppedReceipt() { return }
                 if form { await finishOpeningAtOnce(); return }
                 await entry?.loadDrafts()
                 if await openReviewDraft() { finishOpening(); return }
@@ -199,7 +203,8 @@
             .toolbar {
                 if !form {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { leave() }.accessibilityIdentifier("shell.sheet.close")
+                        Button(role: .close) { leave() }.keyboardShortcut(.cancelAction)
+                            .accessibilityIdentifier("shell.sheet.close")
                     }
                 }
             }

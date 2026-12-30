@@ -10,6 +10,8 @@ struct FigureBasis {
 
     func flow(_ parts: [NativeLifeTimePart]) -> NativeLifeTimeFlow { time.flow(parts) }
 
+    func baseline(_ history: NativeCategoryHistory) -> ExactRational? { history.baselineHours(in: time) }
+
     func hours(_ money: Money, on day: FinancialDate) -> ExactRational? { time.value(of: money, on: day)?.hours }
 
     func total(_ amounts: [(amount: Money, date: FinancialDate)]) -> ExactRational? { time.total(amounts)?.hours }

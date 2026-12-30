@@ -13,6 +13,7 @@ extension NativeCaptureSession {
     public var savedRecordCount: Int { savedCount - savedPlanCount }
     public func firstSavedRecords(_ limit: Int) -> [NativeCaptureSavedRecord] { Array(savedRecords.prefix(limit)) }
     public func clearFailure() { failure = nil }
+    func fail(_ reason: NativeCaptureFailure) { failure = .capture(reason) }
 
     public func save(today: FinancialDate, locale: Locale) async {
         guard !busy, phase == .review else { return }
