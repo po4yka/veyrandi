@@ -80,7 +80,9 @@ the orb at 20 points marks Ask AI in the toolbar and the device route on the AI 
 page. **Owner decision (2026-12-24):** the AI analysis row in the root of Settings has a
 drawn icon, a speech bubble with three bars, because the static orb is almost invisible
 between the other icons.
-The toolbar pairs it with "AI" (RU "ИИ"). The
+The toolbar pairs it with "AI" (RU "ИИ"). The orb is beside the word at compact
+width or height. At regular width and height it is above the word, because the top
+tab bar of an iPad mini leaves too little width for the two side by side. The
 sparkle symbol is not used for AI. A data-path line carries the glyph of its subject:
 a lock on the device route, an outward arrow on a cloud route. The Norn companion
 stays out of UI surfaces (section 9).
