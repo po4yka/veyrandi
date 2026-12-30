@@ -21,7 +21,7 @@ struct NativeEntrySessionBoundaryTests {
         await entry.adopt(NativeEntryDraft(spaceID: SpaceID(), date: open.date))
         #expect(entry.draft == nil)
         await entry.adopt(captured)
-        #expect(entry.draft == captured && entry.inputMode == .fullForm && entry.defaultSelection == .unassigned)
+        #expect(entry.draft == captured && entry.defaultSelection == .unassigned)
         #expect(await harness.drafts.read(spaceID: entry.ledger.spaceID) == [captured])
     }
 
@@ -410,7 +410,6 @@ extension NativeEntrySessionBoundaryTests {
         #expect(await entry.discard())
         await entry.startTemplate(template, date: date, locale: .init(identifier: "en_US"))
         #expect(entry.draft?.namedTemplate == template)
-        #expect(entry.inputMode == .amountFirst)
         #expect(entry.defaultSelection != .unassigned)
     }
 }

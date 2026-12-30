@@ -1,10 +1,6 @@
 import Foundation
 public import VeyrandiCore
 
-public enum NativeEntryMode: String, CaseIterable, Hashable, Sendable {
-    case amountFirst, fullForm
-}
-
 public enum NativeEntryDateMode: String, CaseIterable, Hashable, Sendable { case today, lastUsed }
 public enum NativeEntryKeypad: String, CaseIterable, Hashable, Sendable { case decimal, calculator }
 public enum NativeEntryOptionalField: String, CaseIterable, Hashable, Sendable { case payee, tags, location, note }

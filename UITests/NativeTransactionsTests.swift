@@ -379,9 +379,9 @@ extension NativeTransactionsTests {
         app.openEntryMethods()
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout)); manual.tap()
-        let kind = app.shellElement("native.entry.kind")
-        XCTAssertTrue(kind.waitForExistence(timeout: shellTimeout)); kind.tap()
-        app.buttons["Income"].tap()
+        let direction = app.shellElement("native.entry.direction")
+        XCTAssertTrue(direction.waitForExistence(timeout: shellTimeout))
+        direction.buttons["Income"].tap()
         let account = app.shellElement("native.entry.account")
         account.tap(); app.buttons["Shell fixture account · EUR"].tap()
         let amount = app.textFields["native.entry.amount"]

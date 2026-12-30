@@ -148,7 +148,7 @@ final class NativePlacesTests: XCTestCase {
         amount.tap(); amount.typeText("12.50")
         app.buttons["native.entry.inputDone"].tap()
 
-        let detailsGroup = app.shellElement("native.entry.details")
+        let detailsGroup = app.shellElement("native.entry.moreDetails")
         showCoreControl(detailsGroup, in: app)
         detailsGroup.tap()
         let row = app.buttons["native.entry.location"]

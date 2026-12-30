@@ -74,7 +74,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         let title = app.buttons["native.entry.manual"]
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
         let viewport = title.frame
-        XCTAssertEqual(title.label, "Full form")
+        XCTAssertEqual(title.label, "By hand")
         XCTAssertFalse(viewport.isEmpty)
         let window = app.windows.firstMatch.frame
         XCTAssertTrue(window.contains(viewport), "The complete title must fit in the actual foreground window.")
@@ -88,7 +88,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
                 framePixels: window.applying(transform), viewportPixels: viewport.applying(transform)))
         let visibleChooser = try captureCard(in: app, checkpoint: "Add chooser with amounts shown", titleRegion: region)
         XCTAssertTrue(
-            visibleChooser.phrases.contains("Full form"),
+            visibleChooser.phrases.contains("By hand"),
             "The positive control must read the actual Add chooser in the app image.")
         restore(app)
         XCTAssertTrue(chooser.exists)
@@ -199,7 +199,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.add", in: app)
         let visible = try captureCard(in: app, checkpoint: "Add chooser with amounts shown")
         XCTAssertTrue(
-            visible.phrases.contains { $0.contains("Full form") },
+            visible.phrases.contains { $0.contains("By hand") },
             "The positive control must read the actual Add chooser.")
         restore(app)
         closeShellSheet(in: app)
@@ -273,7 +273,7 @@ extension ShellPrivacyCoverTests {
         amount.tap()
         amount.typeText("12.50")
         finishAddInput(in: app)
-        let details = app.shellElement("native.entry.details")
+        let details = app.shellElement("native.entry.moreDetails")
         for _ in 0..<8 where !details.isHittable { slowDrag(in: app, from: 0.6, to: 0.45) }
         XCTAssertTrue(details.isHittable)
         details.tap()
@@ -301,16 +301,16 @@ extension ShellPrivacyCoverTests {
         XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["New record"].exists)
         let note = app.textFields["native.entry.note"]
-        let details = app.shellElement("native.entry.details")
+        let details = app.shellElement("native.entry.moreDetails")
         for _ in 0..<8 where !note.exists && !details.isHittable { slowDrag(in: app, from: 0.6, to: 0.45) }
         if !note.exists { details.tap() }
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(note.value as? String, "Synthetic private note")
-        let kind = app.shellElement("native.entry.kind")
-        for _ in 0..<8 where !kind.exists { slowDrag(in: app, from: 0.4, to: 0.55) }
+        let direction = app.shellElement("native.entry.direction")
+        for _ in 0..<8 where !direction.exists { slowDrag(in: app, from: 0.4, to: 0.55) }
         XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "12.50")
-        let spokenKind = kind.label + " " + (kind.value as? String ?? "")
-        XCTAssertTrue(spokenKind.contains("Expense"), "Resume must preserve the accepted draft direction.")
+        XCTAssertTrue(
+            direction.buttons["Expense"].isSelected, "Resume must preserve the accepted draft direction.")
         XCTAssertTrue(app.shellElement("native.entry.account").label.contains("Shell fixture account"))
         XCTAssertTrue(app.buttons["native.entry.cancel"].isHittable)
         XCTAssertTrue(app.buttons["native.entry.save"].isEnabled)

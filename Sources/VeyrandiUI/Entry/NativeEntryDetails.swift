@@ -10,7 +10,6 @@
         let focus: FocusState<String?>.Binding
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @State private var expanded = false
 
         private var location: String {
             if let choice = entry.draft?.place { return choice.name }
@@ -30,28 +29,7 @@
 
         var body: some View {
             if !hidden, hasLocation || hasNote {
-                if entry.inputMode == .amountFirst {
-                    fields
-                } else {
-                    DisclosureGroup(isExpanded: $expanded) {
-                        fields
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text.shell(title)
-                            if !expanded {
-                                Text(verbatim: summary).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                                    .lineLimit(2)
-                            }
-                        }
-                        .accessibilityIdentifier("native.entry.details")
-                    }
-                    .onChange(of: expanded) { _, open in
-                        if !open && focus.wrappedValue == "native.entry.note" { focus.wrappedValue = nil }
-                    }
-                    .onChange(of: entry.saveWasBlocked) { _, blocked in
-                        if blocked { expanded = true }
-                    }
-                }
+                fields
             } else if hidden {
                 LabeledContent {
                     Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
@@ -61,36 +39,7 @@
             }
         }
 
-        private var title: LocalizedStringKey {
-            if !hasNote { return "Location" }
-            return hasLocation ? "Note and location" : "Note"
-        }
-
-        private var summary: String {
-            let note = entry.draft?.note ?? ""
-            let localizer = Localizer(locale: locale)
-            var parts: [String] = []
-            if hasLocation { parts.append(location.isEmpty ? localizer("Add location") : location) }
-            if hasNote { parts.append(note.isEmpty ? localizer("No note") : note) }
-            return parts.joined(separator: " · ")
-        }
-
         @ViewBuilder private var fields: some View {
-            if hasLocation {
-                NativeEntryLocationRow(entry: entry)
-                if let event = entry.draft?.original, let choice = entry.draft?.place {
-                    let old = event.content.annotations.place
-                    let previous = entry.book?.catalog.places.first { $0.id == old?.id }?.name
-                    if (previous ?? "") != choice.name || (choice.saved != nil && choice.saved != old) {
-                        NativeEntryPriorValue(
-                            value: previous ?? Localizer(locale: locale)(old == nil ? "Not set" : "Unavailable"),
-                            field: "location"
-                        ) {
-                            entry.updateInput { $0.place = nil }
-                        }
-                    }
-                }
-            }
             if hasNote {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Note").accessibilityHidden(true)
@@ -105,6 +54,21 @@
                         NativeEntryPriorValue(
                             value: old.isEmpty ? Localizer(locale: locale)("No note") : old, field: "note"
                         ) { note.wrappedValue = old }
+                    }
+                }
+            }
+            if hasLocation {
+                NativeEntryLocationRow(entry: entry)
+                if let event = entry.draft?.original, let choice = entry.draft?.place {
+                    let old = event.content.annotations.place
+                    let previous = entry.book?.catalog.places.first { $0.id == old?.id }?.name
+                    if (previous ?? "") != choice.name || (choice.saved != nil && choice.saved != old) {
+                        NativeEntryPriorValue(
+                            value: previous ?? Localizer(locale: locale)(old == nil ? "Not set" : "Unavailable"),
+                            field: "location"
+                        ) {
+                            entry.updateInput { $0.place = nil }
+                        }
                     }
                 }
             }

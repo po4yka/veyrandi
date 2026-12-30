@@ -4,7 +4,6 @@
     import VeyrandiPresentation
 
     struct NativeManualMethod: View {
-        let mode: NativeEntryMode
         let action: () -> Void
         @Environment(\.nativePalette) private var palette
         @Environment(\.dynamicTypeSize) private var textSize
@@ -13,9 +12,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.colorScheme) private var scheme
 
-        private var quick: Bool { mode == .amountFirst }
-        private var title: LocalizedStringKey { quick ? "Quick entry" : "Full form" }
-        private var detail: LocalizedStringKey { quick ? "Amount first" : "Type and account" }
+        private let title: LocalizedStringKey = "By hand"
 
         var body: some View {
             Button(action: action) {
@@ -24,8 +21,6 @@
                         example.frame(height: 36).padding(.bottom, 4).accessibilityHidden(true)
                     }
                     Text.shell(title).font(Font.allo(.body, weight: .medium))
-                    Text.shell(detail).font(Font.allo(.footnote))
-                        .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
                 }
                 .foregroundStyle(scheme == .dark ? Color.primary : ShellTint.color(for: palette))
                 .multilineTextAlignment(.leading)
@@ -36,37 +31,21 @@
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(Text.shell(title))
-            .accessibilityHint(Text.shell(detail))
         }
 
         private var sampleAmount: String {
             (Decimal(2450) / 100).formatted(.number.precision(.fractionLength(2)).locale(locale))
         }
 
-        @ViewBuilder private var example: some View {
-            if quick {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 4) {
-                        Text(verbatim: hidden ? "••••" : sampleAmount)
-                            .font(Lumen.figureFont(22, weight: .semibold, relativeTo: .body))
-                            .lineLimit(1).minimumScaleFactor(0.75)
-                        Capsule().frame(width: 2, height: 21)
-                    }
-                    Capsule().frame(height: 1).opacity(0.45)
+        private var example: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    Text(verbatim: hidden ? "••••" : sampleAmount)
+                        .font(Lumen.figureFont(22, weight: .semibold, relativeTo: .body))
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                    Capsule().frame(width: 2, height: 21)
                 }
-            } else {
-                VStack(spacing: 4) {
-                    sampleRow("Type", width: 28)
-                    sampleRow("Account", width: 44)
-                }
-            }
-        }
-
-        private func sampleRow(_ label: LocalizedStringKey, width: CGFloat) -> some View {
-            HStack(spacing: 8) {
-                Text.shell(label).font(Font.allo(.footnote)).lineLimit(1)
-                Spacer(minLength: 0)
-                Capsule().frame(maxWidth: width, maxHeight: 4).opacity(0.5)
+                Capsule().frame(height: 1).opacity(0.45)
             }
         }
     }

@@ -72,7 +72,7 @@ in [Settings](12-setup-spaces-and-privacy.md) comes before these two.
   the icon of the category in the category color before the name. The name keeps the
   label color, and a pressed chip uses the press feedback of a row (section 10).
 - In a compact width, each amount uses a native field with the decimal keypad, in
-  quick entry, the full form and Edit. The numbers-and-punctuation keyboard replaces it when the
+  the entry form and Edit. The numbers-and-punctuation keyboard replaces it when the
   person selects the calculator keypad or permits sums in the amount. In a regular
   width, each amount uses the numbers-and-punctuation keyboard: the decimal keypad of
   iPad is a popover, and the first tap on Save only closes it.
@@ -94,6 +94,13 @@ category chips start at one leading edge. The amount is the largest element: a b
 Allo figure of 44 pt, or of 34 pt at the accessibility text sizes. The save
 destination is a footnote under the account, and the edge line of the form card is
 lighter than on a page ([surface layers](../../specs/surface-layers.md)).
+
+**Owner decision (2026-12-30):** a new record and Edit use one form (UX audit IP-22).
+Edit, Repeat recent, Duplicate, a template and a resumed draft open the form of Add, with
+the values of the record. Edit differs only in its title, Save changes, no Entry method and
+no Save as template, the previous value under a changed field, no keyboard at the start, and
+More details open when the record has details. The page of entry methods has one way to type
+a record, By hand ([requirement](../../specs/app-navigation.md)).
 
 **Owner decision (2026-12-22):** below the amount of an expense, one footnote shows
 what is left in the budget after this record, "€57.50 left until Sep 30", or the

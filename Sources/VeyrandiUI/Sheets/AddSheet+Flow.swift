@@ -22,7 +22,7 @@
             let loaded = await entry?.loadDefaults() == true
             if loaded, let date = today {
                 await entry?.start(
-                    date: date, locale: locale, mode: .amountFirst, followsDateMode: shell.addDate == nil)
+                    date: date, locale: locale, followsDateMode: shell.addDate == nil)
                 if entry?.draft != nil, entry?.saved == false { openForm() }
             }
         }
@@ -45,10 +45,10 @@
             }
         }
 
-        func startManual(_ entry: NativeEntrySession, mode: NativeEntryMode = .fullForm) {
+        func startManual(_ entry: NativeEntrySession) {
             Task {
                 guard let date = today else { return }
-                await entry.start(date: date, locale: locale, mode: mode, followsDateMode: shell.addDate == nil)
+                await entry.start(date: date, locale: locale, followsDateMode: shell.addDate == nil)
                 if entry.draft != nil, !entry.saved {
                     openForm()
                 }
@@ -177,7 +177,7 @@
                 if entry.draft?.original == nil {
                     Button {
                         Task {
-                            if let date = today { await entry.start(date: date, locale: locale, mode: entry.inputMode) }
+                            if let date = today { await entry.start(date: date, locale: locale) }
                             if let tripID = overview?.pendingTripID { entry.updateInput { $0.overviewTripID = tripID } }
                         }
                     } label: {
