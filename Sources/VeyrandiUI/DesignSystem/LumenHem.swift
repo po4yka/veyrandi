@@ -23,12 +23,13 @@
         var recent = 0
         @Binding var selection: Int?
         var hidden = false
+        var held: Binding<Bool> = .constant(false)
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
             LumenHemStage(
                 snapshots: snapshots, first: first, recent: recent, fraction: first == 0 ? 0 : 1,
-                selection: $selection, hidden: hidden
+                selection: $selection, hidden: hidden, held: held
             )
             .animation(reduceMotion || hidden ? nil : Motion.settle(LumenHeroMotion.fill), value: first == 0)
         }
@@ -64,6 +65,7 @@
 
         @Binding var selection: Int?
         let hidden: Bool
+        @Binding var held: Bool
         @State private var hold: CGPoint?
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
@@ -155,11 +157,13 @@
                 )
                 .gesture(
                     LumenHold { point in
-                        guard !hidden else { return }
-                        hold = hold ?? CGPoint(x: origin.x + point.x, y: origin.y + point.y)
-                        selection = index(point) ?? selection
+                        held = true
+                        guard let near = index(point) else { return }
+                        if !hidden { hold = hold ?? CGPoint(x: origin.x + point.x, y: origin.y + point.y) }
+                        selection = near
                     } ended: {
                         hold = nil
+                        held = false
                     })
         }
     }

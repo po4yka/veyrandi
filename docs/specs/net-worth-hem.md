@@ -69,13 +69,35 @@ The range control SHALL select the snapshots of the hem. The scale SHALL use onl
 
 ### Requirement: Selection on the hem
 
-A tap or a press SHALL select the nearest complete snapshot, and a drag after the press SHALL move the selection. The drag SHALL NOT start the back swipe of a pushed page. The selection SHALL show the glass marker on the net worth line, the lit part of that ray as a dotted guide, and a readout with the date, the net worth, the assets, and the liabilities. A tap on the selected snapshot SHALL clear the selection. Hidden amounts SHALL allow no selection.
+A tap or a press SHALL select the nearest complete snapshot, and a drag after the press SHALL move the selection. The drag SHALL NOT start the back swipe of a pushed page. The selection SHALL show the glass marker on the net worth line, the lit part of that ray as a dotted guide, and a readout with the date, the net worth, the assets, and the liabilities. A tap on the selected snapshot SHALL clear the selection. With hidden amounts a tap SHALL select nothing, and a press and a drag SHALL show no marker and no readout.
 
 #### Scenario: Select a snapshot
 
 - **WHEN** the person taps the fourth of twelve snapshots
 - **THEN** the marker shows on the net worth line of that snapshot
 - **AND** the readout shows its date and its three amounts
+
+### Requirement: The Capital page under the finger
+
+On the Capital root, while a press holds the hem, the complete page SHALL show the snapshot under the finger: the net worth, the assets, the liabilities, and each account, investment, other asset, and debt with its value on that date. The date SHALL stand where "As of" stands. The step SHALL be one complete snapshot, which is a month end; the page SHALL NOT show a value between two snapshots. A saved snapshot holds totals only, so on its month the readout SHALL show it and the page SHALL show today. A row that the read values but has no value on that date SHALL say "No value on" and the date, except with hidden amounts; an account with no balance on that date SHALL say "Unavailable". When the finger lifts, at any moment, the page SHALL show today and the selection SHALL clear. A tap SHALL select a snapshot for the readout only and SHALL NOT change the page.
+
+While the page shows a past date, a row SHALL NOT open its page, the Capital commands of the More menu SHALL NOT show, Portfolio review SHALL NOT show, and a debt SHALL NOT show its next payment. The content above the hem SHALL keep its height, so the hem does not move under the finger. Each move SHALL only choose a value that the root read already has: the read keeps the rows of each month end that it calculates for the hem. With hidden amounts the date SHALL change and every amount SHALL stay hidden. With Reduce Motion the page SHALL change in steps with no spring. The adjustable action and the left and right arrow keys SHALL step the page date too; a step to the newest snapshot, or the Escape key, SHALL show today.
+
+#### Scenario: Hold the hem on an earlier month
+
+- **WHEN** the person holds the hem on the snapshot of 31 October
+- **THEN** the lead shows "Net worth · 31 Oct" and the net worth, the assets, and the liabilities of that date
+- **AND** each row shows its value of 31 October, and no row opens a page
+
+#### Scenario: Lift the finger
+
+- **WHEN** the person lifts the finger
+- **THEN** the page shows the values of today, "As of" and today's date, and no selection
+
+#### Scenario: Hold the hem with hidden amounts
+
+- **WHEN** amounts are hidden and the person holds the hem on an earlier snapshot
+- **THEN** the lead shows that date, and the hem shows no marker and the page shows no amount
 
 ### Requirement: Motion of the hem
 

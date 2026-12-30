@@ -8,11 +8,13 @@
     struct NativeCapitalLead: View {
         let snapshot: NativeOverviewSnapshot?
         let failed: Bool
+        @Binding var past: FinancialDate?
         let showList: (() -> Void)?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var selection: FinancialDate?
         @State private var basisPresented = false
         @Environment(\.locale) private var locale
@@ -30,17 +32,36 @@
         @ViewBuilder private func content(_ snapshot: NativeOverviewSnapshot) -> some View {
             let capital = snapshot.capital
             let history = NativeNetWorthHistory(points: capital.monthly, today: snapshot.query.today)
+            let point = past.flatMap { date in capital.monthly.first { $0.date == date } }
             VStack(alignment: .leading, spacing: 12) {
-                state(capital)
-                hero(capital, currency: snapshot.query.reportingCurrency)
-                NativeNetWorthSentence(capital: capital, period: snapshot.query.period)
-                if capital.netWorth == nil { NativeCapitalMissingValues(capital: capital, root: .capital) }
-                if !hidden && !capital.liabilities.isEmpty {
+                ZStack(alignment: .topLeading) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        state(capital)
+                        hero(capital, currency: snapshot.query.reportingCurrency)
+                    }
+                    .opacity(point == nil ? 1 : 0)
+                    .accessibilityHidden(point != nil)
+                    .allowsHitTesting(point == nil)
+                    if let point {
+                        VStack(alignment: .leading, spacing: 12) {
+                            pastState(point, tall: capital.netWorth == nil || capital.estimates.netWorth)
+                            pastHero(point, currency: snapshot.query.reportingCurrency)
+                        }
+                    }
+                }
+                Group {
+                    NativeNetWorthSentence(capital: capital, period: snapshot.query.period)
+                    if capital.netWorth == nil { NativeCapitalMissingValues(capital: capital, root: .capital) }
+                }
+                .opacity(point == nil ? 1 : 0)
+                .accessibilityHidden(point != nil)
+                .allowsHitTesting(point == nil)
+                if !hidden && (!capital.liabilities.isEmpty || hadLiabilities(capital)) {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline, spacing: 24) {
-                            totals(capital)
+                            totals(capital, point)
                         }.fixedSize(horizontal: true, vertical: false)
-                        VStack(alignment: .leading, spacing: 12) { totals(capital) }
+                        VStack(alignment: .leading, spacing: 12) { totals(capital, point) }
                     }
                 }
             }
@@ -49,14 +70,29 @@
             if history.form == .line || history.comparison.count > 1 {
                 NativeNetWorthHistoryChart(
                     history: history, currency: snapshot.query.reportingCurrency, selection: $selection,
-                    showList: showList,
+                    past: $past, showList: showList,
                     showSnapshot: { shell.open(ledger.spaceID.overviewRoute(.capitalSnapshot($0))) }
                 )
                 .lumenHeroHandOff()
             }
         }
 
-        @ViewBuilder private func totals(_ capital: NativeOverviewCapital) -> some View {
+        private func hadLiabilities(_ capital: NativeOverviewCapital) -> Bool {
+            capital.monthly.contains { point in point.liabilities.map { !$0.amount.isZero } ?? false }
+        }
+
+        @ViewBuilder private func totals(_ capital: NativeOverviewCapital, _ point: NativeOverviewCapitalPoint?)
+            -> some View
+        {
+            if let point {
+                figure("Assets", point.assets, estimated: point.estimates.assets, incomplete: false)
+                figure("Liabilities", point.liabilities, estimated: point.estimates.liabilities, incomplete: false)
+            } else {
+                todayTotals(capital)
+            }
+        }
+
+        @ViewBuilder private func todayTotals(_ capital: NativeOverviewCapital) -> some View {
             figure(
                 "Assets", capital.assetTotal ?? capital.partial?.assets,
                 estimated: capital.assetTotal == nil
@@ -143,6 +179,48 @@
                 }
             }
             .accessibilityElement(children: .combine)
+        }
+    }
+
+    extension NativeCapitalLead {
+        private func pastState(_ point: NativeOverviewCapitalPoint, tall: Bool) -> some View {
+            ViewThatFits(in: .horizontal) {
+                if !textSize.isAccessibilitySize {
+                    HStack(spacing: 6) { pastLabels(point, stacked: false) }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(minHeight: tall ? 44 : nil, alignment: .leading)
+                }
+                VStack(alignment: .leading, spacing: 4) { pastLabels(point, stacked: true) }
+            }
+            .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
+            .accessibilityElement(children: .combine)
+        }
+
+        @ViewBuilder private func pastLabels(_ point: NativeOverviewCapitalPoint, stacked: Bool) -> some View {
+            Text.shell("Net worth").fontWeight(.medium)
+            if point.estimates.netWorth {
+                if !stacked { Text(verbatim: "·").accessibilityHidden(true) }
+                Text.shell("Estimate")
+            }
+            if !stacked { Text(verbatim: "·").accessibilityHidden(true) }
+            Text(verbatim: pastDate(point.date)).fontWeight(.semibold)
+                .accessibilityIdentifier("native.capital.pastDate")
+        }
+
+        private func pastDate(_ date: FinancialDate) -> String {
+            guard let day = NativeFinancialDay.display(date) else { return "" }
+            let style = Date.FormatStyle.dateTime.day().month()
+            return day.formatted(
+                (date.year == snapshot?.query.today.year ? style : style.year()).shown(in: locale))
+        }
+
+        @ViewBuilder private func pastHero(_ point: NativeOverviewCapitalPoint, currency: Currency) -> some View {
+            LumenMoneyText(
+                money: hidden ? nil : point.netWorth, currency: currency, size: .hero,
+                estimated: point.estimates.netWorth
+            )
+            .contentTransition(reduceMotion ? .identity : .numericText())
+            .accessibilityIdentifier("native.capital.netWorth")
         }
     }
 

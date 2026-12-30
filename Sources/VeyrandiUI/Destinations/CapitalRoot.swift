@@ -24,6 +24,7 @@
         @State private var reordering = false
         @State private var snapshotRequest = 0
         @State private var snapshotFailed = false
+        @State private var past: FinancialDate?
 
         private struct InvestmentRoute: Identifiable {
             let id = UUID()
@@ -31,9 +32,9 @@
         }
 
         var body: some View {
-            NativeAccountList {
+            NativeAccountList(past: pastPoint?.date) {
                 NativeCapitalLead(
-                    snapshot: snapshot, failed: failed,
+                    snapshot: snapshot, failed: failed, past: $past,
                     showList: NativeCapitalSnapshots.saved(in: ledger.book).isEmpty
                         ? nil : { shell.open(.capitalSnapshots(spaceID: ledger.spaceID.rawValue)) })
             } supplementary: {
@@ -46,7 +47,7 @@
                 NativeCapitalSnapshotSaving(snapshot: snapshot, saveRequest: snapshotRequest, failed: $snapshotFailed)
             )
             .rootChrome(for: .capital)
-            .environment(\.capitalMenu, menu)
+            .environment(\.capitalMenu, pastPoint == nil ? menu : nil)
             .sheet(isPresented: $growth) {
                 if let reporting = currency?.value?.reportingCurrency {
                     NativeCapitalGrowthView(
@@ -72,9 +73,34 @@
             }
         }
 
+        private var pastPoint: NativeOverviewCapitalPoint? {
+            past.flatMap { date in snapshot?.capital.monthly.first { $0.date == date } }
+        }
+
         private func position(_ matching: (NativeOverviewPosition) -> Bool) -> NativeOverviewPosition? {
+            if let pastPoint { return pastPoint.positions?.first(where: matching) }
             guard let capital = snapshot?.capital else { return nil }
             return (capital.assets + capital.liabilities).first(where: matching)
+        }
+
+        private func missing(_ value: NativeOverviewPosition?) -> String? {
+            guard let pastPoint, !hidden, let value, value.amount == nil,
+                let day = NativeFinancialDay.display(pastPoint.date)
+            else {
+                return nil
+            }
+            let date = day.formatted(.dateTime.day().month(.abbreviated).shown(in: locale))
+            return Localizer(locale: locale)("No value on \(date)")
+        }
+
+        @ViewBuilder private func link<Label: View>(_ route: ShellRoute, @ViewBuilder label: () -> Label)
+            -> some View
+        {
+            if pastPoint == nil {
+                NavigationLink(value: route, label: label)
+            } else {
+                label().frame(minHeight: 44)
+            }
         }
 
         @ViewBuilder private var noncashSection: some View {
@@ -85,8 +111,8 @@
         private func noncashBlock(_ items: [NoncashPosition]) -> some View {
             Section {
                 ForEach(items, id: \.id) { item in
-                    NavigationLink(
-                        value: ShellRoute.noncash(
+                    link(
+                        ShellRoute.noncash(
                             root: .capital, spaceID: ledger.spaceID.rawValue, positionID: item.id.rawValue)
                     ) {
                         let value = position { $0.noncashID == item.id }
@@ -94,7 +120,8 @@
                             name: NativeNameMask.name(item.definition.name, hidden: hidden),
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false,
                             showsShare: true, percent: value?.compactPercent,
-                            caption: item.archivedOn == nil ? nil : Localizer(locale: locale)("Archived"))
+                            caption: missing(value)
+                                ?? (item.archivedOn == nil ? nil : Localizer(locale: locale)("Archived")))
                     }
                     .accessibilityIdentifier("native.noncash.row.\(item.id.rawValue.uuidString)")
                 }
@@ -110,18 +137,20 @@
         private var debtBlock: some View {
             Section {
                 ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
-                    NavigationLink(
-                        value: ShellRoute.debt(
+                    link(
+                        ShellRoute.debt(
                             root: .capital, spaceID: ledger.spaceID.rawValue, debtID: plan.debt.id.rawValue)
                     ) {
                         let value = position { $0.debtID == plan.debt.id }
                         NativePositionRow(
                             name: NativeNameMask.name(plan.debt.definition.name, hidden: hidden),
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false,
-                            caption: debtTimelines[plan.debt.id].flatMap(nextPayment),
+                            caption: pastPoint == nil
+                                ? debtTimelines[plan.debt.id].flatMap(nextPayment) : missing(value),
                             time: value?.amount.flatMap {
                                 figures.text(
-                                    $0, on: snapshot?.capital.asOf, as: .level, estimated: value?.isEstimated ?? false)
+                                    $0, on: pastPoint?.date ?? snapshot?.capital.asOf, as: .level,
+                                    estimated: value?.isEstimated ?? false)
                             })
                     }
                     .accessibilityIdentifier("native.debt.row.\(plan.debt.id.rawValue.uuidString)")
@@ -177,8 +206,8 @@
         private var investmentBlock: some View {
             Section {
                 ForEach(ledger.book?.capital.holdings ?? [], id: \.position.id) { holding in
-                    NavigationLink(
-                        value: ShellRoute.investment(
+                    link(
+                        ShellRoute.investment(
                             root: .capital, spaceID: ledger.spaceID.rawValue, positionID: holding.position.id.rawValue)
                     ) {
                         let value = position { $0.holdingID == holding.position.id }
@@ -187,11 +216,11 @@
                                 .map { NativeNameMask.name($0.asset.definition.name, hidden: hidden) }
                                 ?? Localizer(locale: locale)("Unavailable"),
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false, showsShare: true,
-                            percent: value?.compactPercent)
+                            percent: value?.compactPercent, caption: missing(value))
                     }
                     .accessibilityIdentifier("native.investment.row.\(holding.position.id.rawValue.uuidString)")
                 }
-                if ledger.book?.capital.holdings.isEmpty == false {
+                if ledger.book?.capital.holdings.isEmpty == false, pastPoint == nil {
                     NavigationLink(value: ShellRoute.portfolio(root: .capital, spaceID: ledger.spaceID.rawValue)) {
                         Text.shell("Portfolio review")
                     }

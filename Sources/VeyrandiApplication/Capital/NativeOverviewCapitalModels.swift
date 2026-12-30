@@ -32,6 +32,7 @@ public struct NativeOverviewCapitalPoint: Hashable, Sendable {
     public let estimates: CapitalSnapshot.Estimates
     public let changeEstimated: Bool
     public var isSaved = false
+    public var positions: [NativeOverviewPosition]?
 }
 
 public struct NativeCapitalPartial: Hashable, Sendable {

@@ -9,6 +9,7 @@
         let history: NativeNetWorthHistory
         let currency: Currency
         @Binding var selection: FinancialDate?
+        let past: Binding<FinancialDate?>?
         let showList: (() -> Void)?
         let showSnapshot: (FinancialDate) -> Void
         @State private var range: NativeNetWorthHistory.Range
@@ -16,12 +17,14 @@
 
         init(
             history: NativeNetWorthHistory, currency: Currency, selection: Binding<FinancialDate?>,
+            past: Binding<FinancialDate?>? = nil,
             initialRange: NativeNetWorthHistory.Range = .all, showList: (() -> Void)?,
             showSnapshot: @escaping (FinancialDate) -> Void
         ) {
             self.history = history
             self.currency = currency
             _selection = selection
+            self.past = past
             _range = State(initialValue: initialRange)
             self.showList = showList
             self.showSnapshot = showSnapshot
@@ -76,6 +79,7 @@
             #endif
             .onChange(of: hidden) { _, isHidden in
                 if isHidden { selection = nil }
+                past?.wrappedValue = nil
             }
             .onChange(of: range) { _, _ in clearUncoveredSelection() }
             .onChange(of: history) { _, _ in clearUncoveredSelection() }
@@ -88,7 +92,7 @@
             NativeNetWorthHistoryReadout(history: history, range: range, selected: selectedRow, currency: currency)
             NativeNetWorthHistoryPlot(
                 rows: history.rows, first: history.firstShown(in: range), recent: history.firstShown(in: .recent),
-                selection: $selection)
+                selection: $selection, past: past)
             if history.hasGap(in: range) {
                 Text.shell("A missing snapshot breaks the line. No change is inferred across it.")
                     .font(Font.allo(.caption)).foregroundStyle(OverviewColors.secondaryLabel)
@@ -106,6 +110,7 @@
                     .buttonStyle(.actionCapsule).accessibilityIdentifier("native.chart.netWorthHistory.detail")
                     Button {
                         selection = nil
+                        past?.wrappedValue = nil
                     } label: {
                         Text.shell("Clear selection")
                     }
@@ -133,8 +138,12 @@
         let first: Int
         let recent: Int
         @Binding var selection: FinancialDate?
+        let past: Binding<FinancialDate?>?
+        @State private var held = false
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.layoutDirection) private var direction
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         private var index: Binding<Int?> {
             Binding {
@@ -146,7 +155,13 @@
 
         private var spoken: String {
             let localizer = Localizer(locale: locale)
-            guard !hidden else { return localizer("Amounts are hidden") }
+            guard !hidden else {
+                let hiddenText = localizer("Amounts are hidden")
+                guard let date = past?.wrappedValue, let day = NativeFinancialDay.display(date) else {
+                    return hiddenText
+                }
+                return day.formatted(.dateTime.day().month().year().shown(in: locale)) + ", " + hiddenText
+            }
             guard
                 let row = rows.first(where: { $0.date == selection && $0.isComplete }) ?? rows.last(where: \.isComplete)
             else { return localizer("Unavailable") }
@@ -156,8 +171,29 @@
         var body: some View {
             LumenHem(
                 snapshots: rows.map(LumenHemSnapshot.init), first: first, recent: recent,
-                selection: index, hidden: hidden
+                selection: index, hidden: hidden, held: $held
             )
+            .onChange(of: selection) { _, date in
+                if held { show(date) }
+            }
+            .onChange(of: held) { _, isHeld in
+                guard past != nil else { return }
+                if isHeld {
+                    show(selection)
+                } else {
+                    selection = nil
+                    show(nil)
+                }
+            }
+            .focusable()
+            .onKeyPress(.leftArrow) { press(direction == .rightToLeft ? .increment : .decrement) }
+            .onKeyPress(.rightArrow) { press(direction == .rightToLeft ? .decrement : .increment) }
+            .onKeyPress(.escape) {
+                guard past?.wrappedValue != nil else { return .ignored }
+                selection = nil
+                show(nil)
+                return .handled
+            }
             .accessibilityElement()
             .accessibilityLabel(Text.shell("Net worth history"))
             .accessibilityValue(Text(verbatim: spoken))
@@ -165,14 +201,34 @@
             .accessibilityIdentifier("native.chart.netWorthHistory.plot")
         }
 
+        private func press(_ direction: AccessibilityAdjustmentDirection) -> KeyPress.Result {
+            step(direction)
+            return .handled
+        }
+
         private func step(_ direction: AccessibilityAdjustmentDirection) {
             let complete = rows.indices.filter { $0 >= first && rows[$0].isComplete }
-            guard !hidden, !complete.isEmpty else { return }
+            guard past != nil || !hidden, !complete.isEmpty else { return }
             let selected = complete.firstIndex { rows[$0].date == selection }
             guard selected != nil || direction == .decrement else { return }
             let place = selected ?? complete.count - 1
             let next = min(max(place + (direction == .increment ? 1 : -1), 0), complete.count - 1)
             selection = rows[complete[next]].date
+            show(selection)
+        }
+
+        private func show(_ date: FinancialDate?) {
+            guard let past else { return }
+            let row = date.flatMap { date in rows.first { $0.date == date && $0.isComplete && !$0.isSaved } }
+            let next = row.flatMap { $0.isCurrent ? nil : $0.date }
+            guard next != past.wrappedValue else { return }
+            if reduceMotion {
+                var transaction = Transaction(animation: nil)
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { past.wrappedValue = next }
+            } else {
+                withAnimation(Motion.select) { past.wrappedValue = next }
+            }
         }
     }
 #endif

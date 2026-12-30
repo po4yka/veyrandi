@@ -9,15 +9,19 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         private let lead: Lead
         private let supplementary: Supplementary
+        private let past: FinancialDate?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
 
-        init(@ViewBuilder lead: () -> Lead, @ViewBuilder supplementary: () -> Supplementary) {
-            self.lead = lead(); self.supplementary = supplementary()
+        init(
+            past: FinancialDate? = nil, @ViewBuilder lead: () -> Lead,
+            @ViewBuilder supplementary: () -> Supplementary
+        ) {
+            self.past = past; self.lead = lead(); self.supplementary = supplementary()
         }
 
         var body: some View {
-            let cutoff = ledger.financialDay(referenceDate)
+            let cutoff = past ?? ledger.financialDay(referenceDate)
             NativeRootColumns(identifier: "native.accounts") {
                 NativeRootHeader()
                 Group {
@@ -34,12 +38,14 @@
                                         NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
                                         Image(systemName: "chevron.forward")
                                             .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                                            .opacity(past == nil ? 1 : 0)
                                             .accessibilityHidden(
                                                 true)
                                     }
                                     .frame(minHeight: 44).contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                                .disabled(past != nil)
                                 .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
                             }
                         }
