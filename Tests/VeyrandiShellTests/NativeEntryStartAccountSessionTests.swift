@@ -26,7 +26,7 @@ struct NativeEntryStartAccountSessionTests {
         await ledger.load()
         let entry = NativeEntrySession(ledger: ledger)
         await entry.loadDrafts()
-        await entry.start(date: date, locale: .init(identifier: "en_US"), mode: .amountFirst)
+        await entry.start(date: date, locale: .init(identifier: "en_US"))
         #expect(entry.draft?.source?.id == setup.unitID)
         #expect(await entry.canCloseWithoutConfirmation())
     }

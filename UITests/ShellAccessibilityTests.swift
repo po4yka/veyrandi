@@ -78,7 +78,7 @@ final class ShellAccessibilityTests: XCTestCase {
             XCTAssertFalse(shellTabButton(root, in: app).isHittable, "Keep the presenting tabs inactive.")
         }
         let methods = [
-            "amountFirst", "manual", "capture.receipt", "capture.voice", "capture.text", "capture.document",
+            "manual", "capture.receipt", "capture.voice", "capture.text", "capture.document",
         ]
         var targets: [CGRect] = []
         for method in methods {

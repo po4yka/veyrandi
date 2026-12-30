@@ -696,3 +696,8 @@ With masked names the row shows no service ([section 16](spec/16-widgets.md)).
 Owner decision (2026-12-30): on Transactions and Analytics, Hide amounts stays the first item of the More menu
 and gets no toolbar item. The toolbar item of these roots stays Search and Ask AI, so Add keeps its word on iPhone
 (UX audit of 2026-12-16, S15; [section 11](spec/11-iphone-ipad-accessibility-and-localization.md)).
+
+Owner decision (2026-12-30): a new record and Edit use one form. Edit opens the form of Add with the values of the
+record, and the Full form method leaves the page of entry methods. The landing of a saved record follows as variant A:
+the row settles in its day, only the changed digits of the figures move, and Undo stays in the banner (UX audit of
+2026-12-16, IP-22 and section 8.1; [section 6](spec/06-entry-editing-and-review.md)).

@@ -4,11 +4,10 @@ public import VeyrandiCore
 
 extension NativeEntrySession {
     public func startAtOnce(
-        date: FinancialDate, locale: Locale, mode: NativeEntryMode, tripID: UUID? = nil,
+        date: FinancialDate, locale: Locale, tripID: UUID? = nil,
         travel: ScopedReference<AccountUnit>? = nil
     ) {
         guard draftReadState == .notLoaded, !busy, draft == nil else { return }
-        inputMode = mode
         var value = startValue(date: date, kind: .expense, locale: locale, followsDateMode: false)
         value.overviewTripID = tripID
         value.source = travel ?? value.source

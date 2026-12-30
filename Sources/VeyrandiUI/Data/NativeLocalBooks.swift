@@ -29,7 +29,7 @@
     }
 
     struct NativeBookDestination: View {
-        enum Context { case entry, name, file }
+        enum Context { case entry, file }
         let spaceID: SpaceID
         let context: Context
         @Environment(\.nativeLocalBooksSession) private var localBooks
@@ -51,7 +51,6 @@
 
         var body: some View {
             switch context {
-            case .name: Text(verbatim: name)
             case .entry: Text.shell("Saves to \(name)")
             case .file:
                 Text.shell("Import into \(name)")

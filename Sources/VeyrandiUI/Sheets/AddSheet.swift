@@ -142,17 +142,10 @@
 
         private func manualMethods(_ entry: NativeEntrySession) -> some View {
             Section {
-                NativeEntryMethodPair {
-                    NativeManualMethod(mode: .amountFirst) {
-                        startManual(entry, mode: .amountFirst)
-                    }
-                    .accessibilityIdentifier("native.entry.amountFirst")
-                    NativeManualMethod(mode: .fullForm) {
-                        startManual(entry)
-                    }
-                    .accessibilityIdentifier("native.entry.manual")
+                NativeManualMethod {
+                    startManual(entry)
                 }
-                .id(dynamicTypeSize.isAccessibilitySize)
+                .accessibilityIdentifier("native.entry.manual")
                 .disabled(entry.busy || entry.draftReadState != .ready)
                 .listRowInsets(EdgeInsets())
                 .lumenOpenRows()

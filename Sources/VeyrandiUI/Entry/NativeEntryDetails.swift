@@ -10,7 +10,6 @@
         let focus: FocusState<String?>.Binding
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @State private var expanded = false
 
         private var location: String {
             if let choice = entry.draft?.place { return choice.name }
@@ -30,28 +29,7 @@
 
         var body: some View {
             if !hidden, hasLocation || hasNote {
-                if entry.inputMode == .amountFirst {
-                    fields
-                } else {
-                    DisclosureGroup(isExpanded: $expanded) {
-                        fields
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text.shell(title)
-                            if !expanded {
-                                Text(verbatim: summary).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                                    .lineLimit(2)
-                            }
-                        }
-                        .accessibilityIdentifier("native.entry.details")
-                    }
-                    .onChange(of: expanded) { _, open in
-                        if !open && focus.wrappedValue == "native.entry.note" { focus.wrappedValue = nil }
-                    }
-                    .onChange(of: entry.saveWasBlocked) { _, blocked in
-                        if blocked { expanded = true }
-                    }
-                }
+                fields
             } else if hidden {
                 LabeledContent {
                     Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
@@ -59,20 +37,6 @@
                     Text.shell("Note and location")
                 }
             }
-        }
-
-        private var title: LocalizedStringKey {
-            if !hasNote { return "Location" }
-            return hasLocation ? "Note and location" : "Note"
-        }
-
-        private var summary: String {
-            let note = entry.draft?.note ?? ""
-            let localizer = Localizer(locale: locale)
-            var parts: [String] = []
-            if hasLocation { parts.append(location.isEmpty ? localizer("Add location") : location) }
-            if hasNote { parts.append(note.isEmpty ? localizer("No note") : note) }
-            return parts.joined(separator: " · ")
         }
 
         @ViewBuilder private var fields: some View {

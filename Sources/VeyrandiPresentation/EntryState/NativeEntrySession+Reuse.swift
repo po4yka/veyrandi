@@ -9,7 +9,6 @@ extension NativeEntrySession {
         defer { busy = false }
         do {
             var value = try repeatedDraft(operation, book: book, date: date, locale: locale)
-            inputMode = .fullForm
             defaultSelection = .unassigned
             if await loadDefaults(), let defaults {
                 defaultSelection = defaults.selection(in: book)
@@ -68,7 +67,6 @@ extension NativeEntrySession {
                 value.feeText = amountText(fee.amount)
             }
             value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
-            inputMode = .fullForm
             await beginCleanDraft(value)
         } catch { failure = .changedSource }
     }
@@ -84,7 +82,6 @@ extension NativeEntrySession {
             guard await loadDefaults(), let book = ledger.book else { return }
             let value = try NativeTemplateUse.draft(template, in: book, date: date, locale: locale, defaults: defaults)
             defaultSelection = defaults?.selection(in: book) ?? .unassigned
-            inputMode = .amountFirst
             draft = value; saved = false
             await persist(value)
         } catch { failure = .changedSource }
@@ -99,7 +96,7 @@ extension NativeEntrySession {
         do {
             let operation = try NativeEntryRecentOperation(event: event, book: book)
             let value = try repeatedDraft(operation, book: book, date: date, locale: locale)
-            inputMode = .fullForm; defaultSelection = .unassigned
+            defaultSelection = .unassigned
             draft = value; saved = false
             await persist(value)
         } catch { failure = .changedSource }

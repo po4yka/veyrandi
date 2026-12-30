@@ -39,7 +39,7 @@
             else { return }
             let session = NativeEntrySession(ledger: ledger, attachments: attachmentStore)
             session.startAtOnce(
-                date: date, locale: locale, mode: .amountFirst, tripID: overview?.pendingTripID, travel: travel)
+                date: date, locale: locale, tripID: overview?.pendingTripID, travel: travel)
             entry = session
             openForm()
         }

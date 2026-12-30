@@ -12,7 +12,6 @@
         @Environment(\.amountsHidden) private var amountsHidden
         @Environment(\.locale) var locale
         @State private var failed = false
-        @State private var expanded = false
         private var showsPayee: Bool {
             entry.draft?.counterparty != nil || (!hidden.contains(.payee) && entry.draft?.kind != .transfer)
         }
@@ -38,48 +37,16 @@
                 }
                 if entry.draft?.ruleChoiceConfirmed != true { suggestion(book) }
                 if failed { Text.shell("The rule result changed. Review the current details.") }
-                if entry.inputMode != .amountFirst { group(book) }
             }
-        }
-
-        private func group(_ book: LedgerBook) -> some View {
-            DisclosureGroup(isExpanded: $expanded) {
-                details(book)
-            } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text.shell(hidden.contains(.tags) && tags.wrappedValue.isEmpty ? "Reports" : "Tags and reports")
-                    if !expanded {
-                        Text(verbatim: summary(book)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                            .lineLimit(2)
-                    }
-                }
-                .accessibilityIdentifier("native.entry.reports")
-            }
-            .onChange(of: entry.saveWasBlocked) { _, blocked in
-                if blocked { expanded = true }
-            }
-        }
-
-        private func summary(_ book: LedgerBook) -> String {
-            let localizer = Localizer(locale: locale)
-            let reports = localizer(
-                entry.draft?.excludedFromReports == true ? "Excluded from reports" : "Included in reports")
-            if hidden.contains(.tags), tags.wrappedValue.isEmpty { return reports }
-            let label = tagNames(tags.wrappedValue, in: book)
-            return [label, reports].joined(separator: " · ")
         }
 
         @ViewBuilder private func details(_ book: LedgerBook) -> some View {
             if !hidden.contains(.tags) || entry.draft?.tags.isEmpty == false {
-                if onlyDetails {
-                    DisclosureGroup {
-                        NativeCatalogTagSelection(book: book, selected: tags)
-                    } label: {
-                        Text.shell("Tags")
-                            .accessibilityIdentifier("native.entry.tags")
-                    }
-                } else {
+                DisclosureGroup {
                     NativeCatalogTagSelection(book: book, selected: tags)
+                } label: {
+                    Text.shell("Tags")
+                        .accessibilityIdentifier("native.entry.tags")
                 }
             }
             Toggle(
@@ -109,7 +76,7 @@
                         } else if entry.draft?.counterparty != nil {
                             Text.shell(income ? "Unavailable payer" : "Unavailable payee")
                         } else {
-                            Text.shell(entry.inputMode == .amountFirst ? "Optional" : "Not set")
+                            Text.shell("Optional")
                         }
                     }
                     .foregroundStyle(Lumen.secondaryInk).fixedSize(horizontal: false, vertical: true)

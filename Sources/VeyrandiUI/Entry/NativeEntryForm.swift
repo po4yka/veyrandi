@@ -44,7 +44,7 @@
                     NativeEntryStatusSections(entry: entry)
                 }
                 .environment(\.lumenQuietRowEdge, true)
-                .contentMargins(.top, entry.inputMode == .amountFirst ? 0 : nil, for: .scrollContent)
+                .contentMargins(.top, 0, for: .scrollContent)
                 .scrollEdgeEffectStyle(.hard, for: .bottom)
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
@@ -84,16 +84,20 @@
             )
             .task { if currencySession?.hasLoaded == false { await currencySession?.load() } }
             .onAppear {
-                if !opened, entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {
+                if !opened, entry.draft?.amountText.isEmpty == true {
                     focusedField = "native.entry.amount"
                 }
+                if !opened { moreDetails = hasDetails }
                 opened = true
             }
             .onDisappear {
-                if entry.inputMode == .amountFirst { focusedField = nil }
+                focusedField = nil
+            }
+            .onChange(of: entry.saveWasBlocked) { _, blocked in
+                if blocked { moreDetails = true }
             }
             .onChange(of: entry.draft?.kind) { _, _ in
-                if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == false {
+                if entry.draft?.amountText.isEmpty == false {
                     focusedField = nil
                 }
             }
@@ -139,39 +143,37 @@
 
         private var hiddenFields: Set<NativeEntryOptionalField> { entry.defaults?.hiddenFields ?? [] }
 
+        private var hasDetails: Bool {
+            guard let draft = entry.draft else { return false }
+            let original = draft.original
+            return !draft.note.isEmpty || !draft.tags.isEmpty || draft.excludedFromReports || draft.place != nil
+                || original?.content.note?.isEmpty == false || original?.eventTags.isEmpty == false
+                || original?.content.annotations.excludedFromReports == true
+                || original?.content.annotations.place != nil
+        }
+
         @ViewBuilder private var inputSection: some View {
             Section {
                 spaceAndType
                 NativeEntryArchivedAccountBanner(entry: entry)
-                if entry.inputMode == .amountFirst {
-                    if widthClass == .regular { typeAndAccount }
-                    amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
-                    NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) { open(.payee) }
-                    if widthClass != .regular { typeAndAccount }
-                    conversion
-                    transferAmounts
-                    commonFields
-                    NativeEntryDuplicateHint(entry: entry)
-                    DisclosureGroup(isExpanded: $moreDetails) {
-                        NativeEntryCatalogFields(entry: entry, hidden: hiddenFields, onlyDetails: true)
-                        NativeEntryDetails(entry: entry, hiddenFields: hiddenFields, focus: $focusedField)
-                    } label: {
-                        Text.shell("More details")
-                    }
-                    .accessibilityIdentifier("native.entry.moreDetails")
-                } else {
-                    typeAndAccount
-                    amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
-                    previousAmount
-                    conversion
-                    transferAmounts
-                    commonFields
+                if widthClass == .regular { typeAndAccount }
+                amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
+                previousAmount
+                NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) { open(.payee) }
+                if widthClass != .regular { typeAndAccount }
+                conversion
+                transferAmounts
+                commonFields
+                NativeEntryDuplicateHint(entry: entry)
+                DisclosureGroup(isExpanded: $moreDetails) {
+                    NativeEntryCatalogFields(entry: entry, hidden: hiddenFields, onlyDetails: true)
                     NativeEntryDetails(entry: entry, hiddenFields: hiddenFields, focus: $focusedField)
-                    NativeEntryDuplicateHint(entry: entry)
+                } label: {
+                    Text.shell("More details").accessibilityIdentifier("native.entry.moreDetails")
                 }
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
-            if let draft = entry.draft, draft.original == nil, entry.inputMode != .amountFirst || moreDetails {
+            if let draft = entry.draft, draft.original == nil, moreDetails || draft.prepared != nil {
                 NativeTransactionAttachments(
                     owner: .event(draft.eventID), now: entry.ledger.now, willChange: entry.attachmentsWillChange,
                     confirmRemoval: { attachmentRemoval = $0 })
@@ -182,7 +184,7 @@
 
     extension NativeEntryForm {
         private var compactHeading: Bool {
-            entry.inputMode == .amountFirst && !hidden && !textSize.isAccessibilitySize
+            !hidden && !textSize.isAccessibilitySize
                 && entry.draft?.planPayment == nil
         }
 
@@ -193,16 +195,10 @@
         }
 
         private var space: some View {
-            Group {
-                if !hidden || entry.inputMode == .amountFirst {
-                    NativeBookDestination(spaceID: entry.spaceID, context: .entry)
-                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                } else {
-                    NativeBookDestination(spaceID: entry.spaceID, context: .name)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("native.entry.space")
+            NativeBookDestination(spaceID: entry.spaceID, context: .entry)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("native.entry.space")
         }
 
         private var spaceAndType: some View {
@@ -259,9 +255,6 @@
                     entry: entry, conflictVisibility: tracking("native.entry.category.conflict")
                 ) { open(.category) }
                 previousCategory
-            }
-            if entry.inputMode != .amountFirst {
-                NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) { open(.payee) }
             }
             dateRow
             previousDate
