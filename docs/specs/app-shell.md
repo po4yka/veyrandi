@@ -412,9 +412,15 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 
 ### Requirement: Search on Transactions
 
-The Search item on Transactions SHALL activate the native search field. The field MAY show under the title at rest. While a search is active, the results area SHALL state that there are no transactions to search yet. This state is a refusal only and provides no search result. While Search is active, exactly one native cancellation Button SHALL be available with its system localized label. The shell SHALL provide its native Close action only when the horizontal size class is regular and the device interface idiom is iPad. That action SHALL have identifier `shell.search.close` and call the native dismissSearch action. At compact width on an iPad and on every iPhone, active Search SHALL have empty app toolbar content and rely on the sole native field cancellation control. The shell SHALL retain avoidHidingContent so the regular-iPad Close remains available. Cancellation at compact and regular width SHALL dismiss the native search interface, clear the query, and return to the root. The active search toolbar SHALL not offer the root sheet actions. A new search after cancellation SHALL start with an empty query. No other destination SHALL offer Search.
+The Search item on Transactions SHALL activate the native search field. The field MAY show under the title at rest. While a search is active in a book with no record, the results area SHALL show "No matching records", also while the person types. This state is a refusal only and provides no search result. While Search is active, exactly one native cancellation Button SHALL be available with its system localized label. The shell SHALL provide its native Close action only when the horizontal size class is regular and the device interface idiom is iPad. That action SHALL have identifier `shell.search.close` and call the native dismissSearch action. At compact width on an iPad and on every iPhone, active Search SHALL have empty app toolbar content and rely on the sole native field cancellation control. The shell SHALL retain avoidHidingContent so the regular-iPad Close remains available. Cancellation at compact and regular width SHALL dismiss the native search interface, clear the query, and return to the root. The active search toolbar SHALL not offer the root sheet actions. A new search after cancellation SHALL start with an empty query. No other destination SHALL offer Search.
 
 While Search is active, the first result rows SHALL come before the summary of the results, so that they show above the software keyboard. The summary SHALL follow the last result row. A row of filter tokens SHALL show only when a filter other than the search text is set; the search field clears its own text.
+
+#### Scenario: Type in a book with no record
+
+- **WHEN** Search is active in a book with no record and the person types
+- **THEN** "No matching records" stays in the results area after each character
+- Test: `ShellSearchTests.testSearchActivatesTheFieldClearsOnCloseAndClearsExplicitly`
 
 #### Scenario: Results above the keyboard
 

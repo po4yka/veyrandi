@@ -5,6 +5,20 @@
 
     extension TransactionsRoot {
         @ViewBuilder func results(_ book: LedgerBook) -> some View {
+            if searchesNoRecord(in: book) {
+                veil { if query == NativeTransactionQuery() { draftsBlock } }
+                Group { noResults }.lumenOpenRows()
+            } else {
+                foundResults(book)
+            }
+        }
+
+        private func searchesNoRecord(in book: LedgerBook) -> Bool {
+            isSearchPresented && query.state != .planned && query.state != .draft
+                && !book.events.contains { $0.metadata.state.isActive }
+        }
+
+        @ViewBuilder private func foundResults(_ book: LedgerBook) -> some View {
             if let results = shownResults ?? pendingResults {
                 let waiting = memo?.key != resultsKey && !refreshing
                 switch query.state {
