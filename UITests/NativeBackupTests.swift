@@ -177,7 +177,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertFalse(app.staticTexts[savedName].exists)
         app.buttons["native.entry.manual"].tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.shellElement("native.entry.space").label, "Local space 2")
+        XCTAssertEqual(app.shellElement("native.entry.space").label, "Saves to Local space 2")
         app.buttons["native.entry.cancel"].tap()
         let returned = await waitForNativeAction(avatar, in: app)
         XCTAssertTrue(returned); guard returned else { return }

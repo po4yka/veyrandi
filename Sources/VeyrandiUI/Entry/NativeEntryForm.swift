@@ -194,11 +194,13 @@
             compactHeading && verticalSizeClass != .compact && textSize <= .xLarge
         }
 
-        private var space: some View {
-            NativeBookDestination(spaceID: entry.spaceID, context: .entry)
-                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("native.entry.space")
+        @ViewBuilder private var space: some View {
+            if entry.draft?.original == nil {
+                NativeBookDestination(spaceID: entry.spaceID, context: .entry)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("native.entry.space")
+            }
         }
 
         private var spaceAndType: some View {
