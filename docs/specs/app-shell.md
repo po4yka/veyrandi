@@ -308,6 +308,12 @@ The toolbar item and the More menu item for Hide amounts SHALL change their labe
 - **THEN** the item reads "Show amounts"
 - **AND** its symbol changes from the open eye to the crossed-out eye
 
+#### Scenario: Transactions and Analytics keep the eye in the More menu
+
+- **WHEN** Transactions or Analytics is shown on iPhone or iPad
+- **THEN** Hide amounts is the first item of the More menu and the toolbar shows no Hide amounts item
+- **AND** Add keeps its word on iPhone
+
 #### Scenario: Russian labels
 
 - **WHEN** the device language is Russian

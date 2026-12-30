@@ -690,3 +690,9 @@ defaults. The bright paper is for these builds only; the palette rules of the pr
 
 Owner decision (2026-12-29): a row of the Upcoming widget shows the service mark of its subscription, as the app does.
 With masked names the row shows no service ([section 16](spec/16-widgets.md)).
+
+## 2026-12-30
+
+Owner decision (2026-12-30): on Transactions and Analytics, Hide amounts stays the first item of the More menu
+and gets no toolbar item. The toolbar item of these roots stays Search and Ask AI, so Add keeps its word on iPhone
+(UX audit of 2026-12-16, S15; [section 11](spec/11-iphone-ipad-accessibility-and-localization.md)).
