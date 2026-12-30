@@ -152,4 +152,42 @@ struct NativeAnalyticsSpendingTimelineTests {
         #expect(standing.change == nil)
         #expect(standing.missingRates == [.eur])
     }
+
+    @Test func theLinesPutEachDayOfACategoryAtItsOffset() throws {
+        let ledger = try twoMonths()
+        let current = try timeline(ledger, today: day(9, 22)).current
+        #expect(current.span == 22)
+        let lines = try #require(current.lines(over: 40, none: ExactRational.zero) { $0.amount.value })
+        let food = try #require(lines[ledger.food.id]), travel = try #require(lines[ledger.travel.id])
+        #expect(food.count == 22 && travel.count == 22)
+        #expect(try food[7] == rational("10"))
+        #expect(try travel[15] == rational("60"))
+        #expect(food.enumerated().filter { $0.element != .zero }.map(\.offset) == [7])
+        #expect(travel.enumerated().filter { $0.element != .zero }.map(\.offset) == [15])
+    }
+
+    @Test func aShortLineStopsAtItsLimitAndAMissingValueGivesNoLines() throws {
+        let ledger = try twoMonths()
+        let current = try timeline(ledger, today: day(9, 22)).current
+        let short = try #require(current.lines(over: 10, none: ExactRational.zero) { $0.amount.value })
+        #expect(short[ledger.food.id]?.count == 10)
+        #expect(short[ledger.travel.id] == [ExactRational](repeating: .zero, count: 10))
+        #expect(current.lines(over: 40, none: ExactRational.zero) { _ in nil } == nil)
+    }
+
+    @Test func aConvertedTotalMarksTheChangeAsEstimated() throws {
+        let exact = try timeline(twoMonths(), today: day(9, 22)).standing()
+        #expect(!exact.changeEstimated)
+        #expect(exact.missingRates.isEmpty)
+        let converted = try timeline(twoMonths(), today: day(9, 22), currency: .usd).standing()
+        #expect(converted.changeEstimated)
+        #expect(converted.current.isEstimated)
+    }
+
+    @Test func theLifeTimeOfASumJoinsTheDaysAndCountsNoIncome() throws {
+        let sum = try timeline(twoMonths(), today: day(9, 22)).standing().current
+        #expect(sum.life.parts == sum.days.flatMap(\.life.parts))
+        #expect(sum.life.incomeComplete)
+        #expect(sum.life.expenseComplete == sum.days.allSatisfy(\.life.expenseComplete))
+    }
 }
