@@ -143,6 +143,47 @@ struct OverviewCapitalPartialTests {
         let july = try #require(monthly.first { $0.date == julyEnd })
         #expect(july.netWorth == nil)
         #expect(!july.isSaved)
+        #expect(filled.positions == nil)
+        #expect(calculated.positions != nil)
+    }
+
+    @Test func aCalculatedMonthEndKeepsTheRowsOfThatDate() throws {
+        let fixture = try OverviewProjectionFixture()
+        let august = try FinancialDate(year: 2026, month: 8, day: 31)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("1000", currency: .eur),
+            date: FinancialDate(year: 2026, month: 8, day: 1))
+        let category = try VeyrandiCore.Category(
+            metadata: fixture.metadata, name: "Food", applicability: .expense, color: .housing)
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: .expense, amount: Money("250", currency: .eur))
+        let reference = ScopedReference<EventComponent>(spaceID: fixture.space, id: component.id)
+        let split = try ClassificationSplit(
+            metadata: fixture.metadata, component: reference, amount: component.amount,
+            category: .init(spaceID: fixture.space, id: category.id))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: reference, unit: fixture.unit, amount: component.amount.negated())
+        let expense = try LedgerEvent(
+            metadata: fixture.metadata,
+            dates: .init(financialDate: FinancialDate(year: 2026, month: 9, day: 10), recordedAt: fixture.instant),
+            content: .init(components: [component], movements: [movement], classifications: [split]))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [fixture.unit], openings: [opening],
+            events: [expense], catalog: .init(categories: [category]))
+        let capital = try NativeOverviewProjection.calculate(
+            read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant)
+        ).capital
+        let point = try #require(capital.monthly.first { $0.date == august })
+        let row = try #require(point.positions?.first { $0.accountUnitID == fixture.unit.id })
+        #expect(row.amount == (try Money("1000", currency: .eur)))
+        #expect(point.netWorth == (try Money("1000", currency: .eur)))
+        let today = try #require(capital.assets.first { $0.accountUnitID == fixture.unit.id })
+        #expect(today.amount == (try Money("750", currency: .eur)))
+        let current = try #require(capital.monthly.first { $0.date == fixture.today })
+        #expect(current.positions?.first { $0.accountUnitID == fixture.unit.id }?.amount == today.amount)
+        let july = try #require(capital.monthly.first { $0.date.month == 7 })
+        #expect(july.netWorth == nil)
+        #expect(july.positions?.first { $0.accountUnitID == fixture.unit.id }?.amount == nil)
     }
 
     @Test func aLiabilityOpenedTodayHasNoChangeSinceToday() throws {

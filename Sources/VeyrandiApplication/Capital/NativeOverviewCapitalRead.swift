@@ -97,6 +97,10 @@ struct NativeOverviewCapitalRead {
         return try MoneyCalculations.quantize(value, using: .init(scale: currency.minorUnits)).money
     }
 
+    func allPositions() throws -> [NativeOverviewPosition] {
+        try positions(liabilities: false) + positions(liabilities: true)
+    }
+
     func positions(liabilities: Bool) throws -> [NativeOverviewPosition] {
         let selected = try rows.filter { $0.isLiability == liabilities }.sorted { left, right in
             let first = try left.magnitude()?.value

@@ -9,15 +9,19 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         private let lead: Lead
         private let supplementary: Supplementary
+        private let past: FinancialDate?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
 
-        init(@ViewBuilder lead: () -> Lead, @ViewBuilder supplementary: () -> Supplementary) {
-            self.lead = lead(); self.supplementary = supplementary()
+        init(
+            past: FinancialDate? = nil, @ViewBuilder lead: () -> Lead,
+            @ViewBuilder supplementary: () -> Supplementary
+        ) {
+            self.past = past; self.lead = lead(); self.supplementary = supplementary()
         }
 
         var body: some View {
-            let cutoff = ledger.financialDay(referenceDate)
+            let cutoff = past ?? ledger.financialDay(referenceDate)
             NativeRootColumns(identifier: "native.accounts") {
                 NativeRootHeader()
                 Group {
@@ -25,22 +29,21 @@
                     Section {
                         if let book = ledger.book {
                             ForEach(NativeAccountOrderSheet.orderedUnits(book), id: \.id) { unit in
-                                Button {
-                                    shell.open(
-                                        .accountUnit(
-                                            root: .capital, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
-                                } label: {
-                                    HStack {
-                                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
-                                        Image(systemName: "chevron.forward")
-                                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                                            .accessibilityHidden(
-                                                true)
+                                if past == nil {
+                                    Button {
+                                        shell.open(
+                                            .accountUnit(
+                                                root: .capital, spaceID: ledger.spaceID.rawValue,
+                                                unitID: unit.id.rawValue))
+                                    } label: {
+                                        row(book, unit, cutoff: cutoff)
                                     }
-                                    .frame(minHeight: 44).contentShape(Rectangle())
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
+                                } else {
+                                    row(book, unit, cutoff: cutoff)
+                                        .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
                                 }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
                             }
                         }
                     } header: {
@@ -53,6 +56,17 @@
             } secondary: {
                 supplementary.lumenListRows(true)
             }
+        }
+
+        private func row(_ book: LedgerBook, _ unit: AccountUnit, cutoff: FinancialDate?) -> some View {
+            HStack {
+                NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
+                Image(systemName: "chevron.forward")
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .opacity(past == nil ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44).contentShape(Rectangle())
         }
     }
 

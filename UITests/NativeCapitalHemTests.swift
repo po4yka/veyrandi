@@ -149,14 +149,9 @@ final class NativeCapitalHemTests: XCTestCase {
 
         let middle = plot.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         middle.press(forDuration: 0.6, thenDragTo: plot.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.5)))
-        XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout), "A press and a drag select a snapshot.")
-        let oldest = plot.value as? String ?? ""
-        XCTAssertNotEqual(oldest, rest, "The drag ends on the oldest snapshot.")
-        XCTAssertNotEqual(oldest, selected, "The scrub goes past the snapshot of the tap.")
-        plot.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
-            .press(forDuration: 0.6, thenDragTo: plot.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)))
-        XCTAssertEqual(plot.value as? String, rest, "A drag to the trailing edge selects the newest snapshot.")
-        XCTAssertTrue(detail.exists, "The newest snapshot is selected, not only spoken.")
+        XCTAssertFalse(detail.exists, "On the Capital root a lifted finger returns the page to today.")
+        XCTAssertEqual(plot.value as? String, rest, "After the finger lifts, the newest snapshot is spoken.")
+        XCTAssertFalse(app.shellElement("native.capital.pastDate").exists, "The lead shows today again.")
         lifeRetain("Capital hem after a scrub", in: app)
     }
 

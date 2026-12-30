@@ -131,9 +131,9 @@ enum NativeOverviewCapitalProjection {
                             date: cutoff, assets: captured.assets.map(NativeOverviewCapitalRead.money),
                             liabilities: captured.liabilities.map(NativeOverviewCapitalRead.money),
                             netWorth: captured.netWorth.map(NativeOverviewCapitalRead.money),
-                            exactNetWorth: captured.netWorth,
-                            change: change.map(NativeOverviewCapitalRead.money),
-                            estimates: captured.estimates, changeEstimated: estimated))
+                            exactNetWorth: captured.netWorth, change: change.map(NativeOverviewCapitalRead.money),
+                            estimates: captured.estimates, changeEstimated: estimated,
+                            positions: captured.allPositions()))
                 }
             }
             previous = captured.netWorth
