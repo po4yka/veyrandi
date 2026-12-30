@@ -46,6 +46,18 @@ struct VeyrandiMacApp: App {
         return key
     }
 
+    static var testWindowSize: CGSize? {
+        #if DEBUG
+            let parts = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_WINDOW_SIZE"]?
+                .split(separator: "x").compactMap { Double($0) }
+            if let parts, parts.count == 2 { return CGSize(width: parts[0], height: parts[1]) }
+            if ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] != nil {
+                return CGSize(width: 1180, height: 760)
+            }
+        #endif
+        return nil
+    }
+
     var body: some Scene {
         WindowGroup("Veyrandi", id: "book") {
             MacLedgerWindow(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
@@ -55,6 +67,12 @@ struct VeyrandiMacApp: App {
                 .modifier(MacDisplayStyle(display: ledger.display))
                 .font(Font.allo(.body))
                 .frame(minWidth: 720, minHeight: 510)
+                .onAppear {
+                    guard let size = Self.testWindowSize else { return }
+                    for window in NSApp.windows where window.isVisible && window.canBecomeMain {
+                        window.setContentSize(size)
+                    }
+                }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                     Task { await ledger.refreshRates() }
                 }

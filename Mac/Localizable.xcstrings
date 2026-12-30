@@ -202579,150 +202579,298 @@
         }
       }
     },
-    "Similar purchases": {
+    "Similar purchases in 90 days": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مشتريات مشابهة"
+            "value": "مشتريات مشابهة خلال 90 يومًا"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lignende køb"
+            "value": "Lignende køb på 90 dage"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ähnliche Käufe"
+            "value": "Ähnliche Käufe in 90 Tagen"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compras similares"
+            "value": "Compras similares en 90 días"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Samankaltaiset ostokset"
+            "value": "Samankaltaiset ostot 90 päivän aikana"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Achats similaires"
+            "value": "Achats similaires sur 90 jours"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "קניות דומות"
+            "value": "רכישות דומות ב־90 ימים"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मिलती-जुलती खरीदारी"
+            "value": "90 दिनों में मिलती-जुलती खरीदारी"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pembelian serupa"
+            "value": "Pembelian serupa dalam 90 hari"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acquisti simili"
+            "value": "Acquisti simili in 90 giorni"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "類似の購入"
+            "value": "90日間の類似の購入"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "비슷한 구매"
+            "value": "90일 동안의 비슷한 구매"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lignende kjøp"
+            "value": "Lignende kjøp de siste 90 dagene"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vergelijkbare aankopen"
+            "value": "Vergelijkbare aankopen in 90 dagen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podobne zakupy"
+            "value": "Podobne zakupy w ciągu 90 dni"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compras semelhantes"
+            "value": "Compras semelhantes em 90 dias"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Похожие покупки"
+            "value": "Похожие покупки за 90 дней"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liknande köp"
+            "value": "Liknande köp på 90 dagar"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การซื้อที่คล้ายกัน"
+            "value": "การซื้อที่คล้ายกันใน 90 วัน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benzer satın almalar"
+            "value": "90 günde benzer satın almalar"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Схожі покупки"
+            "value": "Схожі покупки за 90 днів"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khoản mua tương tự"
+            "value": "Lần mua tương tự trong 90 ngày"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "类似购买"
+            "value": "90天内的类似购买"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "類似消費"
+            "value": "90 天內的類似消費"
+          }
+        }
+      }
+    },
+    "Spent on similar purchases": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المُنفَق على مشتريات مشابهة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brugt på lignende køb"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgegeben für ähnliche Käufe"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastado en compras similares"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käytetty samankaltaisiin ostoihin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépensé en achats similaires"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוצאו על רכישות דומות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मिलती-जुलती खरीदारी पर खर्च हुआ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terpakai untuk pembelian serupa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speso in acquisti simili"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "類似の購入の支出額"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비슷한 구매의 지출액"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brukt på lignende kjøp"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitgegeven aan vergelijkbare aankopen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wydano na podobne zakupy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gasto em compras semelhantes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрачено на похожие покупки"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spenderat på liknande köp"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ไปกับการซื้อที่คล้ายกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benzer satın almalara harcanan"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрачено на схожі покупки"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chi cho lần mua tương tự"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "类似购买的已支出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "類似消費的已花費"
           }
         }
       }

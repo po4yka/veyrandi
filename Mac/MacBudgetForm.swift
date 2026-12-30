@@ -13,6 +13,7 @@ struct MacBudgetForm: View {
     @Bindable var draft: MacPlanDraft
     @State private var issue: Text?
     @State private var saving = false
+    @FocusState private var naming: Bool
 
     struct Fields {
         var name = ""
@@ -41,7 +42,10 @@ struct MacBudgetForm: View {
     var body: some View {
         form
             .macFormBar { actions }
-            .onAppear { if !draft.budget.loaded { load(); draft.budget.loaded = true } }
+            .onAppear {
+                if !draft.budget.loaded { load(); draft.budget.loaded = true }
+                naming = true
+            }
     }
 
     private var form: some View {
@@ -53,7 +57,7 @@ struct MacBudgetForm: View {
             } else {
                 Group {
                     Section("Budgets") {
-                        TextField("Name", text: $draft.budget.name).accessibilityIdentifier("planName")
+                        TextField("Name", text: $draft.budget.name).focused($naming).accessibilityIdentifier("planName")
                         Picker("Budget type", selection: $draft.budget.cash) {
                             Text("Spending limit").tag(false)
                             Text("Set aside money").tag(true)

@@ -69,7 +69,7 @@ struct MacPurchaseCheck: View {
                     .disabled(input == nil).keyboardShortcut(.defaultAction).accessibilityIdentifier("purchaseCheck")
                     .id(context.read.basis)
                 if let issue { issue }
-            }.formStyle(.grouped).frame(minWidth: 310)
+            }.formStyle(.grouped).frame(minWidth: 250)
             resultPanel
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -115,7 +115,7 @@ struct MacPurchaseCheck: View {
                     input == nil ? LocalizedStringKey("Enter a price to check the purchase") : "Ready to check",
                     systemImage: "cart")
             }
-        }.frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+        }.frame(minWidth: 240, maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func clear(keepConfirmation: Bool = false) {
@@ -274,8 +274,8 @@ struct MacPurchaseFigures: View {
                 if let amount = allowance.shortBy { figure("Shortfall", amount) }
             }
             if case .value(let purchases) = check.similar {
-                LabeledContent("Similar purchases") { Text(purchases.count, format: .number) }
-                if case .value(let amount) = purchases.total { figure("Total", amount) }
+                LabeledContent("Similar purchases in 90 days") { Text(purchases.count, format: .number) }
+                if case .value(let amount) = purchases.total { figure("Spent on similar purchases", amount) }
             }
             if check.missingRate(includingTotal: true) != nil { Text("Some exchange rates are missing.") }
         }

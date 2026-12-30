@@ -326,6 +326,16 @@ Each command of the Mac app SHALL be in the menu bar. A command that cannot run 
 - **WHEN** a person presses Command-N in a book window
 - **THEN** the entry form opens in that window with the cursor in the amount field
 
+#### Scenario: A new budget or trip takes the keyboard
+
+- **WHEN** a person creates a budget in Planning or a trip or event
+- **THEN** the cursor is in the Name field, so the person can type the name at once
+
+#### Scenario: Return presses the main button of a Capital sheet
+
+- **WHEN** a person enters a debt or a repayment in a Capital sheet and presses Return
+- **THEN** Return presses Review changes, and on the review it presses Save; Escape presses Cancel
+
 #### Scenario: Command that cannot run
 
 - **WHEN** no record is selected
@@ -535,6 +545,12 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 
 - **WHEN** the section names and Create cannot fit on one line
 - **THEN** the section picker becomes a menu and Create keeps its full label
+
+#### Scenario: Open Life tools or Purchase decisions in a narrow window
+
+- **WHEN** the window is too narrow for the Life tools kinds on one line
+- **THEN** the kind picker becomes a menu, and the page keeps the width of the window
+- **AND** the purchase check form and its answer fit side by side, with the answer text on more lines
 
 #### Scenario: Change the plan section
 
@@ -1330,6 +1346,12 @@ The purchase check SHALL use the same price, earnings, budget, wait, savings and
 - **WHEN** the person checks a price without a purchase name
 - **THEN** the check returns its result
 - **AND** an attempt to save a plan or join the waiting list requests a name and focuses its field
+
+#### Scenario: Similar purchases are not the price
+
+- **WHEN** the person checks a price of 10 and the book has no similar purchase in the last 90 days
+- **THEN** the check shows "Similar purchases in 90 days" with 0 and "Spent on similar purchases" with 0.00
+- **AND** no row of that block has a name that reads as the total of the checked purchase
 
 #### Scenario: Review a price without spending money
 

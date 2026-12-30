@@ -11,6 +11,7 @@ struct MacTripEditor: View {
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
+    @FocusState private var naming: Bool
     @State private var budget = ""
     @State private var currency: Currency?
     @State private var travel: Currency?
@@ -56,6 +57,7 @@ struct MacTripEditor: View {
             .onAppear {
                 guard !loaded else { return }
                 loaded = true
+                naming = true
                 let definition = edit.trip?.definition
                 name = definition?.name ?? ""
                 currency = definition?.budget.currency ?? request.currency
@@ -71,7 +73,7 @@ struct MacTripEditor: View {
 
     private var details: some View {
         Form {
-            TextField("Name", text: $name).accessibilityIdentifier("tripName")
+            TextField("Name", text: $name).focused($naming).accessibilityIdentifier("tripName")
             DatePicker("Starts", selection: $start, displayedComponents: .date)
             DatePicker("Ends", selection: $end, displayedComponents: .date)
             TextField("Budget", text: $budget).accessibilityIdentifier("tripBudget")
