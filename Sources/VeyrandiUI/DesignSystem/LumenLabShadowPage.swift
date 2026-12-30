@@ -180,24 +180,24 @@
                             line(now), with: .color(ink),
                             style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                         let today = LumenLabMonthSample.today - 1
-                        let upper = point(today, now[today])
-                        let lower = point(today, before[today])
-                        Self.mark(&context, from: upper, to: lower, ink: ink)
+                        Self.mark(&context, from: point(today, now[today]), to: point(today, before[today]), ink: ink)
                     }
                     .frame(height: 120)
                     .accessibilityHidden(true)
                     if !textSize.isAccessibilitySize {
                         LumenPeriodAxis(
-                        start: LumenLabMonthSample.date(1), end: LumenLabMonthSample.date(31),
-                        fraction: Double(LumenLabMonthSample.today) / Double(LumenLabMonthSample.days))
+                            start: LumenLabMonthSample.date(1), end: LumenLabMonthSample.date(31),
+                            fraction: Double(LumenLabMonthSample.today) / Double(LumenLabMonthSample.days))
                     }
                     let until = text.amount(LumenLabMonthSample.previousBySameDay)
                     let whole = text.amount(LumenLabMonthSample.previousMonth)
-                    Text(verbatim: text(
-                        "November by the 18th: \(until). Whole November: \(whole).",
-                        "Ноябрь к 18-му: \(until). Весь ноябрь: \(whole)."))
-                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(
+                        verbatim: text(
+                            "November by the 18th: \(until). Whole November: \(whole).",
+                            "Ноябрь к 18-му: \(until). Весь ноябрь: \(whole).")
+                    )
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -235,7 +235,8 @@
                         Lumen.secondaryInk.opacity(0.35))
                     Divider()
                     ForEach(rows, id: \.0) { name, value, color in
-                        let layout = textSize.isAccessibilitySize
+                        let layout =
+                            textSize.isAccessibilitySize
                             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
                         layout {

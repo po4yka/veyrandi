@@ -143,8 +143,9 @@
                 if let figure {
                     LumenMoneyText(
                         money: figure.money, size: size, estimated: figure.isEstimated, time: time,
-                        ink: !labeled && isOver ? OverviewColors(palette: palette).negative : .primary)
-                        .accessibilityIdentifier("native.planning.lead.remaining")
+                        ink: !labeled && isOver ? OverviewColors(palette: palette).negative : .primary
+                    )
+                    .accessibilityIdentifier("native.planning.lead.remaining")
                 }
             }
             .accessibilityElement(children: .combine)

@@ -308,7 +308,7 @@
                 return
             }
             loaded = true
-            income = profile.monthlyHouseholdIncome.amount.canonicalString
+            income = LocalizedMoneyInput.compact(profile.monthlyHouseholdIncome, locale: locale)
             currency = profile.monthlyHouseholdIncome.currency
             adults = profile.adults; children = profile.children
         }
