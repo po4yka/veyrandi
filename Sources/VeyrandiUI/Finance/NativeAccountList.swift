@@ -18,7 +18,7 @@
 
         var body: some View {
             let cutoff = ledger.financialDay(referenceDate)
-            List {
+            NativeRootColumns(identifier: "native.accounts") {
                 NativeRootHeader()
                 Group {
                     lead
@@ -48,11 +48,11 @@
                     } footer: {
                         NativeBalanceDate(cutoff: cutoff)
                     }
-                    supplementary
                 }
                 .lumenListRows(true)
+            } secondary: {
+                supplementary.lumenListRows(true)
             }
-            .accessibilityIdentifier("native.accounts")
         }
     }
 

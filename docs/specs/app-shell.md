@@ -137,6 +137,14 @@ The tab bar on iPhone and the sidebar on iPad SHALL come from one native contain
 - **THEN** a native sidebar lists the same five destinations in the same order
 - **AND** selecting a destination shows its root
 
+#### Scenario: Sidebar at the largest text size
+
+- **WHEN** the sidebar is shown at an accessibility text size in English, German or Russian
+- **THEN** the destination names, the space name and Settings grow with the text size and show no symbol
+- **AND** Settings starts at the same edge as the destination names
+- **AND** a name breaks between words, or inside a word only at a hyphenation point of the app language, where it shows a hyphen; a part that still does not fit in the width of the system sidebar becomes smaller, to 0.7 of its size at most
+- **AND** VoiceOver reads each name with no hyphen
+
 #### Scenario: Width change keeps the state
 
 - **WHEN** a page is open in Analytics and the window changes between compact and regular width
@@ -232,6 +240,14 @@ Every root SHALL show a system large title, except Transactions during a search 
 - **AND** its accessibility label is the localized Add label ("Add" in English or "Добавить" in Russian)
 - **AND** the system overflow button does not replace Add
 
+#### Scenario: Transactions with record panes
+
+- **WHEN** Transactions shows the list and the record pane on an iPad
+- **THEN** the list column shows the avatar and the More menu
+- **AND** the context item and Add are at the trailing top of the record pane, next to the actions of the record
+- **AND** during a search the record pane shows neither of them
+- **AND** while the record pane shows a page opened from the record, the context item and Add are in the list column
+
 #### Scenario: Avatar hit area
 
 - **WHEN** a root is shown
@@ -291,6 +307,12 @@ The toolbar item and the More menu item for Hide amounts SHALL change their labe
 - **WHEN** the user activates the Hide amounts item on Overview
 - **THEN** the item reads "Show amounts"
 - **AND** its symbol changes from the open eye to the crossed-out eye
+
+#### Scenario: Transactions and Analytics keep the eye in the More menu
+
+- **WHEN** Transactions or Analytics is shown on iPhone or iPad
+- **THEN** Hide amounts is the first item of the More menu and the toolbar shows no Hide amounts item
+- **AND** Add keeps its word on iPhone
 
 #### Scenario: Russian labels
 
@@ -887,7 +909,9 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 - **AND** the effective target of the selected period is at least 44 by 44 points and does not cover the large title
 - **AND** ordinary activation of the selected period opens the period menu
 - **AND** in an iPad window each part of the selected period responds to a tap, in portrait and in landscape
-- **AND** in an iPad window the content of Planning, Capital and Analytics is one column in the middle of the space beside the sidebar, also in a right-to-left language
+- **AND** in an iPad window where two columns of 380 points fit beside the margins (456 points at xxL and larger), Planning, Capital and Analytics show their content in two lists side by side: the first starts at the edge of the large title, the second ends at the trailing margin, also in a right-to-left language
+- **AND** in a narrower window and at accessibility text sizes the content of these roots is one column in the middle of the space beside the sidebar
+- **AND** a change between one and two columns keeps the scroll place of the first list
 
 #### Scenario: Example roots keep their exit
 
@@ -2885,7 +2909,7 @@ When amount hiding or a lock requires the privacy cover, the coordinator SHALL e
 - **AND** explicitly pausing, showing amounts, and reopening the draft reveals exactly `12.`
 
 ### Requirement: Adaptive Settings viewport
-Settings SHALL use one native full-screen cover on iPhone and iPad with its own navigation stack and usable scrollable content at supported text sizes. Its presentation SHALL preserve Close, the current root and stack, privacy state and existing commands without hiding accessibility content or replacing the native host.
+Settings SHALL use one native full-screen cover on iPhone and iPad with a native split view and usable scrollable content at supported text sizes. In a regular-width window the list of Settings SHALL be the sidebar column and the chosen page SHALL show beside it, with one Close action at the trailing top of the page column; before a choice the page column SHALL say "Choose a setting". In a compact-width window the split view SHALL collapse to one stack that pushes each page, as on iPhone. Its presentation SHALL preserve Close, the current root and stack, privacy state and existing commands without hiding accessibility content or replacing the native host.
 
 #### Scenario: Largest localized Settings
 - **WHEN** Settings opens at the largest supported text size in English or Russian on iPad

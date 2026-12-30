@@ -46,7 +46,7 @@
                             .navigationTitle(Text(verbatim: " "))
                             .toolbarTitleDisplayMode(.large)
                     } else {
-                        list
+                        list.environment(\.nativeRootActionsInPane, shell.recordPanePath.isEmpty)
                     }
                 }
                 .environment(\.horizontalSizeClass, .regular)
@@ -56,6 +56,13 @@
                 NavigationStack(path: panePath) {
                     pane
                         .lumenPage()
+                        .toolbar {
+                            RootPaneActions(
+                                destination: .transactions,
+                                isSearchPresented: Binding(
+                                    get: { shell.transactions.isSearchPresented },
+                                    set: { shell.transactions.isSearchPresented = $0 }))
+                        }
                         .navigationDestination(for: ShellRoute.self) { routes.render($0) }
                 }
                 .environment(\.inRecordPane, true)
