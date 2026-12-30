@@ -12,6 +12,9 @@ extension NativeOverviewTests {
         change.tap()
         let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "On"), object: change)
         XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: shellTimeout), .completed, "A tap shows the shadow.")
+        let chart = app.shellElement("native.overview.dailyChart")
+        let seen = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: chart)
+        XCTAssertEqual(XCTWaiter().wait(for: [seen], timeout: shellTimeout), .completed, "The tap shows the chart.")
         capture(app, name: "Overview last month as a shadow")
         XCTAssertTrue(app.buttons["native.overview.month.change"].exists, "The largest change opens the comparison.")
     }

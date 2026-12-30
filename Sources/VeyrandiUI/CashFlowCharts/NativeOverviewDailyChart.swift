@@ -103,6 +103,7 @@
             ) {
                 await revealColumns()
             }
+            .modifier(NativeOverviewShadowScroll(shown: shadow))
         }
 
         var plot: some View {
