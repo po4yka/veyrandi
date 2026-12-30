@@ -3,11 +3,16 @@
 
     extension EnvironmentValues {
         @Entry var nativeRootActionsInPane = false
+
+        var sharesBarWithTabs: Bool {
+            horizontalSizeClass == .regular && verticalSizeClass == .regular
+        }
     }
 
     struct RootToolbar: ToolbarContent {
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.nativeRootActionsInPane) private var actionsInPane
+        @Environment(\.sharesBarWithTabs) private var sharesBarWithTabs
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
         let isRegularWidth: Bool
@@ -19,6 +24,7 @@
             if isHeaderVisible {
                 ToolbarItem(placement: .topBarLeading) {
                     SpaceAvatarButton(destination: destination)
+                        .dynamicTypeSize(...(sharesBarWithTabs ? .large : .accessibility5))
                         .onGeometryChange(for: CGRect.self) { proxy in
                             proxy.frame(in: .global)
                         } action: { frame in

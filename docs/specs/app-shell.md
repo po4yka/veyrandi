@@ -226,7 +226,7 @@ A system surface link with a month SHALL select Overview, clear its stack, and s
 
 ### Requirement: Root toolbar
 
-Every root SHALL show a system large title, except Transactions during a search ([Clear native search navigation](#requirement-clear-native-search-navigation)). Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
+Every root SHALL show a system large title, except Transactions during a search ([Clear native search navigation](#requirement-clear-native-search-navigation)). Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At regular width and regular height, the avatar SHALL keep its size for the default text at each text size, because the top tab bar leaves no room for a larger one. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
 
 #### Scenario: Toolbar on every root
 
@@ -235,7 +235,7 @@ Every root SHALL show a system large title, except Transactions during a search 
 
 #### Scenario: Toolbar on an iPad
 
-- **WHEN** each root is shown on an 11-inch iPad or iPad mini in portrait with the top tab bar, at default or largest Russian text size
+- **WHEN** each root is shown on an 11-inch iPad or iPad mini in portrait with the top tab bar, at the default or the largest text size, in each interface language
 - **THEN** the navigation bar shows the avatar, the context item, the More menu, and the Add button, and Add may show its symbol only
 - **AND** its accessibility label is the localized Add label ("Add" in English or "Добавить" in Russian)
 - **AND** the system overflow button does not replace Add
@@ -303,6 +303,16 @@ The context item SHALL be Hide amounts or Show amounts on Overview, Planning, an
 
 - **WHEN** Analytics is shown
 - **THEN** the context item is Ask AI
+
+#### Scenario: Ask AI mark
+
+- **WHEN** Analytics is shown at compact width or compact height, as on an iPhone in portrait
+- **THEN** the Ask AI item shows the Thinking Orb beside the short word for AI
+
+#### Scenario: Ask AI mark next to the top tab bar
+
+- **WHEN** Analytics is shown at regular width and regular height, as on an iPad with the top tab bar
+- **THEN** the Ask AI item shows the Thinking Orb above the short word for AI, so that Ask AI and Add fit next to the top tab bar
 
 ### Requirement: Hide amounts controls show the next action
 

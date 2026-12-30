@@ -6,47 +6,18 @@
     struct NativeManualMethod: View {
         let action: () -> Void
         @Environment(\.nativePalette) private var palette
-        @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.verticalSizeClass) private var height
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
         @Environment(\.colorScheme) private var scheme
-
-        private let title: LocalizedStringKey = "By hand"
 
         var body: some View {
             Button(action: action) {
-                VStack(alignment: .leading, spacing: 4) {
-                    if textSize < .xxLarge, height != .compact {
-                        example.frame(height: 36).padding(.bottom, 4).accessibilityHidden(true)
-                    }
-                    Text.shell(title).font(Font.allo(.body, weight: .medium))
-                }
-                .foregroundStyle(scheme == .dark ? Color.primary : ShellTint.color(for: palette))
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .lumenCard(padding: 12)
+                Text.shell("By hand").font(Font.allo(.body, weight: .medium))
+                    .foregroundStyle(scheme == .dark ? Color.primary : ShellTint.color(for: palette))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .lumenCard(padding: 12)
             }
             .buttonStyle(.lumenPress)
-            .accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text.shell(title))
-        }
-
-        private var sampleAmount: String {
-            (Decimal(2450) / 100).formatted(.number.precision(.fractionLength(2)).locale(locale))
-        }
-
-        private var example: some View {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 4) {
-                    Text(verbatim: hidden ? "••••" : sampleAmount)
-                        .font(Lumen.figureFont(22, weight: .semibold, relativeTo: .body))
-                        .lineLimit(1).minimumScaleFactor(0.75)
-                    Capsule().frame(width: 2, height: 21)
-                }
-                Capsule().frame(height: 1).opacity(0.45)
-            }
         }
     }
 

@@ -97,10 +97,10 @@ lighter than on a page ([surface layers](../../specs/surface-layers.md)).
 
 **Owner decision (2026-12-30):** a new record and Edit use one form (UX audit IP-22).
 Edit, Repeat recent, Duplicate, a template and a resumed draft open the form of Add, with
-the values of the record. Edit differs only in its title, Save changes, no Entry method and
-no Save as template, the previous value under a changed field, no keyboard at the start, and
+the values of the record. Edit differs only in its title, Save changes, no Entry method,
+no Save as template, no "Saves to" line, the previous value under a changed field, no keyboard at the start, and
 More details open when the record has details. The page of entry methods has one way to type
-a record, By hand ([requirement](../../specs/app-navigation.md)).
+a record, By hand, a plain row with no sample amount ([requirement](../../specs/app-navigation.md)).
 
 **Owner decision (2026-12-22):** below the amount of an expense, one footnote shows
 what is left in the budget after this record, "€57.50 left until Sep 30", or the
