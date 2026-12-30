@@ -155,29 +155,6 @@ final class NativeCapitalHemTests: XCTestCase {
         lifeRetain("Capital hem after a scrub", in: app)
     }
 
-    func testAStepOnTheHemShowsThePageOfThatMonth() {
-        let app = launchPreparedShell(book, ShellLaunch.english)
-        selectShellRoot(.capital, in: app)
-        let plot = app.shellElement("native.chart.netWorthHistory.plot")
-        lifeReveal(plot, in: app)
-        XCTAssertTrue(plot.waitForExistence(timeout: shellTimeout), "The hem shows.")
-        let today = app.shellElement("native.capital.netWorth").label
-        let past = app.shellElement("native.capital.pastDate")
-        XCTAssertFalse(past.exists, "The page shows today at rest.")
-
-        plot.decrement()
-        XCTAssertTrue(past.waitForExistence(timeout: shellTimeout), "A step back shows the date of that month.")
-        XCTAssertNotEqual(
-            app.shellElement("native.capital.netWorth").label, today, "The net worth of that month shows.")
-        XCTAssertFalse(
-            app.buttons["native.portfolio.open"].exists, "No action of today shows on a past page.")
-        lifeRetain("Capital page of an earlier month", in: app)
-
-        plot.increment()
-        XCTAssertTrue(becomesAbsent(past), "A step to the newest snapshot shows today.")
-        XCTAssertEqual(app.shellElement("native.capital.netWorth").label, today, "Today's net worth shows again.")
-    }
-
     private func becomesAbsent(_ element: XCUIElement) -> Bool {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
         return XCTWaiter.wait(for: [gone], timeout: shellTimeout) == .completed

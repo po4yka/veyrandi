@@ -186,7 +186,7 @@
         private func pastState(_ point: NativeOverviewCapitalPoint, tall: Bool) -> some View {
             ViewThatFits(in: .horizontal) {
                 if !textSize.isAccessibilitySize {
-                    HStack(spacing: 6) { pastLabels(point, stacked: false) }
+                    HStack(spacing: 4) { pastLabels(point, stacked: false) }
                         .fixedSize(horizontal: true, vertical: false)
                         .frame(minHeight: tall ? 44 : nil, alignment: .leading)
                 }
@@ -203,7 +203,7 @@
                 Text.shell("Estimate")
             }
             if !stacked { Text(verbatim: "·").accessibilityHidden(true) }
-            Text(verbatim: pastDate(point.date)).fontWeight(.semibold)
+            Text(verbatim: pastDate(point.date)).fontWeight(.medium)
                 .accessibilityIdentifier("native.capital.pastDate")
         }
 

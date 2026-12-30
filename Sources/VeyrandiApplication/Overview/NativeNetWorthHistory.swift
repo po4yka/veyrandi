@@ -95,6 +95,11 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         return recent >= 3 && completeRows.count > recent
     }
 
+    public func pageDate(for date: FinancialDate?) -> FinancialDate? {
+        guard let date, let row = rows.first(where: { $0.date == date }) else { return nil }
+        return row.isComplete && !row.isSaved && !row.isCurrent ? row.date : nil
+    }
+
     public func firstShown(in range: Range) -> Int {
         rows.count - chartRows(in: range).count
     }

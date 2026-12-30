@@ -27,6 +27,18 @@ struct NativeNetWorthHistoryTests {
         #expect(abs(try #require(history.rows[5].plotted) - 8983.22) < 1e-9)
     }
 
+    @Test func thePageShowsOnlyAnEarlierCalculatedMonthEnd() throws {
+        let fixture = try NativeNetWorthHistoryFixture.make()
+        var rows = NativeNetWorthHistory(points: try fixture.points(), today: fixture.today).rows
+        rows[2].isSaved = true
+        let history = NativeNetWorthHistory(rows: rows)
+        #expect(history.pageDate(for: rows[1].date) == rows[1].date)
+        #expect(history.pageDate(for: rows[2].date) == nil)
+        #expect(history.pageDate(for: fixture.today) == nil)
+        #expect(history.pageDate(for: nil) == nil)
+        #expect(history.pageDate(for: try fixture.day(1, 15)) == nil)
+    }
+
     @Test func theChangeOverARangeIsTheLastValueLessTheFirstWithTheirDates() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
         let history = NativeNetWorthHistory(points: try fixture.points(), today: fixture.today)

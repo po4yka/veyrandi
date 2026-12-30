@@ -29,24 +29,21 @@
                     Section {
                         if let book = ledger.book {
                             ForEach(NativeAccountOrderSheet.orderedUnits(book), id: \.id) { unit in
-                                Button {
-                                    shell.open(
-                                        .accountUnit(
-                                            root: .capital, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
-                                } label: {
-                                    HStack {
-                                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
-                                        Image(systemName: "chevron.forward")
-                                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                                            .opacity(past == nil ? 1 : 0)
-                                            .accessibilityHidden(
-                                                true)
+                                if past == nil {
+                                    Button {
+                                        shell.open(
+                                            .accountUnit(
+                                                root: .capital, spaceID: ledger.spaceID.rawValue,
+                                                unitID: unit.id.rawValue))
+                                    } label: {
+                                        row(book, unit, cutoff: cutoff)
                                     }
-                                    .frame(minHeight: 44).contentShape(Rectangle())
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
+                                } else {
+                                    row(book, unit, cutoff: cutoff)
+                                        .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
                                 }
-                                .buttonStyle(.plain)
-                                .disabled(past != nil)
-                                .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
                             }
                         }
                     } header: {
@@ -59,6 +56,17 @@
             } secondary: {
                 supplementary.lumenListRows(true)
             }
+        }
+
+        private func row(_ book: LedgerBook, _ unit: AccountUnit, cutoff: FinancialDate?) -> some View {
+            HStack {
+                NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
+                Image(systemName: "chevron.forward")
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .opacity(past == nil ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44).contentShape(Rectangle())
         }
     }
 

@@ -219,8 +219,7 @@
 
         private func show(_ date: FinancialDate?) {
             guard let past else { return }
-            let row = date.flatMap { date in rows.first { $0.date == date && $0.isComplete && !$0.isSaved } }
-            let next = row.flatMap { $0.isCurrent ? nil : $0.date }
+            let next = NativeNetWorthHistory(rows: rows).pageDate(for: date)
             guard next != past.wrappedValue else { return }
             if reduceMotion {
                 var transaction = Transaction(animation: nil)
