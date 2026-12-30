@@ -274,8 +274,8 @@ struct MacPurchaseFigures: View {
                 if let amount = allowance.shortBy { figure("Shortfall", amount) }
             }
             if case .value(let purchases) = check.similar {
-                LabeledContent("Similar purchases") { Text(purchases.count, format: .number) }
-                if case .value(let amount) = purchases.total { figure("Total", amount) }
+                LabeledContent("Similar purchases in 90 days") { Text(purchases.count, format: .number) }
+                if case .value(let amount) = purchases.total { figure("Spent on similar purchases", amount) }
             }
             if check.missingRate(includingTotal: true) != nil { Text("Some exchange rates are missing.") }
         }

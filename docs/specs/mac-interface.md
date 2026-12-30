@@ -1331,6 +1331,12 @@ The purchase check SHALL use the same price, earnings, budget, wait, savings and
 - **THEN** the check returns its result
 - **AND** an attempt to save a plan or join the waiting list requests a name and focuses its field
 
+#### Scenario: Similar purchases are not the price
+
+- **WHEN** the person checks a price of 10 and the book has no similar purchase in the last 90 days
+- **THEN** the check shows "Similar purchases in 90 days" with 0 and "Spent on similar purchases" with 0.00
+- **AND** no row of that block has a name that reads as the total of the checked purchase
+
 #### Scenario: Review a price without spending money
 
 - **WHEN** a person adds a trip budget of 50 and checks a purchase of 35 in a book with an opening balance of 100
