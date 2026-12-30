@@ -100,6 +100,10 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         return row.isComplete && !row.isSaved && !row.isCurrent ? row.date : nil
     }
 
+    public func pageDate(after selection: FinancialDate?, held: Bool, shown: FinancialDate?) -> FinancialDate? {
+        held || selection == shown ? pageDate(for: selection) : nil
+    }
+
     public func firstShown(in range: Range) -> Int {
         rows.count - chartRows(in: range).count
     }

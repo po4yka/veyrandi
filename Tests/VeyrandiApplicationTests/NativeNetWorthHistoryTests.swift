@@ -39,6 +39,18 @@ struct NativeNetWorthHistoryTests {
         #expect(history.pageDate(for: try fixture.day(1, 15)) == nil)
     }
 
+    @Test func onlyAHoldOrTheShownDateKeepsThePageInThePast() throws {
+        let fixture = try NativeNetWorthHistoryFixture.make()
+        let history = NativeNetWorthHistory(points: try fixture.points(), today: fixture.today)
+        let july = history.rows[4].date
+        let august = history.rows[5].date
+        #expect(history.pageDate(after: august, held: true, shown: july) == august)
+        #expect(history.pageDate(after: july, held: false, shown: july) == july)
+        #expect(history.pageDate(after: august, held: false, shown: july) == nil)
+        #expect(history.pageDate(after: nil, held: false, shown: july) == nil)
+        #expect(history.pageDate(after: fixture.today, held: true, shown: july) == nil)
+    }
+
     @Test func theChangeOverARangeIsTheLastValueLessTheFirstWithTheirDates() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
         let history = NativeNetWorthHistory(points: try fixture.points(), today: fixture.today)
