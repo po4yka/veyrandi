@@ -32,6 +32,7 @@
                                 }
                             }
                             .disabled(session.saving)
+                            .keyboardShortcut(.cancelAction)
                             .accessibilityIdentifier("native.capture.cancel")
                         }
                     } else {
@@ -45,6 +46,7 @@
                                     Image(systemName: "checkmark")
                                 }
                             }
+                            .keyboardShortcut(.cancelAction)
                             .accessibilityIdentifier("native.capture.done")
                         }
                     }

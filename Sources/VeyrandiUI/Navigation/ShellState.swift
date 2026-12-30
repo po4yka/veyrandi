@@ -34,6 +34,7 @@ public final class ShellState {
     }
     public private(set) var addDate: FinancialDate?
     public internal(set) var reviewDraftID: UUID?
+    var droppedReceipt: ShellDroppedReceipt?
     public var pendingAIReview: ShellAIReviewRequest?
     public var pendingAIScope: ShellAIScopeRequest?
 
@@ -181,5 +182,24 @@ public final class ShellState {
 
     public func toggleAmounts() {
         setAmountsHidden(!amountsHidden)
+    }
+}
+
+enum ShellDroppedReceipt: Hashable, Sendable {
+    case image(Data)
+    case pdf(Data, name: String)
+    case failed(NativeCaptureFailure)
+}
+
+extension ShellState {
+    func receiveDrop(_ receipt: ShellDroppedReceipt) {
+        guard sheet == nil else { return }
+        droppedReceipt = receipt
+        present(.add, from: "shell.drop")
+    }
+
+    func takeDroppedReceipt() -> ShellDroppedReceipt? {
+        defer { droppedReceipt = nil }
+        return droppedReceipt
     }
 }

@@ -240,6 +240,12 @@ Every root SHALL show a system large title, except Transactions during a search 
 - **AND** its accessibility label is the localized Add label ("Add" in English or "Добавить" in Russian)
 - **AND** the system overflow button does not replace Add
 
+#### Scenario: Toolbar in a narrow iPad window
+
+- **WHEN** a root is shown at the top of its content in a compact iPad window, beside the window controls, in English or Russian
+- **THEN** Add keeps its text label only when the label fits beside the window controls, the avatar, the context item, and the More menu
+- **AND** otherwise Add shows its symbol only, and the system overflow button does not replace Add
+
 #### Scenario: Transactions with record panes
 
 - **WHEN** Transactions shows the list and the record pane on an iPad
@@ -1171,6 +1177,56 @@ After a sheet closes, accessibility focus SHALL return to the control that prese
 
 - **WHEN** a sheet is presented from a pushed page, the page is popped programmatically, and the sheet closes
 - **THEN** no control receives a focus request
+
+### Requirement: Keyboard on iPad
+
+A person SHALL record, edit, and move a record to Trash with a hardware keyboard only. Command-N SHALL open Add. Escape SHALL close each page of Add: the method list, the form, the capture pages, and the Saved page. When the form has text that is not saved, Escape SHALL ask the same question as the Cancel button before the text goes. Command-Return SHALL save the form when Save is available. On Transactions with the record panes, the Up and Down arrows SHALL move the selection of the list, and the record pane SHALL show the selected record. While a record is open, the Actions menu SHALL have Edit (Command-E) and Move to Trash (Command-Delete). These commands SHALL do the same as the Edit button and the Move to Trash button of the record. They SHALL be unavailable while a sheet is open, while the book is read-only, and while the app is locked.
+
+#### Scenario: Record with the keyboard
+
+- **WHEN** the person types Command-N, types an amount, and types Command-Return
+- **THEN** the record is saved and Add closes
+
+#### Scenario: Escape with text that is not saved
+
+- **WHEN** the form has an amount that is not saved and the person types Escape
+- **THEN** the app asks whether to keep the draft
+- **AND** Keep editing keeps the form open with its text
+
+#### Scenario: Arrows in the list
+
+- **WHEN** a record is open in the record pane and the person types Down arrow
+- **THEN** the next row of the list is selected and the record pane shows its record
+
+#### Scenario: Edit and Trash with the keyboard
+
+- **WHEN** a record is open and the person types Command-E, changes the amount, and types Command-Return
+- **THEN** the record shows the new amount
+- **AND** Command-Delete moves the open record to Trash with Undo
+
+### Requirement: Days rotor on Transactions
+
+The list of Transactions SHALL give VoiceOver a rotor with the name "Days". Each entry SHALL be one day of the list, with the label of its day header. The rotor SHALL include the days whose rows are not loaded yet, and it SHALL scroll to the day that the person selects.
+
+#### Scenario: Move by day
+
+- **WHEN** VoiceOver is on and the person selects the Days rotor on Transactions
+- **THEN** each flick moves to the header of the next or the previous day of the list
+
+### Requirement: Dropped receipt
+
+When a person drops an image or a PDF on the app window, the app SHALL open Add with the review of the capture: an image goes to the Receipt method, and a PDF goes to the File method. The app SHALL save nothing before the person accepts a draft in the review. When the dropped item is not an image or a PDF, the app SHALL show the alert "This file cannot be added" with the message "Drop an image or a PDF of a receipt." and SHALL open nothing. The window SHALL take no drop while a sheet is open, while the book is read-only, or while the app is locked. The app SHALL keep a copy of a dropped PDF, with its original name, only in its own temporary folder. The app SHALL remove that folder when Add closes, before it writes the next copy, and when the app starts.
+
+#### Scenario: Drop an image
+
+- **WHEN** the person drops a photo of a receipt on the window
+- **THEN** Add opens the Receipt method, reads the photo on the device, and shows the drafts for review
+- **AND** no record is saved until the person saves a draft
+
+#### Scenario: Drop a file of another type
+
+- **WHEN** the person drops a text file on the window
+- **THEN** the app shows "This file cannot be added" and Add does not open
 
 ### Requirement: Destination presentation state survives a container rebuild
 

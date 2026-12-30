@@ -54,6 +54,7 @@
     @MainActor
     public struct ShellCommands: Commands {
         @FocusedValue(\.shellCommands) private var context
+        @FocusedValue(\.recordCommands) private var record
 
         public init() {}
 
@@ -67,6 +68,21 @@
             CommandMenu(Text.shell("Actions")) {
                 item("Search", .search, key: "f")
                 item("Back", .back, key: "[")
+                Divider()
+                Button {
+                    record?.edit?()
+                } label: {
+                    Text.shell("Edit")
+                }
+                .keyboardShortcut("e", modifiers: .command)
+                .disabled(!recordReady || record?.edit == nil)
+                Button(role: .destructive) {
+                    record?.trash()
+                } label: {
+                    Text.shell("Move to Trash")
+                }
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(!recordReady)
             }
             CommandMenu(Text.shell("Go to")) {
                 ForEach(Array(RootDestination.allCases.enumerated()), id: \.element) { index, destination in
@@ -75,6 +91,11 @@
                         key: KeyEquivalent(Character(String(index + 1))))
                 }
             }
+        }
+
+        private var recordReady: Bool {
+            guard let context, record != nil else { return false }
+            return !context.locked && context.state.sheet == nil
         }
 
         private func item(_ title: LocalizedStringKey, _ command: ShellCommand, key: KeyEquivalent) -> some View {

@@ -109,11 +109,12 @@
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.dismissSearch) private var dismissSearch
+        @Environment(\.layoutDirection) private var direction
         @State private var isHeaderVisible = true
         @State private var periodName: String?
         @State private var isPastTitle = false
         @State private var inlineTitleWidth: CGFloat = 0
-        @State private var barWidth: CGFloat = 0
+        @State private var bar: CGRect = .zero
         @State private var itemWidths = RootBarItemWidths()
         @Environment(\.lifeTimeUnit) private var lifeTimeUnit
 
@@ -140,8 +141,13 @@
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { NativeRootAccessBanner() }
                 .background { inlineTitleMeasure }
-                .onGeometryChange(for: CGFloat.self, of: \.size.width.withoutLayoutNoise) { width in
-                    barWidth = width
+                .background { addLabelMeasure }
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    let frame = proxy.frame(in: .global)
+                    return CGRect(
+                        x: frame.minX.withoutLayoutNoise, y: 0, width: frame.width.withoutLayoutNoise, height: 0)
+                } action: { frame in
+                    bar = frame
                 }
                 .onChange(of: textSize) { _, _ in measureAddAgain() }
                 .onChange(of: horizontalSizeClass) { _, _ in measureAddAgain() }
@@ -157,7 +163,8 @@
 
         private var showsAddWord: Bool {
             guard !textSize.isAccessibilitySize, horizontalSizeClass != .regular else { return false }
-            return headerShown || itemWidths.wordFits(titleWidth: inlineTitleWidth, barWidth: barWidth)
+            return itemWidths.wordFits(
+                titleWidth: headerShown ? nil : inlineTitleWidth, bar: bar, direction: direction)
         }
 
         private func measureAddAgain() {
@@ -205,6 +212,22 @@
                 proxy.size.width
             } action: { width in
                 inlineTitleWidth = width
+            }
+        }
+
+        private var addLabelMeasure: some View {
+            HStack {
+                Image(systemName: "plus")
+                Text.shell("Add")
+            }
+            .font(Font.allo(.body, weight: .medium))
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .fixedSize()
+            .hidden()
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                itemWidths.addLabel = width
             }
         }
 

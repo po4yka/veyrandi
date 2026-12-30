@@ -49,6 +49,7 @@
                 }
                 .lumenPrimaryAction()
                 .disabled(saveUnavailable)
+                .keyboardShortcut(.return, modifiers: .command)
                 .accessibilityIdentifier("native.entry.save")
             }
         }
@@ -68,6 +69,7 @@
                 }
                 .buttonStyle(.plain)
                 .disabled(saveUnavailable)
+                .keyboardShortcut(.return, modifiers: .command)
                 .accessibilityIdentifier("native.entry.save")
             }
         }
