@@ -13,6 +13,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
         @Figures private var figures
 
         var body: some View {
@@ -62,8 +63,9 @@
                         Text.shell("Reverse")
                     }
                 } label: {
-                    HStack(alignment: .center, spacing: 8) {
+                    HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 8) {
                         rowText(entry, book: book).foregroundStyle(Color.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Image(systemName: "ellipsis").foregroundStyle(.tint)
                             .accessibilityHidden(true)
                     }
@@ -81,13 +83,13 @@
 
         private func rowText(_ entry: NativeGoalContributions.Entry, book: LedgerBook) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline) {
+                headline {
                     Text(verbatim: day(entry.allocation.metadata.createdAt))
-                    Spacer()
+                    if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
                     amount(
                         entry.allocation.assignment.money,
                         on: NativeFinancialDay.from(entry.allocation.metadata.createdAt)
-                    ).monospacedDigit()
+                    ).monospacedDigit().layoutPriority(1)
                 }
                 Text(verbatim: sourceName(entry.allocation.assignment.source, book: book))
                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
@@ -108,6 +110,13 @@
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
+            .multilineTextAlignment(.leading)
+        }
+
+        private var headline: AnyLayout {
+            textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
         }
 
         private func open(_ entry: NativeGoalContributions.Entry, reversal: Bool) {
