@@ -173,7 +173,7 @@
                 }
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
-            if let draft = entry.draft, draft.original == nil, moreDetails || draft.prepared != nil {
+            if let draft = entry.draft, draft.original == nil, moreDetails || entry.outcomeUnresolved {
                 NativeTransactionAttachments(
                     owner: .event(draft.eventID), now: entry.ledger.now, willChange: entry.attachmentsWillChange,
                     confirmRemoval: { attachmentRemoval = $0 })

@@ -54,7 +54,13 @@ final class NativeRecordLandingTests: XCTestCase {
         guard await waitForNativeAction(save, in: app) else { return XCTFail("Save must be ready.") }
         save.tap()
 
-        XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
+        let notice = app.shellElement("native.record.notice")
+        let savedPage = app.shellElement("native.entry.saved")
+        let deadline = Date().addingTimeInterval(shellTimeout)
+        var sawSavedPage = false
+        while !notice.exists && Date() < deadline { sawSavedPage = sawSavedPage || savedPage.exists }
+        XCTAssertTrue(notice.exists)
+        XCTAssertFalse(sawSavedPage, "An ordinary save must close the form with no Saved page.")
         let landed = records.matching(NSPredicate(format: "label CONTAINS %@", "77.70")).firstMatch
         XCTAssertTrue(landed.waitForExistence(timeout: shellTimeout))
         let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in landed.isHittable }, object: nil)
