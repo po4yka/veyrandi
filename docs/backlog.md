@@ -124,6 +124,10 @@ Each visible string and each accessibility name of the Mac app SHALL have Englis
 - Check the menu, keyboard shortcuts and disabled commands with a read-only space and two book windows.
 - Review each Mac screen in the running app in light and dark appearance, with Reduce Transparency, Increase Contrast, and Reduce Motion, in English and Russian, and with the keyboard only.
 - Check the Mac string catalog for a missing Russian string and for a name that differs from the iOS name.
+- Give the focus back to the button that opened a Capital sheet. On 2026-12-30 the focus went to the top of the page after the debt sheet closed; the trip sheet gives it back.
+- Remove the Tab stop without a visible focus between the Capital table and the first inspector button (2026-12-30).
+- Listen to the main tasks with VoiceOver on. On 2026-12-30 only the accessibility tree was read: screenshots do not show the VoiceOver caption panel.
+- Give the Return key to the main button of the plan confirmation (MacPlanConfirmation) and of the goal set-aside form (MacGoalContributions), after a check that Return does not press another default button of the window.
 
 ## Build the Mac Overview page
 

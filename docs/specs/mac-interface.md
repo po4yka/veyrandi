@@ -326,6 +326,16 @@ Each command of the Mac app SHALL be in the menu bar. A command that cannot run 
 - **WHEN** a person presses Command-N in a book window
 - **THEN** the entry form opens in that window with the cursor in the amount field
 
+#### Scenario: A new budget or trip takes the keyboard
+
+- **WHEN** a person creates a budget in Planning or a trip or event
+- **THEN** the cursor is in the Name field, so the person can type the name at once
+
+#### Scenario: Return presses the main button of a Capital sheet
+
+- **WHEN** a person enters a debt or a repayment in a Capital sheet and presses Return
+- **THEN** Return presses Review changes, and on the review it presses Save; Escape presses Cancel
+
 #### Scenario: Command that cannot run
 
 - **WHEN** no record is selected
