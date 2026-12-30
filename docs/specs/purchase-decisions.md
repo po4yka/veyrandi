@@ -6,6 +6,9 @@ paths:
   - Sources/VeyrandiUI/Purchases/NativeWaitThreadsMark.swift
   - Sources/VeyrandiUI/Purchases/NativeDecidedSection.swift
   - Sources/VeyrandiUI/PurchaseValues/NativePurchaseText.swift
+  - Sources/VeyrandiUI/Purchases/NativePurchaseCheckLines.swift
+  - Sources/VeyrandiUI/Purchases/NativeWalletEnvelopeLine.swift
+  - Sources/VeyrandiUI/Purchases/NativePurchaseCheckAnswer.swift
 ---
 # purchase-decisions Specification
 
@@ -89,3 +92,24 @@ The Decided section SHALL show the purchases that were bought or skipped in the 
 
 - **WHEN** a person skipped a purchase of 80 EUR and bought a purchase of 30 EUR this week
 - **THEN** the section shows both purchases and "Not spent (estimate)" of 80 EUR
+
+### Requirement: Budget line of a purchase check
+
+On iPhone, the answer and the budget line of a purchase check, and the budget line of a Wallet payment, SHALL show the amount that is left in the budget after the purchase, or the amount that goes over it. The line SHALL use the exact amount to decide that the purchase goes over the budget, not the rounded amount. When the amount comes from a currency conversion or was rounded, the amount SHALL show the "≈" mark, as on Overview and Planning, and VoiceOver SHALL say "about". With hidden amounts, the line SHALL show no mark and VoiceOver SHALL say that amounts are hidden.
+
+#### Scenario: Over by less than a cent
+
+- **WHEN** the budget has 0.004 EUR less than the price, in English
+- **THEN** the line shows "Over by ≈ €0.00"
+- **AND** VoiceOver says "Over by about 0.00 euros"
+
+#### Scenario: Converted price
+
+- **WHEN** the price is in another currency and 90 EUR stays in the Household budget, in English
+- **THEN** the line shows "≈ €90.00 left in Household"
+
+#### Scenario: Answer for a converted price
+
+- **WHEN** a price in USD goes 243.27 EUR over the Monthly budget, in English
+- **THEN** the answer shows "Over Monthly budget by ≈ €243.27."
+- **AND** VoiceOver says "Over Monthly budget by about 243.27 euros."
