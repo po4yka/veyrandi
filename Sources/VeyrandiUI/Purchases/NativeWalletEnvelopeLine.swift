@@ -16,11 +16,8 @@
             Group {
                 switch line {
                 case .value(let value)? where !hidden:
-                    if value.after.isNegative {
-                        Text.shell("Over \(value.envelope.name) by \(text.money(value.after.negated())) if confirmed")
-                    } else {
-                        Text.shell("\(text.money(value.after)) left in \(value.envelope.name) if confirmed")
-                    }
+                    let line = text.envelope(value, confirmed: true)
+                    Text(verbatim: line.shown).accessibilityLabel(Text(verbatim: line.spoken))
                     allowance
                 case .unavailable(.missingRate(let rate))?: NativeCheckGapText.budget(rate, text)
                 case .unavailable(.currencySettingsUnavailable)?:

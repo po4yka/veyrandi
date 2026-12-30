@@ -96,6 +96,13 @@
                 }
             }
             .accessibilityIdentifier("native.transactions.results")
+            .accessibilityRotor(Text.shell("Days")) {
+                ForEach((shownResults ?? pendingResults)?.days ?? []) { day in
+                    AccessibilityRotorEntry(
+                        Text(verbatim: NativeTransactionDayText(locale: locale).label(day.date, today: today)),
+                        id: day.id)
+                }
+            }
             .rootChrome(for: .transactions, search: $shell.transactions.isSearchPresented)
             .environment(\.transactionsMenu, menu)
         }
