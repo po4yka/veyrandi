@@ -54,6 +54,7 @@
             .lumenPage()
             .navigationTitle(Text.shell("Record"))
             .toolbarTitleDisplayMode(.inline)
+            .focusedSceneValue(\.recordCommands, event.flatMap { recordCommands($0) })
         }
 
         func content(_ event: LedgerEvent) -> some View {
@@ -109,6 +110,28 @@
             .nativeAttachmentRemovalQuestion($removal)
         }
 
+        private func recordCommands(_ event: LedgerEvent) -> NativeRecordCommands? {
+            let busy =
+                editing || removing || duplicating || metadataEditing || refunding || splitting || undoingSplit
+                || settlementEditing || templateEditor != nil || field != nil || depositOpen != nil
+                || removal != nil || reviewing != nil
+            guard writable, !busy, event.metadata.state.isActive else { return nil }
+            return NativeRecordCommands(
+                edit: NativeRecordActions.canEdit(event) ? { editing = true } : nil, trash: moveToTrash)
+        }
+
+        private func moveToTrash() {
+            Task {
+                let record = ScopedReference<LedgerEvent>(spaceID: .init(spaceID), id: .init(eventID))
+                if await NativeRecordTrash.atOnce(record, at: ledger.now(), ledger: ledger, undo: undoNotice) {
+                    departingID = eventID
+                    dismiss()
+                } else {
+                    removing = true
+                }
+            }
+        }
+
         private func movementsSection(_ event: LedgerEvent) -> some View {
             Section {
                 ForEach(event.movements, id: \.id) { movement in
@@ -121,17 +144,7 @@
 
         private var trashSection: some View {
             Section {
-                Button(role: .destructive) {
-                    Task {
-                        let record = ScopedReference<LedgerEvent>(spaceID: .init(spaceID), id: .init(eventID))
-                        if await NativeRecordTrash.atOnce(record, at: ledger.now(), ledger: ledger, undo: undoNotice) {
-                            departingID = eventID
-                            dismiss()
-                        } else {
-                            removing = true
-                        }
-                    }
-                } label: {
+                Button(role: .destructive, action: moveToTrash) {
                     Text.shell("Move to Trash")
                 }
                 .buttonStyle(.actionCapsule)
@@ -241,5 +254,14 @@
                 ) { field = .tags }
             }
         }
+    }
+
+    extension FocusedValues {
+        @Entry var recordCommands: NativeRecordCommands?
+    }
+
+    struct NativeRecordCommands {
+        let edit: (() -> Void)?
+        let trash: () -> Void
     }
 #endif

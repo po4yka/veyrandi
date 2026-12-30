@@ -19,6 +19,7 @@
                             Image(systemName: "checkmark")
                         }
                     }
+                    .keyboardShortcut(.cancelAction)
                     .accessibilityIdentifier("native.entry.done")
                 }
             } else {
@@ -32,7 +33,8 @@
                             Image(systemName: "xmark")
                         }
                     }
-                    .disabled(entry.busy).accessibilityIdentifier("native.entry.cancel")
+                    .disabled(entry.busy).keyboardShortcut(.cancelAction)
+                    .accessibilityIdentifier("native.entry.cancel")
                 }
                 if entry.draft?.original == nil {
                     ToolbarItem(placement: .topBarTrailing) {
