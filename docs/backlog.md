@@ -202,6 +202,13 @@ The Mac can capture images, PDFs and text. The menu bar, widgets, Shortcuts and 
 - Verify all six widget families, Shortcuts, app links, and removal from Spotlight in a build with the app group. Check that a change of book or access removes stale information.
 - Check usage descriptions, entitlements and PrivacyInfo.xcprivacy for each new route.
 
+## Keep the Amount caption in view at the largest text size
+
+At the largest Russian text size, when the entry form was scrolled before the person focuses the amount, the field moves to the top edge and its "Сумма" caption stays under the navigation bar. The Add form had this behavior before the one form for a new record and Edit; `NativeEntryTests.testRussianLargestFocusedEntryActionsAcrossRotation` fails for this reason. A scroll to the amount row after the focus change did not move the list.
+
+### Open tasks
+- Find why the list keeps the focused amount field at the top edge, and keep its caption in the clear viewport in portrait and landscape; the rotation test then passes with its assertion unchanged.
+
 ## Verify the Planning reserve on the Simulator
 
 The main budget block of Planning shows the reserve in code. One run check is open: AXe cannot read the app while the Overview root is on screen, so it did not read the spoken value of the reserve.
