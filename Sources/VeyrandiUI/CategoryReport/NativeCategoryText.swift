@@ -77,11 +77,14 @@
         }
 
         func usual(_ history: NativeCategoryHistory) -> (shown: String, spoken: String)? {
-            guard let baseline = history.baseline, let basis = figures.modelBasis else { return nil }
-            return figures.text(
-                FigureEntry(
-                    hours: history.baselineHours(in: basis), money: baseline.amount.value, as: .level,
-                    estimated: baseline.isEstimated))
+            guard let baseline = history.baseline else { return nil }
+            return figures.block { basis in
+                FigureBlock(entries: [
+                    FigureEntry(
+                        hours: basis.baseline(history), money: baseline.amount.value, as: .level,
+                        estimated: baseline.isEstimated)
+                ])
+            }?.first?.text
         }
 
         func comparison(_ history: NativeCategoryHistory) -> (shown: String, spoken: String)? {
@@ -109,18 +112,22 @@
             _ change: Money, in history: NativeCategoryHistory, estimated: Bool
         ) -> (shown: String, spoken: String)? {
             let money = change.isNegative ? change.negated() : change
-            guard let basis = figures.modelBasis else {
+            guard figures.showsTime else {
                 return (
                     NativeAnalyticsText.amount(money, estimated: estimated, locale: locale),
                     OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
                 )
             }
-            let (now, then) = (basis.expense(history.life)?.expense, history.baselineHours(in: basis))
-            let hours =
-                change.isNegative ? NativeLifeTime.difference(then, now) : NativeLifeTime.difference(now, then)
-            return figures.text(
-                FigureEntry(
-                    hours: hours, money: ExactRational(money.amount), as: .level, estimated: estimated, phrase: true))
+            return figures.block { basis in
+                let (now, then) = (basis.expense(history.life)?.expense, basis.baseline(history))
+                let hours =
+                    change.isNegative ? NativeLifeTime.difference(then, now) : NativeLifeTime.difference(now, then)
+                return FigureBlock(entries: [
+                    FigureEntry(
+                        hours: hours, money: ExactRational(money.amount), as: .level, estimated: estimated,
+                        phrase: true)
+                ])
+            }?.first?.text
         }
     }
 #endif
