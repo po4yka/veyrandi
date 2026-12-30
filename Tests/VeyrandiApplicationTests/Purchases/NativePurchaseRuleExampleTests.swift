@@ -42,6 +42,21 @@ struct NativePurchaseRuleExampleTests {
                         shortBy: try fixture.money("30.00"))))
     }
 
+    @Test("A remainder of −0.004 shows as 0.00 but is over the budget, not a fit")
+    func overByLessThanACent() throws {
+        let period = try FinancialDateRange(start: fixture.day(10, 1), end: fixture.day(10, 31))
+        let remaining = try fixture.money("10.00")
+        let envelope = NativeEnvelope(
+            name: "Household", period: period, remaining: remaining,
+            exactRemaining: MoneyCalculations.quantity(remaining))
+        let zero = MoneyCalculations.quantity(try fixture.money("0.00"))
+        let exact = try zero.subtracting(
+            ExactQuantity(value: ExactRational(try ExactDecimal("0.004")), unit: zero.unit))
+        let after = NativeEnvelopeAfter(
+            envelope: envelope, after: try fixture.money("0.00"), exactAfter: exact, isEstimated: true)
+        #expect(after.isOver)
+    }
+
     @Test("Rule 1: 100.00 ÷ 18.00 is 5.555…, shown as 5.6 hours; a zero or negative basis is not 0 hours")
     func workHours() throws {
         let (book, _) = try fixture.book([])

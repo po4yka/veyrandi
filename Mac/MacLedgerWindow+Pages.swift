@@ -206,10 +206,12 @@ extension MacLedgerWindow {
         inspector = true
     }
 
+    private var keepsTool: Bool { page == .planning && !planKind.hasRows }
+
     private func reportBody(_ request: MacReport.Request, _ read: FinancialEngineRead) -> some View {
         VStack(spacing: 0) {
             reportHeader(request, read: read)
-            if let report, report.request == request && !reportFailed {
+            if let report, report.request == request || keepsTool, !reportFailed {
                 switch page {
                 case .capital:
                     MacCapital(
@@ -220,8 +222,8 @@ extension MacLedgerWindow {
                     }
                 case .planning:
                     MacPlanning(
-                        report: report, ledger: ledger, kind: $planKind, selection: $planID,
-                        tool: $planningTool, editing: planEdit != nil,
+                        report: report, request: request, ledger: ledger, kind: $planKind, selection: $planID,
+                        showRecords: showRecords, editing: planEdit != nil,
                         resuming: planDrafts[.init(kind: planKind, id: nil)]?.changed == true
                     ) {
                         startPlan(read, original: nil)
@@ -248,14 +250,6 @@ extension MacLedgerWindow {
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-        }.sheet(item: $planningTool) { selection in
-            Group {
-                switch selection {
-                case .life: MacLifeTools(ledger: ledger, request: request)
-                case .spending: MacSpendingPlans(ledger: ledger, request: request)
-                case .purchases: MacPurchaseDecisions(ledger: ledger, request: request)
-                }
-            }.modifier(MacSheetPrivacy()).environment(\.locale, locale)
         }
     }
 }

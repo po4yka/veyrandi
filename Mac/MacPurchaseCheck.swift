@@ -6,6 +6,8 @@ import VeyrandiPresentation
 struct MacPurchaseCheck: View {
     let context: MacPurchaseContext
     let showWaits: () -> Void
+    let showEarnings: () -> Void
+    let setBudget: (() -> Void)?
     @Environment(\.locale) private var locale
     @FocusState private var naming: Bool
     @State private var needsName = false
@@ -16,6 +18,10 @@ struct MacPurchaseCheck: View {
     @State private var repeats: NativeRepeat?
     @State private var result: NativePurchaseCheck?
     @State private var issue: Text?
+
+    private var noBudgets: Bool {
+        !context.read.ledger.planning.budgets.contains { $0.budget.metadata.state.isActive }
+    }
     @State private var busy = false
     @State private var pending: NativePurchaseWait?
     @State private var installments = MacInstallments()
@@ -49,7 +55,7 @@ struct MacPurchaseCheck: View {
                     ForEach(context.expenseCategories, id: \.id) { item in
                         Text(verbatim: item.name).tag(Optional(item.id))
                     }
-                }
+                }.accessibilityIdentifier("checkCategory")
                 Picker("Frequency", selection: $repeats) {
                     Text("Once").tag(NativeRepeat?.none)
                     Text("Weekly").tag(Optional(NativeRepeat.weekly))
@@ -91,7 +97,8 @@ struct MacPurchaseCheck: View {
                 ProgressView()
             } else if let result {
                 Form {
-                    MacPurchaseFigures(check: result)
+                    MacPurchaseAnswer(check: result, noBudgets: noBudgets, setBudget: setBudget)
+                    MacPurchaseFigures(check: result, showEarnings: showEarnings)
                     MacInstallmentResult(check: result)
                     if case .value = result.parts {
                         Button("Save installment plan") {
@@ -183,8 +190,58 @@ struct MacPurchaseCheck: View {
     }
 }
 
+struct MacPurchaseAnswer: View {
+    let check: NativePurchaseCheck
+    let noBudgets: Bool
+    let setBudget: (() -> Void)?
+    @Environment(\.locale) private var locale
+    @Environment(\.amountsHidden) private var hidden
+
+    private var offersBudget: Bool {
+        check.answer == .gap(.noBudget) || (noBudgets && check.answer == .gap(.chooseCategory))
+    }
+
+    var body: some View {
+        Section {
+            sentence.font(Font.allo(.body, weight: .medium)).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("purchaseAnswer")
+            if offersBudget, let setBudget {
+                Button("Set a budget", action: setBudget).accessibilityIdentifier("purchaseSetBudget")
+            }
+        }
+    }
+
+    private func money(_ amount: Money, estimated: Bool = false) -> Text {
+        let parts = LumenFigureParts.parts(
+            amount, currency: amount.currency, hidden: hidden, signed: false, locale: locale)
+        return Text(estimated && !hidden ? LumenFigureParts.estimate(parts) : parts)
+    }
+
+    @ViewBuilder private var sentence: some View {
+        switch check.answer {
+        case .fits(let value):
+            let left = money(value.after, estimated: value.isEstimated)
+            Text("It fits: \(left) left in \(value.envelope.name) after it.")
+        case .over(let value):
+            Text("Over \(value.envelope.name) by \(money(value.after.negated(), estimated: value.isEstimated)).")
+        case .allowance(let value):
+            if let short = value.shortBy {
+                Text("Short by \(money(short)) until the period ends.")
+            } else {
+                Text("After it, \(money(value.perDay)) a day is left.")
+            }
+        case .gap(.chooseCategory) where noBudgets: Text("No budget yet")
+        case .gap(.chooseCategory): Text("No category is chosen.")
+        case .gap(.noBudget): Text("No budget covers this category.")
+        case .gap(.noCurrentPeriod): Text("No budget period covers today.")
+        case .gap: Text("The purchase check is unavailable.")
+        }
+    }
+}
+
 struct MacPurchaseFigures: View {
     let check: NativePurchaseCheck
+    var showEarnings: (() -> Void)?
 
     var body: some View {
         Section("Purchase") {
@@ -195,6 +252,9 @@ struct MacPurchaseFigures: View {
                 LabeledContent("Hours of work") {
                     Text(rounded.decimalValue, format: .number).accessibilityIdentifier("purchaseHours")
                 }
+            } else if let showEarnings {
+                Button("Set net pay or choose a job in Earnings.", action: showEarnings).buttonStyle(.link)
+                    .accessibilityIdentifier("purchaseEarnings")
             } else {
                 Text("Set net pay or choose a job in Earnings.")
             }

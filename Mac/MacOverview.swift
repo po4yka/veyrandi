@@ -10,7 +10,6 @@ struct MacOverview: View {
     let capitalSelection: MacCapitalSelection
     @Environment(MacTimeDisplay.self) private var display
     @State private var editing = false
-    @State private var showingTrips = false
     let report: MacReport
     let empty: Bool
     @Binding var showingHistory: Bool
@@ -80,13 +79,6 @@ struct MacOverview: View {
             .task(id: report.request.today) {
                 guard ledger.isPersonalBook else { return }
                 await display.refresh(root: ledger.store?.root)
-            }
-            .focusedSceneValue(
-                \.macTrips, hidden || ledger.dashboard == nil || editing || showingTrips ? nil : $showingTrips
-            )
-            .sheet(isPresented: $showingTrips) {
-                MacTrips(ledger: ledger, request: report.request, showRecords: showRecords)
-                    .modifier(MacSheetPrivacy())
             }
             .sheet(isPresented: $editing) {
                 if let value = ledger.dashboard { MacDashboardEditor(ledger: ledger, initial: value) }
@@ -188,7 +180,7 @@ struct MacOverview: View {
 
     @ViewBuilder private var trips: some View {
         if let active = ledger.dashboard?.trips.filter({ !$0.isClosed }), !active.isEmpty {
-            MacBlock("Trips", action: hidden ? nil : { showingTrips = true }) {
+            MacBlock("Trips", action: hidden ? nil : planning(.trip)) {
                 if hidden {
                     Text("Amounts hidden")
                 } else {
@@ -327,8 +319,8 @@ extension MacOverview {
     private var pageTools: some View {
         HStack {
             Spacer()
-            Button("Trips", systemImage: "suitcase") { showingTrips = true }
-                .help("Trips").disabled(hidden || ledger.dashboard == nil).accessibilityIdentifier("trips")
+            Button("Trips and events", systemImage: "suitcase", action: planning(.trip))
+                .help("Trips and events").disabled(ledger.dashboard == nil).accessibilityIdentifier("trips")
             Button("Customize Overview", systemImage: "slider.horizontal.3") { editing = true }
                 .help("Customize Overview").disabled(!ledger.canSave || ledger.dashboard == nil)
                 .accessibilityIdentifier("customizeOverview")

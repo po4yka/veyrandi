@@ -1357,23 +1357,6 @@ Planning SHALL show an overspent budget first, then the next planned payment. Wi
 - **WHEN** no budget is over its limit and a payment is due tomorrow
 - **THEN** Planning shows the payment first
 
-### Requirement: One Planning page in the Mac app
-
-Target spec: mac-interface
-
-Spending plans and Purchase decisions SHALL be sections of the Planning page. They SHALL NOT open in a window or a sheet of their own. Life tools SHALL be a section of the same page. This changes the requirement that the Tools menu opens them.
-
-#### Scenario: Find a spending plan
-
-- **WHEN** the person opens Planning in the Mac app
-- **THEN** the page has a section for spending plans and a section for purchase decisions
-- **AND** a selected plan shows its detail in the inspector
-
-#### Scenario: Tools menu
-
-- **WHEN** the person opens the Tools menu
-- **THEN** it has no command that opens Spending plans, Purchase decisions, or Life tools in a separate window
-
 ### Open tasks
 - Decide whether the "Saved" page stays for a trip record, a plan payment, and a save with more captured records. The app-shell spec keeps it for these cases; the decision of 2026-12-16 names no exception.
 

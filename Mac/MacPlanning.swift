@@ -4,8 +4,13 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 enum MacPlanKind: String, CaseIterable, Identifiable {
-    case payment, series, budget, goal, subscription
+    case payment, series, budget, goal, subscription, trip, spending, purchases, life
     var id: String { rawValue }
+
+    static let tables: [Self] = [.payment, .series, .budget, .goal, .subscription]
+    static let tools: [Self] = [.trip, .spending, .purchases, .life]
+
+    var hasRows: Bool { Self.tables.contains(self) }
 
     var title: LocalizedStringKey {
         switch self {
@@ -14,6 +19,10 @@ enum MacPlanKind: String, CaseIterable, Identifiable {
         case .budget: "Budgets"
         case .goal: "Goals"
         case .subscription: "Subscriptions"
+        case .trip: "Trips and events"
+        case .spending: "Spending plans"
+        case .purchases: "Purchase decisions"
+        case .life: "Life tools"
         }
     }
 }
@@ -34,6 +43,9 @@ struct MacPlanRow: Identifiable, Sendable {
     let amount: Money?
     let estimated: Bool
     let item: Item
+    var limit: Money?
+    var spent: Money?
+    var spentEstimated = false
     var isIncome: Bool {
         switch item {
         case .payment(let occurrence): occurrence.isIncome
@@ -80,7 +92,9 @@ struct MacPlanRow: Identifiable, Sendable {
                     id: budget.id.rawValue.uuidString, kind: .budget, name: budget.name,
                     date: period?.definition.dates.end ?? plan.schedule.horizon.end,
                     amount: result?.remaining?.quantizedMoney?.money, estimated: result?.balanceUsesConversion == true,
-                    item: .budget(plan, budget.evaluation)))
+                    item: .budget(plan, budget.evaluation), limit: plan.schedule.limit,
+                    spent: result?.spending.quantizedMoney?.money,
+                    spentEstimated: result?.convertedSpendingDays.isEmpty == false))
         }
         for goal in book.planning.goals where goal.metadata.state.isActive {
             try Task.checkCancellation()
@@ -93,7 +107,7 @@ struct MacPlanRow: Identifiable, Sendable {
                 Self(
                     id: goal.id.rawValue.uuidString, kind: .goal, name: target.name,
                     date: deadline, amount: value.progress.value?.funded.quantizedMoney?.money,
-                    estimated: value.isEstimated, item: .goal(value)))
+                    estimated: value.isEstimated, item: .goal(value), limit: target.definition.target))
         }
         for plan in book.planning.subscriptions {
             let state = NativeSubscriptionStatus.state(plan, on: query.today)
@@ -114,19 +128,15 @@ struct MacPlanRow: Identifiable, Sendable {
     }
 }
 
-enum MacPlanningTool: Identifiable {
-    case life, spending, purchases
-    var id: Self { self }
-}
-
 struct MacPlanning: View {
     @Environment(\.locale) private var locale
     let report: MacReport
+    let request: MacReport.Request
     let ledger: MacLedger
     @Binding var kind: MacPlanKind
     @Binding var selection: String?
     @Environment(\.amountsHidden) private var hidden
-    @Binding var tool: MacPlanningTool?
+    let showRecords: MacShowRecords
     let editing: Bool
     let resuming: Bool
     @State private var compact = false
@@ -138,51 +148,36 @@ struct MacPlanning: View {
         switch kind {
         case .budget: "Left"
         case .goal: "Saved"
-        case .payment, .series: "Amount"
         case .subscription: "Price"
+        default: "Amount"
         }
     }
 
-    private var sections: some View {
+    private var dateLabel: LocalizedStringKey {
+        switch kind {
+        case .budget: "Ends"
+        case .goal: "Target date"
+        case .subscription: "Next charge"
+        default: "Date"
+        }
+    }
+
+    private func sections(divided: Bool) -> some View {
         Picker("Planning", selection: $kind) {
-            ForEach(MacPlanKind.allCases) { section in Text(section.title).tag(section) }
+            ForEach(MacPlanKind.tables) { section in Text(section.title).tag(section) }
+            if divided { Divider() }
+            ForEach(MacPlanKind.tools) { section in Text(section.title).tag(section) }
         }.labelsHidden().accessibilityIdentifier("planKind")
-    }
-
-    private var tools: some View {
-        ViewThatFits(in: .horizontal) {
-            toolRow.labelStyle(.titleAndIcon)
-            toolRow.labelStyle(.iconOnly)
-        }
-    }
-
-    private var toolRow: some View {
-        HStack {
-            Spacer()
-            Button("Spending plans", systemImage: "list.clipboard") { tool = .spending }
-                .help("Spending plans").disabled(hidden).accessibilityIdentifier("spendingPlans")
-            Button("Purchase decisions", systemImage: "cart") { tool = .purchases }
-                .help("Purchase decisions").disabled(hidden).accessibilityIdentifier("purchaseDecisions")
-            Button("Life tools", systemImage: "list.bullet.rectangle") { tool = .life }
-                .help("Life tools").disabled(hidden).accessibilityIdentifier("lifeTools")
-        }.fixedSize()
-    }
-
-    private var controls: some View {
-        VStack(spacing: 12) {
-            tools
-            sectionRow
-        }
     }
 
     private var sectionRow: some View {
         HStack {
             ViewThatFits(in: .horizontal) {
-                sections.pickerStyle(.segmented).fixedSize().padding(.trailing, reserve)
-                sections.pickerStyle(.menu)
+                sections(divided: false).pickerStyle(.segmented).fixedSize().padding(.trailing, reserve)
+                sections(divided: true).pickerStyle(.menu).fixedSize()
             }
             Spacer(minLength: 0)
-            if !editing {
+            if !editing && kind.hasRows {
                 Button(
                     resuming ? LocalizedStringKey("Resume plan") : "Create", systemImage: resuming ? "pencil" : "plus",
                     action: create
@@ -193,56 +188,94 @@ struct MacPlanning: View {
     }
 
     var body: some View {
-        let items = report.plans.filter { $0.kind == kind }
         VStack(spacing: 12) {
-            controls
-            Table(items.sorted(using: sort), selection: $selection, sortOrder: $sort) {
-                TableColumn("Name", value: \.name) { row in
-                    VStack(alignment: .leading) {
-                        Text(verbatim: row.name)
-                        if compact, let date = row.date {
-                            MacFinancialDateText(day: date).foregroundStyle(.secondary)
+            sectionRow
+            if kind.hasRows {
+                table
+            } else {
+                tool.frame(maxWidth: .infinity, maxHeight: .infinity).macCard(padding: 12)
+                    .opacity(hidden ? 0 : 1).disabled(hidden).accessibilityHidden(hidden)
+                    .overlay {
+                        if hidden {
+                            ContentUnavailableView("Amounts hidden", systemImage: "eye.slash").macCard(padding: 8)
                         }
                     }
-                }
-                if !compact && (kind == .subscription || kind == .payment || kind == .series) {
-                    TableColumn("Status") { (row: MacPlanRow) in
-                        switch row.item {
-                        case .subscription(let plan):
-                            Text(NativeSubscriptionStatus.state(plan, on: report.request.today).macLabel)
-                        case .payment(let item): Text(item.macLabel)
-                        case .series(let item): Text(item.macLabel)
-                        default: EmptyView()
-                        }
-                    }
-                }
-                if !compact {
-                    TableColumn("Date", value: \.dateKey) { (row: MacPlanRow) in
-                        if let date = row.date { MacFinancialDateText(day: date) }
-                    }
-                }
-                TableColumn(label) { row in
-                    LumenMoneyText(money: row.amount, size: .row, signed: row.isIncome, estimated: row.estimated)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-            }
-            .modifier(MacPlanColumns(kind: kind, compact: compact))
-            .scrollContentBackground(.hidden)
-            .alternatingRowBackgrounds(.disabled)
-            .macCard(padding: 8)
-            .overlay {
-                if items.isEmpty {
-                    ContentUnavailableView("No plans", systemImage: "calendar.badge.clock")
-                }
             }
         }.onGeometryChange(for: CGFloat.self) {
             $0.size.width
         } action: {
             compact = $0 - reserve < 530
         }
+        .onChange(of: kind) { if !kind.hasRows { selection = nil } }
         .padding().navigationTitle(String(localized: LocalizedStringResource("Planning", locale: locale)))
-        .focusedSceneValue(\.macPlanningTool, hidden || tool != nil ? nil : $tool)
+    }
 
+    @ViewBuilder private var tool: some View {
+        switch kind {
+        case .trip: MacTrips(ledger: ledger, request: request, showRecords: showRecords)
+        case .spending: MacSpendingPlans(ledger: ledger, request: request)
+        case .purchases:
+            MacPurchaseDecisions(ledger: ledger, request: request) { kind = .budget }
+        default: MacLifeTools(ledger: ledger, request: request)
+        }
+    }
+
+    private var table: some View {
+        let items = report.plans.filter { $0.kind == kind }
+        return Table(items.sorted(using: sort), selection: $selection, sortOrder: $sort) {
+            TableColumn("Name", value: \.name) { row in
+                VStack(alignment: .leading) {
+                    Text(verbatim: row.name)
+                    if compact, let date = row.date {
+                        MacFinancialDateText(day: date).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if !compact && (kind == .subscription || kind == .payment || kind == .series) {
+                TableColumn("Status") { (row: MacPlanRow) in
+                    switch row.item {
+                    case .subscription(let plan):
+                        Text(NativeSubscriptionStatus.state(plan, on: report.request.today).macLabel)
+                    case .payment(let item): Text(item.macLabel)
+                    case .series(let item): Text(item.macLabel)
+                    default: EmptyView()
+                    }
+                }
+            }
+            if !compact {
+                TableColumn(dateLabel, value: \.dateKey) { (row: MacPlanRow) in
+                    if let date = row.date { MacFinancialDateText(day: date) }
+                }
+            }
+            if kind == .budget || kind == .goal {
+                TableColumn(kind == .budget ? LocalizedStringKey("Limit") : "Target") { (row: MacPlanRow) in
+                    LumenMoneyText(money: row.limit, size: .row).frame(maxWidth: .infinity, alignment: .trailing)
+                }.alignment(.trailing)
+            }
+            if kind == .budget && !compact {
+                TableColumn("Spent") { (row: MacPlanRow) in
+                    LumenMoneyText(money: row.spent, size: .row, estimated: row.spentEstimated)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }.alignment(.trailing)
+            }
+            TableColumn(label) { row in
+                LumenMoneyText(money: row.amount, size: .row, signed: row.isIncome, estimated: row.estimated)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }.alignment(.trailing)
+        }
+        .modifier(MacPlanColumns(kind: kind, compact: compact))
+        .scrollContentBackground(.hidden)
+        .alternatingRowBackgrounds(.disabled)
+        .macCard(padding: 8)
+        .overlay {
+            if items.isEmpty {
+                ContentUnavailableView {
+                    Label("No plans", systemImage: "calendar.badge.clock")
+                } actions: {
+                    if !editing { Button("Create", action: create).disabled(!ledger.canSave || hidden) }
+                }
+            }
+        }
     }
 }
 

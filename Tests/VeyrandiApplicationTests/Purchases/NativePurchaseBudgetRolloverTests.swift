@@ -46,6 +46,17 @@ struct NativePurchaseBudgetRolloverTests {
         }
         #expect(line.envelope.remaining == (try fixture.money("90.80")))
         #expect(line.after == (try fixture.money("80.80")))
+        #expect(line.isEstimated)
+    }
+
+    @Test("Without a rate in the budget or the price the line is exact")
+    func exactLine() throws {
+        guard case .value(let line) = try envelope([], rates: []) else {
+            Issue.record("No envelope")
+            return
+        }
+        #expect(line.after == (try fixture.money("90.00")))
+        #expect(!line.isEstimated)
     }
 
     @Test("Without a rate the line names the currency of the earlier period, and no other budget stands in")
