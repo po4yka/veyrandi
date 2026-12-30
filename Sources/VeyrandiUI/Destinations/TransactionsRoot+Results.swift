@@ -126,6 +126,7 @@
 
         func recordRow(_ event: LedgerEvent, book: LedgerBook, place: LumenRowPlace) -> some View {
             recordRowAction(event, book: book)
+                .modifier(NativeSavedRowMark(record: event.id))
                 .tag(event.id)
                 .modifier(
                     NativeTransactionSelectionValue(

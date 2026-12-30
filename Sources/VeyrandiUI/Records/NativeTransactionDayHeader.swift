@@ -10,6 +10,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @Environment(\.locale) private var locale
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         private var life: (income: (shown: String, spoken: String)?, expense: (shown: String, spoken: String)?)? {
             guard figures.showsTime, let income = day.totals.life?.income, let expense = day.totals.life?.expense,
@@ -90,9 +91,11 @@
             if let income {
                 Text(verbatim: income.shown).fittedFigure().accessibilityLabel(Text(verbatim: income.spoken))
                     .foregroundStyle(Color("OverviewPositive", bundle: .presentation))
+                    .contentTransition(reduceMotion ? .identity : .numericText())
             }
             if let expense {
                 Text(verbatim: expense.shown).fittedFigure().accessibilityLabel(Text(verbatim: expense.spoken))
+                    .contentTransition(reduceMotion ? .identity : .numericText())
             }
         }
     }

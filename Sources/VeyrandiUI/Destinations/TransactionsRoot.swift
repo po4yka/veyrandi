@@ -105,6 +105,7 @@
             }
             .rootChrome(for: .transactions, search: $shell.transactions.isSearchPresented)
             .environment(\.transactionsMenu, menu)
+            .modifier(NativeSavedRecordScroll(shows: shows))
         }
 
         var body: some View {
@@ -252,6 +253,10 @@
         }
 
         var refreshing: Bool { memo?.key.query == resultsKey?.query }
+
+        private func shows(_ record: EntityID<LedgerEvent>) -> Bool {
+            shownResults?.days.contains { $0.records.contains { $0.id == record } } == true
+        }
 
         var shownResults: NativeTransactionResults? {
             guard let memo, memo.key == resultsKey else { return nil }
