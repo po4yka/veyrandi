@@ -1,7 +1,36 @@
+import Vision
 import XCTest
 
 @MainActor
 final class NativeGoalTests: XCTestCase {
+    func testSetAsideAmountStaysOnOneLineAtTheLargestTextSize() throws {
+        let app = launchShell(
+            ShellLaunch.english + ShellLaunch.largestText
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        shellTabButton(.planning, in: app).tap()
+        let rows = NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@", "native.goal.row.", "Emergency fund")
+        let goal = app.buttons.matching(rows).firstMatch
+        lifeReveal(goal, in: app)
+        XCTAssertTrue(goal.waitForExistence(timeout: shellTimeout)); goal.tap()
+        let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.contribution."))
+            .firstMatch
+        lifeReveal(entry, in: app)
+        XCTAssertTrue(entry.waitForExistence(timeout: shellTimeout))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Set aside entry at the largest text size"
+        shot.lifetime = .keepAlways; add(shot)
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        let image = try XCTUnwrap(entry.screenshot().image.cgImage)
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        XCTAssertTrue(
+            lines.contains { $0.replacingOccurrences(of: " ", with: "").contains("3,000.00") },
+            "The amount must be whole on one line: \(lines)")
+    }
+
     func testGoalShowsItsTargetInLifeTime() async throws {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Goal backing", opening: "500"),
