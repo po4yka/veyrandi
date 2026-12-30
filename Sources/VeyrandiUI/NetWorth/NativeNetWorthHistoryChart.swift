@@ -13,6 +13,7 @@
         let showList: (() -> Void)?
         let showSnapshot: (FinancialDate) -> Void
         @State private var range: NativeNetWorthHistory.Range
+        @State private var held = false
         @Environment(\.amountsHidden) private var hidden
 
         init(
@@ -49,7 +50,7 @@
 
         private var shownRows: [NativeNetWorthHistory.Row] { history.chartRows(in: range) }
         private var selectedRow: NativeNetWorthHistory.Row? {
-            guard !hidden, let selection else { return nil }
+            guard !hidden, !(held && past != nil), let selection else { return nil }
             return shownRows.first { $0.date == selection && $0.isComplete }
         }
 
@@ -92,7 +93,7 @@
             NativeNetWorthHistoryReadout(history: history, range: range, selected: selectedRow, currency: currency)
             NativeNetWorthHistoryPlot(
                 rows: history.rows, first: history.firstShown(in: range), recent: history.firstShown(in: .recent),
-                selection: $selection, past: past)
+                selection: $selection, past: past, held: $held)
             if history.hasGap(in: range) {
                 Text.shell("A missing snapshot breaks the line. No change is inferred across it.")
                     .font(Font.allo(.caption)).foregroundStyle(OverviewColors.secondaryLabel)
@@ -128,8 +129,11 @@
         }
 
         private func clearUncoveredSelection() {
-            guard let selection, !shownRows.contains(where: { $0.date == selection && $0.isComplete }) else { return }
-            self.selection = nil
+            if let selection, !shownRows.contains(where: { $0.date == selection && $0.isComplete }) {
+                self.selection = nil
+            }
+            guard let past, let shown = past.wrappedValue else { return }
+            if history.pageDate(after: selection, held: held, shown: shown) != shown { past.wrappedValue = nil }
         }
     }
 
@@ -139,7 +143,7 @@
         let recent: Int
         @Binding var selection: FinancialDate?
         let past: Binding<FinancialDate?>?
-        @State private var held = false
+        @Binding var held: Bool
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.layoutDirection) private var direction
@@ -174,12 +178,12 @@
                 selection: index, hidden: hidden, held: $held
             )
             .onChange(of: selection) { _, date in
-                if held { show(date) }
+                show(NativeNetWorthHistory(rows: rows).pageDate(after: date, held: held, shown: past?.wrappedValue))
             }
             .onChange(of: held) { _, isHeld in
                 guard past != nil else { return }
                 if isHeld {
-                    show(selection)
+                    show(NativeNetWorthHistory(rows: rows).pageDate(for: selection))
                 } else {
                     selection = nil
                     show(nil)
@@ -214,12 +218,11 @@
             let place = selected ?? complete.count - 1
             let next = min(max(place + (direction == .increment ? 1 : -1), 0), complete.count - 1)
             selection = rows[complete[next]].date
-            show(selection)
+            show(NativeNetWorthHistory(rows: rows).pageDate(for: selection))
         }
 
-        private func show(_ date: FinancialDate?) {
+        private func show(_ next: FinancialDate?) {
             guard let past else { return }
-            let next = NativeNetWorthHistory(rows: rows).pageDate(for: date)
             guard next != past.wrappedValue else { return }
             if reduceMotion {
                 var transaction = Transaction(animation: nil)
