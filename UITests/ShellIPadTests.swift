@@ -23,15 +23,23 @@ final class ShellIPadTests: XCTestCase {
         }
         rotate(app, landscape: false)
         app.terminate()
-        for textSize in [[], ShellLaunch.largestText] {
-            let arabic = await launchAcceptedShell(ShellLaunch.arabic + textSize)
+        for (name, launch, addLabel) in [
+            ("Arabic", ShellLaunch.arabic, "إضافة"),
+            ("Largest Arabic", ShellLaunch.arabic + ShellLaunch.largestText, "إضافة"),
+            ("Russian", ShellLaunch.russian, "Добавить"),
+        ] {
+            let translated = await launchAcceptedShell(launch)
             for root in ShellRoot.allCases {
-                selectShellRoot(root, in: arabic)
-                attach(name: "Arabic \(root) \(textSize.isEmpty ? "default" : "largest") text")
-                assertRootToolbar(root, addLabel: "إضافة", in: arabic)
+                selectShellRoot(root, in: translated)
+                attach(name: "\(name) \(root) portrait")
+                assertRootToolbar(root, addLabel: addLabel, in: translated)
             }
-            arabic.terminate()
+            translated.terminate()
         }
+        let indonesian = await launchAcceptedShell(
+            ["-AppleLanguages", "(id)", "-AppleLocale", "id"] + ShellLaunch.largestText)
+        attach(name: "Largest Indonesian overview portrait")
+        assertRootToolbar(.overview, addLabel: "Tambah", in: indonesian)
     }
 
     func testRootsKeepOneMarginAtEachSideInPortrait() {
