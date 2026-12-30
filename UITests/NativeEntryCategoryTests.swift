@@ -499,7 +499,7 @@ extension NativeEntryCategoryTests {
         XCTAssertTrue(payee.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(payee.label.contains("Corner shop"))
         undoChange("payee", in: app)
-        XCTAssertTrue(payee.label.contains("Optional"))
+        XCTAssertTrue(payee.label.contains("Not set"))
 
         let date = app.datePickers["native.entry.date"]
         showCoreControl(date.buttons.firstMatch, in: app)
@@ -536,7 +536,7 @@ extension NativeEntryCategoryTests {
         XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
         edit.tap()
         XCTAssertTrue(payee.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(payee.label.contains("Optional"))
+        XCTAssertTrue(payee.label.contains("Not set"))
         showCoreControl(date.buttons.firstMatch, in: app)
         XCTAssertEqual(date.buttons.firstMatch.label, original)
         showCoreControl(location, in: app)

@@ -76,7 +76,7 @@
                         } else if entry.draft?.counterparty != nil {
                             Text.shell(income ? "Unavailable payer" : "Unavailable payee")
                         } else {
-                            Text.shell("Optional")
+                            Text.shell(entry.draft?.original == nil ? "Optional" : "Not set")
                         }
                     }
                     .foregroundStyle(Lumen.secondaryInk).fixedSize(horizontal: false, vertical: true)

@@ -147,14 +147,14 @@ final class ShellSheetTests: XCTestCase {
     func testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.english + ShellLaunch.largestText,
-            title: "By hand", detail: "Amount first", spaceName: "Saves to Personal",
+            title: "By hand", spaceName: "Saves to Personal",
             language: "en-US")
     }
 
     func testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.russian + ShellLaunch.largestText,
-            title: "Вручную", detail: "Сначала сумма", spaceName: "Сохранится в «Личное»",
+            title: "Вручную", spaceName: "Сохранится в «Личное»",
             language: "ru-RU")
     }
 
@@ -216,7 +216,7 @@ final class ShellSheetTests: XCTestCase {
     }
 
     private func assertAddFits(
-        _ arguments: [String], title: String, detail: String, spaceName: String, language: String
+        _ arguments: [String], title: String, spaceName: String, language: String
     ) async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer {
@@ -255,7 +255,7 @@ final class ShellSheetTests: XCTestCase {
                 XCTAssertTrue(window.contains(renderedTitle.frame), "The complete card must fit in the window.")
                 attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
                 try assertRenderedShellText(
-                    renderedTitle, iconFrame: nil, equals: "\(title) \(detail)", language: language,
+                    renderedTitle, iconFrame: nil, equals: title, language: language,
                     appearance: appearance)
                 let space = chooser.staticTexts[spaceName].firstMatch
                 XCTAssertTrue(space.waitForExistence(timeout: shellTimeout))

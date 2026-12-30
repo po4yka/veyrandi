@@ -13,7 +13,6 @@
         @Environment(\.colorScheme) private var scheme
 
         private let title: LocalizedStringKey = "By hand"
-        private let detail: LocalizedStringKey = "Amount first"
 
         var body: some View {
             Button(action: action) {
@@ -22,8 +21,6 @@
                         example.frame(height: 36).padding(.bottom, 4).accessibilityHidden(true)
                     }
                     Text.shell(title).font(Font.allo(.body, weight: .medium))
-                    Text.shell(detail).font(Font.allo(.footnote))
-                        .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
                 }
                 .foregroundStyle(scheme == .dark ? Color.primary : ShellTint.color(for: palette))
                 .multilineTextAlignment(.leading)
@@ -34,7 +31,6 @@
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(Text.shell(title))
-            .accessibilityHint(Text.shell(detail))
         }
 
         private var sampleAmount: String {

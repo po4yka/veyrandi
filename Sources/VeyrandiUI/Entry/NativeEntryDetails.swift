@@ -40,21 +40,6 @@
         }
 
         @ViewBuilder private var fields: some View {
-            if hasLocation {
-                NativeEntryLocationRow(entry: entry)
-                if let event = entry.draft?.original, let choice = entry.draft?.place {
-                    let old = event.content.annotations.place
-                    let previous = entry.book?.catalog.places.first { $0.id == old?.id }?.name
-                    if (previous ?? "") != choice.name || (choice.saved != nil && choice.saved != old) {
-                        NativeEntryPriorValue(
-                            value: previous ?? Localizer(locale: locale)(old == nil ? "Not set" : "Unavailable"),
-                            field: "location"
-                        ) {
-                            entry.updateInput { $0.place = nil }
-                        }
-                    }
-                }
-            }
             if hasNote {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Note").accessibilityHidden(true)
@@ -69,6 +54,21 @@
                         NativeEntryPriorValue(
                             value: old.isEmpty ? Localizer(locale: locale)("No note") : old, field: "note"
                         ) { note.wrappedValue = old }
+                    }
+                }
+            }
+            if hasLocation {
+                NativeEntryLocationRow(entry: entry)
+                if let event = entry.draft?.original, let choice = entry.draft?.place {
+                    let old = event.content.annotations.place
+                    let previous = entry.book?.catalog.places.first { $0.id == old?.id }?.name
+                    if (previous ?? "") != choice.name || (choice.saved != nil && choice.saved != old) {
+                        NativeEntryPriorValue(
+                            value: previous ?? Localizer(locale: locale)(old == nil ? "Not set" : "Unavailable"),
+                            field: "location"
+                        ) {
+                            entry.updateInput { $0.place = nil }
+                        }
                     }
                 }
             }

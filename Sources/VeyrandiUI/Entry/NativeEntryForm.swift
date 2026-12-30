@@ -166,8 +166,8 @@
                 commonFields
                 NativeEntryDuplicateHint(entry: entry)
                 DisclosureGroup(isExpanded: $moreDetails) {
-                    NativeEntryCatalogFields(entry: entry, hidden: hiddenFields, onlyDetails: true)
                     NativeEntryDetails(entry: entry, hiddenFields: hiddenFields, focus: $focusedField)
+                    NativeEntryCatalogFields(entry: entry, hidden: hiddenFields, onlyDetails: true)
                 } label: {
                     Text.shell("More details").accessibilityIdentifier("native.entry.moreDetails")
                 }
