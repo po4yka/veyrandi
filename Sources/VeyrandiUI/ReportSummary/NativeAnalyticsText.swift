@@ -31,7 +31,9 @@
         }
 
         static func amount(_ money: Money, estimated: Bool, signed: Bool = false, locale: Locale) -> String {
-            (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money, signed: signed)
+            (estimated ? "≈\u{00A0}" : "")
+                + Localizer(locale: locale).money(money, signed: signed)
+                .replacing(/[+\u{2212}]/) { "\($0.output)\u{2060}" }
         }
 
         static func sentence(

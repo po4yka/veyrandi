@@ -54,11 +54,32 @@
         }
     }
 
+    struct NativeOverviewRecordsTotal: View {
+        let period: FinancialDateRange
+        let total: ExactQuantity?
+        let estimated: Bool
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            LabeledContent {
+                if let money = OverviewPresentation.money(total) {
+                    OverviewAmount(money: money, estimated: estimated)
+                } else {
+                    Text.shell("Unavailable").foregroundStyle(OverviewColors.secondaryLabel)
+                }
+            } label: {
+                Text(verbatim: OverviewPresentation.period(period, locale: locale))
+            }
+        }
+    }
+
     struct NativeOverviewSourceRecords: View {
         @Environment(\.nativeOverviewRouteRoot) var routeRoot
         let eventIDs: Set<EntityID<LedgerEvent>>
         let title: String
+        var total: NativeOverviewRecordsTotal?
         @Environment(NativeLedgerSession.self) var ledger
+        @Environment(\.amountsHidden) private var hidden
 
         var events: [LedgerEvent] {
             (ledger.book?.events ?? []).filter { eventIDs.contains($0.id) && $0.metadata.state.hasFinancialEffect }
@@ -67,7 +88,13 @@
 
         var body: some View {
             let events = events
+            let total = hidden ? nil : total
+            let lead = total == nil ? 0 : 1
             return List {
+                if let total {
+                    total.accessibilityIdentifier("native.overview.sources.total")
+                        .lumenListRow(.init(index: 0, count: events.count + lead))
+                }
                 if events.isEmpty {
                     Text.shell("No matching records").lumenOpenRows()
                 }
@@ -79,7 +106,7 @@
                         NativeTransactionRow(event: event)
                     }
                     .accessibilityIdentifier("native.overview.source." + event.id.rawValue.uuidString)
-                    .lumenListRow(.init(index: index, count: events.count))
+                    .lumenListRow(.init(index: index + lead, count: events.count + lead))
                 }
             }
             .lumenPage()

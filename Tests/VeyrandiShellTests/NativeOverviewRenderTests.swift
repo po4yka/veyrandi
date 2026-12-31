@@ -7,7 +7,8 @@
     @MainActor
     struct NativeOverviewRenderTests {
         private func bands(
-            weights: [Double], income: Double, shown: Int?, scheme: ColorScheme = .light
+            weights: [Double], income: Double, shown: Int?, scheme: ColorScheme = .light,
+            direction: LayoutDirection = .leftToRight
         ) throws -> PresentationRender {
             let view = HStack(spacing: 0) {
                 Color.clear.frame(width: 10, height: 80)
@@ -33,6 +34,7 @@
                 }
             }
             .environment(\.colorScheme, scheme)
+            .environment(\.layoutDirection, direction)
             return try PresentationRender(view)
         }
 
@@ -48,6 +50,20 @@
             #expect(first.alpha(column: 200, row: 14) > 0)
             #expect(empty.pixels.allSatisfy { $0 == 0 })
             #expect(unrevealed.pixels == empty.pixels)
+        }
+
+        @Test func rightToLeftFlowRunsFromTheTrailingSource() throws {
+            let flow = try bands(weights: [1, 1], income: 1, shown: nil, direction: .rightToLeft)
+            let first = try bands(weights: [1, 1], income: 1, shown: 1, direction: .rightToLeft)
+            #expect(flow.alpha(column: 39, row: 64) > 0)
+            #expect(flow.alpha(column: 39, row: 14) > 0)
+            #expect(flow.alpha(column: 39, row: 40) == 0)
+            #expect(first.alpha(column: 39, row: 64) == 0)
+            #expect(first.alpha(column: 39, row: 14) > 0)
+            let source = flow.color(column: 219, row: 19)
+            let target = flow.color(column: 20, row: 14)
+            #expect(source[2] > source[1])
+            #expect(target[1] > target[2])
         }
 
         @Test func shortfallChangesTheUnfundedSourceOnly() throws {

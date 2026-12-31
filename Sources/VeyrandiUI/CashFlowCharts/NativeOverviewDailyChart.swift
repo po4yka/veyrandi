@@ -157,7 +157,7 @@
                 }
                 AxisMarks(values: axisDates) { value in
                     let isToday = value.as(Date.self).flatMap(NativeFinancialDay.from) == snapshot.query.today
-                    AxisValueLabel {
+                    AxisValueLabel(verticalSpacing: 12) {
                         if let date = value.as(Date.self) {
                             Text(date, format: .dateTime.day())
                                 .fontWeight(isToday ? .medium : .regular)

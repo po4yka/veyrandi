@@ -68,7 +68,7 @@
                 #expect(model.rows[index].displayName(english) == "Travel")
                 #expect(sheet.rows[index].standing.change?.value.isNegative == true)
                 let text = try #require(NativeCategoriesText.largest(sheet, of: model.rows, locale: english)?.shown)
-                #expect(text.hasPrefix("Largest change: Travel") && text.contains("€") == !time)
+                #expect(text.hasPrefix("Largest change: Travel") && text.contains("\u{2212}\u{2060}€") == !time)
             }
             #expect(try await model(converts: false).sheet()?.largest == nil)
         }

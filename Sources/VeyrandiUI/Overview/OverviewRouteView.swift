@@ -108,10 +108,19 @@
             _ selector: OverviewRoute.CategorySelector, in snapshot: NativeOverviewSnapshot
         ) -> some View {
             let category = OverviewRouteResolution.category(selector, in: snapshot)
-            if let category, !category.isOther, let input = categoryInput(selector.scope, in: snapshot) {
+            let input = categoryInput(selector.scope, in: snapshot)
+            if let category, !category.isOther, let input {
                 NativeCategoryPage(category: category, input: input.value, covered: input.covered)
+            } else if let category {
+                NativeOverviewSourceRecords(
+                    eventIDs: Set(category.eventIDs), title: category.isOther ? "Other" : "Category",
+                    total: input.map {
+                        .init(
+                            period: $0.covered, total: category.complete ? category.amount : nil,
+                            estimated: category.isEstimated)
+                    })
             } else {
-                records(category.map { Set($0.eventIDs) }, title: "Category")
+                NativeOverviewRouteUnavailable()
             }
         }
 
