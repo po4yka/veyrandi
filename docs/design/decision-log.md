@@ -690,3 +690,19 @@ defaults. The bright paper is for these builds only; the palette rules of the pr
 
 Owner decision (2026-12-29): a row of the Upcoming widget shows the service mark of its subscription, as the app does.
 With masked names the row shows no service ([section 16](spec/16-widgets.md)).
+
+## 2026-12-30
+
+Owner decision (2026-12-30): on Transactions and Analytics, Hide amounts stays the first item of the More menu
+and gets no toolbar item. The toolbar item of these roots stays Search and Ask AI, so Add keeps its word on iPhone
+(UX audit of 2026-12-16, S15; [section 11](spec/11-iphone-ipad-accessibility-and-localization.md)).
+
+Owner decision (2026-12-30): a new record and Edit use one form. Edit opens the form of Add with the values of the
+record, and the Full form method leaves the page of entry methods. The landing of a saved record follows as variant A:
+the row settles in its day, only the changed digits of the figures move, and Undo stays in the banner (UX audit of
+2026-12-16, IP-22 and section 8.1; [section 6](spec/06-entry-editing-and-review.md)).
+
+Owner decision (2026-12-30): a saved record settles in its place (variant A of three). The row takes its day in the
+list with a thin mark for 6 seconds, only the changed digits of the sums move, the Overview column of the day grows,
+and an earlier day scrolls into view; Undo stays in the banner. A flying card and an Undo in the row were not chosen
+([requirement](../specs/motion-system.md)).

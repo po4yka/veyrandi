@@ -81,7 +81,7 @@ struct MacCashRuleFields: View {
                 }
             }
             if rule.category == nil {
-                TextField("New category", text: $rule.name).accessibilityIdentifier("newCategory")
+                TextField("New category", text: $rule.name).labelsHidden().accessibilityIdentifier("newCategory")
             }
             Picker("How to set aside", selection: $rule.value.kind) {
                 Text("Manual").tag(NativeCashBudgetRule.Kind.manual)

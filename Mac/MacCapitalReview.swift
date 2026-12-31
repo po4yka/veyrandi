@@ -215,11 +215,11 @@ struct MacCapitalForm<Fields: View>: View {
                     Button(submission.failure == nil ? LocalizedStringKey("Save") : "Retry") {
                         review.save()
                     }
-                    .macPrimaryAction()
+                    .macPrimaryAction().keyboardShortcut(.defaultAction)
                     .disabled(!review.ledger.canSave || (review.stale && submission.failure != .unknownOutcome))
                 } else {
                     Button("Review changes", action: prepare)
-                        .macPrimaryAction()
+                        .macPrimaryAction().keyboardShortcut(.defaultAction)
                         .disabled(!complete || review.stale || !review.ledger.canSave)
                 }
             }.padding(.horizontal)

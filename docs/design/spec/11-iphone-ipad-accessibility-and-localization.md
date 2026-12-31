@@ -51,12 +51,25 @@ check confirms them.
 - Records: Transactions shows a list and a detail pane in regular width,
   and the detail pane opens on the newest record, not empty. A month without
   records has no detail pane: its page is one column of the readable width, and
-  the two panes come back with the first record. Other root screens keep
-  one content column that grows to the readable width. Record panes stay for
-  Transactions only. The account page is one column in each width: the balance with its
+  the two panes come back with the first record. Record panes stay for
+  Transactions only. There, the context item and Add are at the top of the
+  record pane, next to the actions of the record. When a page from the record
+  shows in the pane, they go back to the list column. The account page is one column in each width: the balance with its
   level line, then the records. **Design default (2026-12-23):** this replaces the
   trailing balance-history column of the owner decision of 2026-10-15, because the
   line is now part of the hero.
+- Planning, Capital, and Analytics: when two columns of the dashboard width
+  fit, the content is two lists side by side. The first list holds the lead
+  card and the work of the period; the second holds the other sections. In a
+  narrower window and at accessibility text sizes, the content is one column
+  of the readable width.
+- Settings: in a regular-width window, the list of Settings is a sidebar and
+  the page shows beside it. In a compact-width window, each page pushes.
+- Sidebar at accessibility text sizes: the system sets the width of the
+  sidebar. The names and Settings show no symbol and start at one edge. A name
+  breaks between words, or at a hyphenation point of the app language with a
+  hyphen, as in "Over-view". A part that does not fit becomes smaller, to 0.7
+  of its size at most. VoiceOver reads the name with no hyphen.
 - Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
   640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
 - Sheets: a small sheet is a popover; entry and review use the large or form sheet size.

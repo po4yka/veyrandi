@@ -14,7 +14,6 @@ struct MacLedgerWindow: View {
     @SceneStorage("bookPage") var page = MacPage.overview
     @State var entering = false
     @State var addingAccount = false
-    @State var planningTool: MacPlanningTool?
     @State var planKind = MacPlanKind.payment
     @State var planID: String?
     @State var planEdit: MacPlanDraft?
@@ -50,6 +49,7 @@ struct MacLedgerWindow: View {
     @State var capitalSelection = MacCapitalSelection()
     @State var widgetLink: SystemSurfaceLink?
     @State var selectedUnit: EntityID<AccountUnit>?
+    @State private var tripSheet: MacTripSheet?
 
     var body: some View {
         commandWindow
@@ -70,6 +70,8 @@ struct MacLedgerWindow: View {
             .sheet(isPresented: $converter) {
                 MacConverter(ledger: ledger).modifier(MacSheetPrivacy())
             }
+            .sheet(item: $tripSheet) { $0.editor(ledger) }
+            .environment(\.macTripSheet, $tripSheet)
             .sheet(item: $capture) { request in
                 if let source = ledger.session {
                     MacCapture(ledger: ledger, source: source, start: request, account: selectedUnit)
@@ -105,6 +107,7 @@ struct MacLedgerWindow: View {
                 importing = false
                 catalog = false
                 capture = nil
+                tripSheet = nil
                 droppedFile = nil
                 inspector = false
                 visibleRecords = []
@@ -115,7 +118,6 @@ struct MacLedgerWindow: View {
                 planEdit = nil
                 planDrafts.removeAll()
                 addingAccount = false
-                planningTool = nil
                 report = nil
                 selection = []
                 query = .init()
@@ -164,6 +166,7 @@ extension MacLedgerWindow {
                         ? selectedUnit : nil,
                     covered: covered, visible: visibleRecords, selection: $selection, hidden: $mask, locked: $hidden)
             )
+            .focusedSceneValue(\.macPlanSection, covered || blocked ? nil : planSection)
     }
 
     private var commandWindow: some View {
@@ -173,14 +176,23 @@ extension MacLedgerWindow {
             .focusedSceneValue(\.macCatalog, canImport && editor == nil ? $catalog : nil)
             .focusedSceneValue(\.macCapture, canImport && !entryUnits.isEmpty ? $capture : nil)
             .focusedSceneValue(\.macBankImport, canImport ? $importing : nil)
-            .focusedSceneValue(\.macNavigation, covered || showingPanel ? nil : $page)
+            .focusedSceneValue(\.macNavigation, covered || blocked ? nil : $page)
             .focusedSceneValue(\.macInspector, inspectorSwitch)
             .focusedSceneValue(\.macEdit, editCommand)
             .focusedSceneValue(\.macSearch, searchCommand)
     }
 
+    private var planSection: Binding<MacPlanKind> {
+        Binding(
+            get: { planKind },
+            set: {
+                planKind = $0
+                page = .planning
+            })
+    }
+
     private var converterCommand: Binding<Bool>? {
-        guard !covered, !amountsHidden, !showingPanel, capture == nil else { return nil }
+        guard !covered, !amountsHidden, !blocked, capture == nil else { return nil }
         return $converter
     }
 
@@ -195,7 +207,7 @@ extension MacLedgerWindow {
     }
 
     private var searchCommand: Binding<Bool>? {
-        guard !covered, !showingPanel else { return nil }
+        guard !covered, !blocked else { return nil }
         return Binding(
             get: { false },
             set: { _ in
@@ -261,10 +273,10 @@ extension MacLedgerWindow {
                 ledger.syncPanel = windowID
                 openSettings()
             }
-            .disabled(ledger.read == nil || showingPanel || entering)
+            .disabled(ledger.read == nil || blocked || entering)
             .accessibilityIdentifier("mac.sync.open")
             Button("Agent access", systemImage: "terminal") { showingAgents = true }
-                .disabled(ledger.read == nil || showingPanel || entering)
+                .disabled(ledger.read == nil || blocked || entering)
                 .labelStyle(.iconOnly).help("Agent access")
             Button(
                 amountsHidden ? LocalizedStringKey("Show amounts") : "Hide amounts",
@@ -276,7 +288,7 @@ extension MacLedgerWindow {
 
     var historyEntry: some View {
         Button("Import history…", systemImage: "clock.arrow.circlepath") { showingHistory = true }
-            .disabled(ledger.read == nil || showingPanel || entering)
+            .disabled(ledger.read == nil || blocked || entering)
             .accessibilityIdentifier("historyEntry")
     }
     private var syncSchedule: NativeSyncSchedule.Foreground {
@@ -284,7 +296,7 @@ extension MacLedgerWindow {
     }
 
     var canEnter: Bool {
-        !covered && !amountsHidden && !showingPanel && !entering && !addingAccount && planEdit == nil && ledger.canSave
+        !covered && !amountsHidden && !blocked && !entering && !addingAccount && planEdit == nil && ledger.canSave
             && (!entryUnits.isEmpty || hasDraft)
     }
 
@@ -305,12 +317,13 @@ extension MacLedgerWindow {
         showingAgents || showingHistory || importing || catalog || converter || capitalSelection.edit != nil
             || capitalSelection.insight != nil
     }
+    private var blocked: Bool { showingPanel || tripSheet != nil }
     private var acceptsNavigation: Bool {
-        !hidden && !showingPanel && !entering && !addingAccount && planEdit == nil && capture == nil && editor == nil
+        !hidden && !blocked && !entering && !addingAccount && planEdit == nil && capture == nil && editor == nil
     }
     private var canImport: Bool { active && acceptsFile }
     private var acceptsFile: Bool {
-        capture == nil && !hidden && !amountsHidden && !showingPanel && !entering && !addingAccount && planEdit == nil
+        capture == nil && !hidden && !amountsHidden && !blocked && !entering && !addingAccount && planEdit == nil
             && ledger.canSave && ledger.session != nil
     }
 

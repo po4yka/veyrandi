@@ -33,12 +33,16 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
     public let estimates: NativeSpendingEstimates
     public let categories: [Category]
     public let rest: Rest?
+    public let previousDays: [NativeOverviewDay]
 
     public var leading: ArraySlice<Category> { categories.dropLast(rest?.count ?? 0) }
     public var comparesMonths: Bool {
         period.start.day == 1 && (!closed || period.end.addingDaysIfInRange(1)?.day == 1)
     }
     public var hasPreviousSpending: Bool { previousTotal != nil || isIncomplete }
+    public var shadowDays: [NativeOverviewDay]? {
+        comparesMonths && !isIncomplete && change != nil && !previousDays.isEmpty ? previousDays : nil
+    }
 }
 
 public enum NativeOverviewLeft: Hashable, Sendable {
@@ -58,7 +62,8 @@ enum NativeOverviewMonthProjection {
         let comparison = try FinancialDateRange(start: previousMonth.start, end: previousEnd)
         let selected = try NativeOverviewProjection.report(read: read, query: query, period: period)
         let old = try NativeOverviewProjection.report(read: read, query: query, period: comparison)
-        guard let current = selected.value, let last = old.value else {
+        let whole = try NativeOverviewProjection.report(read: read, query: query, period: previousMonth)
+        guard let current = selected.value, let last = old.value, let previous = whole.value else {
             throw DomainValidationError.invalidState("overview month report")
         }
         let missing = Set(
@@ -79,7 +84,10 @@ enum NativeOverviewMonthProjection {
             estimates: .init(
                 previous: ReportQualification.spending(prior, rows: last.rows),
                 current: ReportQualification.spending(total, rows: current.rows)),
-            categories: categories, rest: rest(of: categories))
+            categories: categories, rest: rest(of: categories),
+            previousDays: previous.flowTotalsComplete
+                ? NativeOverviewReportProjection.days(report: previous, period: previousMonth, today: previousMonth.end)
+                : [])
     }
 
     static func left(

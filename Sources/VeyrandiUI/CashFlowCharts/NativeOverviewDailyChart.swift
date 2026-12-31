@@ -6,6 +6,12 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    struct NativeOverviewShadowColumn: Identifiable {
+        let date: Date
+        let value: Double
+        var id: Date { date }
+    }
+
     struct NativeOverviewDailyChart: View {
         let snapshot: NativeOverviewSnapshot
         @Binding var selection: FinancialDate?
@@ -13,6 +19,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Binding var parts: [NativeOverviewCategory]
         var motion: NativeOverviewChartMotion
+        var shadow = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.colorSchemeContrast) private var contrast
@@ -78,6 +85,8 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 plot
+                    .animation(
+                        ledger.justSaved && !reduceMotion && !hidden ? Motion.settle() : nil, value: snapshot.days)
                 if !hidden {
                     NativeOverviewDayScrubber(
                         days: snapshot.days.filter(\.canSelect), selection: $selection, parts: parts,
@@ -96,6 +105,7 @@
             ) {
                 await revealColumns()
             }
+            .modifier(NativeOverviewShadowScroll(shown: shadow))
         }
 
         var plot: some View {
@@ -104,6 +114,15 @@
                 days: snapshot.days, currency: snapshot.query.reportingCurrency, locale: locale, hidden: hidden,
                 imported: marks.days, time: currentTime, figures: chartFigures)
             return Chart {
+                ForEach(shadowColumns) { column in
+                    RectangleMark(
+                        x: .value("Day", column.date, unit: .day), yStart: .value("Expense", 0),
+                        yEnd: .value("Expense", min(max(column.value, 0), upper)), width: .ratio(0.86)
+                    )
+                    .cornerRadius(4)
+                    .foregroundStyle(colors.ink.opacity(contrast == .increased ? 0.26 : 0.13))
+                    .accessibilityHidden(true)
+                }
                 ForEach(snapshot.days, id: \.date) { day in
                     if let date = NativeFinancialDay.display(day.date) {
                         column(day, date: date, marked: marks.days.contains(day.date))
@@ -298,6 +317,21 @@
         var average: ExactQuantity? {
             guard !hidden, snapshot.report.value?.flowTotalsComplete == true else { return nil }
             return snapshot.report.value?.totals.averageDailySpending
+        }
+
+        var shadowColumns: [NativeOverviewShadowColumn] {
+            guard shadow, !hidden, let days = snapshot.month?.shadowDays, currentTime?.hoursPerMoney ?? 1 > 0
+            else { return [] }
+            let start = snapshot.query.period.start
+            return days.compactMap { day in
+                guard
+                    let date = FinancialDate.ifValid(year: start.year, month: start.month, day: day.date.day),
+                    snapshot.query.period.contains(date), let shown = NativeFinancialDay.display(date)
+                else { return nil }
+                let money = OverviewPresentation.geometry(day.netSpending)
+                let value = currentTime.map { $0.axis.plotted(money * $0.hoursPerMoney) } ?? money
+                return NativeOverviewShadowColumn(date: shown, value: value)
+            }
         }
 
         func shouldSplit(_ day: NativeOverviewDay) -> Bool {

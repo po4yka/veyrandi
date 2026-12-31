@@ -25,9 +25,8 @@ extension NativeEntrySessionTests {
     @Test func theFormStartsBeforeTheStoresAnswerAndKeepsTheTypedAmount() async throws {
         let open = try await opening()
         let entry = open.entry, date = open.date, drafts = open.drafts
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        entry.startAtOnce(date: date, locale: english)
         let first = try #require(entry.draft)
-        #expect(entry.inputMode == .amountFirst)
         #expect(entry.draftReadState == .notLoaded)
         entry.updateInput { $0.amountText = "12.50" }
         #expect(await entry.finishStart(date: date, locale: english, followsDateMode: true))
@@ -43,12 +42,12 @@ extension NativeEntrySessionTests {
     @Test func anUntouchedFormClosesWithNoQuestionAndGivesTheSameDraftAsAStart() async throws {
         let open = try await opening()
         let entry = open.entry, date = open.date
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        entry.startAtOnce(date: date, locale: english)
         #expect(await entry.finishStart(date: date, locale: english, followsDateMode: true))
         let opened = try #require(entry.draft)
         #expect(await entry.canCloseWithoutConfirmation())
         #expect(await entry.discard())
-        await entry.start(date: date, locale: english, mode: .amountFirst, followsDateMode: true)
+        await entry.start(date: date, locale: english, followsDateMode: true)
         #expect(entry.draft?.source == opened.source)
         #expect(entry.draft?.category == opened.category)
         #expect(entry.draft?.date == opened.date)
@@ -59,13 +58,13 @@ extension NativeEntrySessionTests {
         let entry = open.entry, date = open.date
         let storage = try #require(entry.ledger.draftStore as? EntryReadFailureStore)
         await storage.failReads(true)
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        entry.startAtOnce(date: date, locale: english)
         #expect(await entry.finishStart(date: date, locale: english, followsDateMode: true) == false)
         #expect(entry.draft == nil)
         #expect(entry.failure == .draftStorage)
 
         let typed = NativeEntrySession(ledger: entry.ledger)
-        typed.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        typed.startAtOnce(date: date, locale: english)
         typed.updateInput { $0.amountText = "8" }
         await typed.flushInput()
         #expect(await typed.finishStart(date: date, locale: english, followsDateMode: true))
@@ -76,7 +75,7 @@ extension NativeEntrySessionTests {
     @Test func aFormThatClosesBeforeTheStoresAnswerStaysClosed() async throws {
         let open = try await opening()
         let entry = open.entry, date = open.date
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        entry.startAtOnce(date: date, locale: english)
         #expect(await entry.discard())
         #expect(await entry.finishStart(date: date, locale: english, followsDateMode: true))
         #expect(entry.draft == nil)
@@ -105,7 +104,7 @@ extension NativeEntrySessionTests {
         let open = try await opening()
         let entry = open.entry, date = open.date
         let unit = try await secondDefaultAccount(in: open)
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        entry.startAtOnce(date: date, locale: english)
         #expect(entry.draft?.source == nil)
         entry.updateInput { $0.amountText = "12" }
         #expect(await entry.finishStart(date: date, locale: english, followsDateMode: true))
@@ -121,7 +120,7 @@ extension NativeEntrySessionTests {
         _ = try await secondDefaultAccount(in: open)
         let travel = ScopedReference<AccountUnit>(spaceID: entry.ledger.spaceID, id: try #require(units.first).id)
         let trip = UUID()
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst, tripID: trip, travel: travel)
+        entry.startAtOnce(date: date, locale: english, tripID: trip, travel: travel)
         #expect(await entry.finishStart(date: date, locale: english, followsDateMode: true, travel: travel))
         #expect(entry.draft?.source == travel)
         #expect(entry.draft?.overviewTripID == trip)
@@ -132,7 +131,7 @@ extension NativeEntrySessionTests {
     @Test func aCurrencyChosenBeforeTheDefaultsArriveStays() async throws {
         let open = try await opening()
         let entry = open.entry, date = open.date
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        entry.startAtOnce(date: date, locale: english)
         let book = try #require(entry.book)
         let chosen = try #require(entry.draft).selectingCurrency(.usd, in: book)
         entry.updateInput { $0 = chosen }
@@ -147,7 +146,7 @@ extension NativeEntrySessionTests {
         let entry = open.entry, date = open.date, drafts = open.drafts
         let storage = try #require(entry.ledger.draftStore as? EntryReadFailureStore)
         await storage.failReads(true)
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        entry.startAtOnce(date: date, locale: english)
         entry.updateInput { $0.amountText = "1" }
         entry.updateInput { $0.amountText = "" }
         await entry.flushInput()
@@ -159,7 +158,7 @@ extension NativeEntrySessionTests {
     @Test func theOpenDraftIsNotListedAsARetainedDraft() async throws {
         let open = try await opening()
         let entry = open.entry, date = open.date
-        entry.startAtOnce(date: date, locale: english, mode: .amountFirst)
+        entry.startAtOnce(date: date, locale: english)
         entry.updateInput { $0.amountText = "4" }
         await entry.flushInput()
         #expect(await entry.finishStart(date: date, locale: english, followsDateMode: true))

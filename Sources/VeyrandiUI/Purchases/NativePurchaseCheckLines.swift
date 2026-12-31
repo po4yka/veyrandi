@@ -95,11 +95,8 @@
         @ViewBuilder private var envelope: some View {
             switch check.envelope {
             case .value(let value):
-                if value.after.isNegative {
-                    Text.shell("Over by \(text.money(value.after.negated()))")
-                } else {
-                    Text.shell("\(text.money(value.after)) left in \(value.envelope.name)")
-                }
+                let line = text.envelope(value)
+                Text(verbatim: line.shown).accessibilityLabel(Text(verbatim: line.spoken))
             case .unavailable(let reason): gap(reason)
             }
         }

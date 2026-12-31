@@ -179,6 +179,36 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.budget.undo"].exists, "Cover offers no Undo.")
     }
 
+    func testCategoryListStaysUnreadableBehindTheTitleAtTheLargestTextSize() async throws {
+        let store = ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(ShellLaunch.english + ShellLaunch.largestText + store)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let create = revealRootMoreItem("native.budget.new", in: app)
+        guard await waitForNativeAction(create, in: app) else { return XCTFail("The New budget action must be ready.") }
+        create.tap()
+        let add = app.buttons["native.budget.envelope.add"]
+        reveal(add, in: app)
+        add.tap()
+        let title = app.staticTexts.matching(identifier: "native.sheet.title")
+            .matching(NSPredicate(format: "label == %@", "Choose a category")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "Choose a category has its title on its own row.")
+        let row = title.frame
+        var clear = try darkPixels(in: row)
+        for _ in 0..<5 {
+            let next = try darkPixels(in: row)
+            if next == clear { break }
+            clear = next
+        }
+        let start = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -300)))
+        retain("Choose a category scrolled below its title AX5", in: app)
+        let scrolled = try darkPixels(in: row)
+        XCTAssertLessThan(
+            Double(scrolled), Double(clear) * 1.1,
+            "The categories that scroll below the title row must not be readable through it.")
+    }
+
     private func createEnvelopeBudget(
         named name: String, envelopes: [(String, String)] = [("Groceries", "250"), ("Eating out", "120")],
         total expectedTotal: String = "€370.00", in app: XCUIApplication

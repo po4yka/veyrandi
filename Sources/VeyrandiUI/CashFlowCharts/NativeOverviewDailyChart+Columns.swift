@@ -11,7 +11,7 @@
             if hidden {
                 return 1
             }
-            return OverviewChartGeometry.spendingScale(values, average: averagePlotted)
+            return OverviewChartGeometry.spendingScale(values + shadowColumns.map(\.value), average: averagePlotted)
         }
 
         var step: Double {

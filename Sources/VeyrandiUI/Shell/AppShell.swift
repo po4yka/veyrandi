@@ -15,6 +15,7 @@
         @State private var addPresentationActive = false
         @State private var settingsPresentationActive = false
         @State private var sidebarShown = false
+        @State private var dropRefused = false
         @State private var budgetNotice = NativeBudgetUndoNotice()
         @State private var recordNotice = NativeRecordUndoNotice()
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -63,6 +64,7 @@
             #if DEBUG
                 .preferredColorScheme(LumenLaunchArgument.string("overview-probe-scheme") == "dark" ? .dark : nil)
             #endif
+            .task { NativeDroppedFile.clearFolder() }
             .task(id: ledger?.spaceID) { if let ledger, ledger.book == nil { await ledger.load() } }
         }
 
@@ -77,6 +79,10 @@
                 get: { state.sheet == .add && isOpen && writable && !settingsPresentationActive },
                 set: { if !$0 { state.dismiss(.add) } }
             )
+        }
+
+        private var dropEnabled: Bool {
+            isOpen && writable && state.sheet == nil && lock?.shouldCover != true
         }
 
         private var settingsRequested: Binding<Bool> {
@@ -123,9 +129,15 @@
                             .tint(ShellTint.color(for: palette))
                     } label: {
                         Label {
-                            Text.shell(LocalizedStringKey(destination.titleKey))
+                            if sidebarShown && textSize.isAccessibilitySize {
+                                SidebarWords(key: destination.titleKey)
+                            } else {
+                                Text.shell(LocalizedStringKey(destination.titleKey))
+                            }
                         } icon: {
-                            Image(destination.symbolName, bundle: .presentation)
+                            if !(sidebarShown && textSize.isAccessibilitySize) {
+                                Image(destination.symbolName, bundle: .presentation)
+                            }
                         }
                     }
                     .accessibilityIdentifier(destination.accessibilityIdentifier)
@@ -142,7 +154,10 @@
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
             .tabViewSidebarHeader { SidebarSpaceButton().allowsHitTesting(isOpen).shellEnvironment(state) }
-            .tabViewSidebarBottomBar { SidebarSettingsButton().allowsHitTesting(isOpen).shellEnvironment(state) }
+            .tabViewSidebarBottomBar {
+                SidebarSettingsButton().allowsHitTesting(isOpen).shellEnvironment(state)
+                    .environment(\.dynamicTypeSize, textSize)
+            }
             .tint(
                 sidebarShown && colorScheme == .dark
                     ? ShellTint.darkSidebar(for: palette) : ShellTint.color(for: palette)
@@ -153,6 +168,22 @@
                 onDismiss: state.sheetDidDismiss,
                 onPresentationChange: { addPresentationActive = $0 }
             )
+            .dropDestination(for: NativeDroppedFile.self, isEnabled: dropEnabled) { files, _ in
+                guard dropEnabled else { return }
+                guard let receipt = files.lazy.compactMap(\.receipt).first else {
+                    dropRefused = true
+                    return
+                }
+                state.receiveDrop(receipt)
+            }
+            .alert(Text.shell("This file cannot be added"), isPresented: $dropRefused) {
+                Button(role: .cancel) {
+                } label: {
+                    Text.shell("OK")
+                }
+            } message: {
+                Text.shell("Drop an image or a PDF of a receipt.")
+            }
             .fullScreenCover(isPresented: settingsRequested, onDismiss: settingsDidDismiss) {
                 SheetScaffold {
                     SettingsSheet()

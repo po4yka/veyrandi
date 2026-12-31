@@ -754,11 +754,11 @@ The native Settings boundary SHALL preserve accepted identities and local input 
 - **AND** named account choices become enabled without changing the stored default
 
 ### Requirement: Entry creation waits for readable retained drafts
-Native entry SHALL block manual creation, amount-first opening, full-form opening, and Repeat recent after its retained draft family read fails. A successful write of a new draft SHALL NOT clear that read failure. Only a successful retained-family retry SHALL enable those new-entry paths. Existing exact retained inputs and accepted financial state SHALL stay unchanged.
+Native entry SHALL block manual creation, the opening of the Add form, and Repeat recent after its retained draft family read fails. A successful write of a new draft SHALL NOT clear that read failure. Only a successful retained-family retry SHALL enable those new-entry paths. Existing exact retained inputs and accepted financial state SHALL stay unchanged.
 
 #### Scenario: Failed family read cannot be bypassed by an entry mode
 - **WHEN** the retained draft family is unreadable but new-ID writes remain available
-- **THEN** each new-entry mode leaves the form closed and creates no draft
+- **THEN** each new-entry path leaves the form closed and creates no draft
 - **AND** the recovery error stays visible until a successful read retry
 
 #### Scenario: Recent accepted operation cannot bypass failed draft recovery
@@ -1604,14 +1604,14 @@ Native entry SHALL distinguish hidden amounts from zero, show the exact amount b
 
 ### Requirement: Distinct native entry and edit actions
 
-Add SHALL prioritize entry methods and identify the payer for income. Quick entry SHALL group the amount with its currency when known, put the visible payee or payer directly below the amount and show the account and common fields. Edit SHALL keep the existing record as its target. Both SHALL protect unsaved input and keep the form usable on iPhone and iPad.
+Add SHALL prioritize entry methods and identify the payer for income. The entry form SHALL group the amount with its currency when known, put the visible payee or payer directly below the amount and show the account and common fields. Edit SHALL keep the existing record as its target. Both SHALL protect unsaved input and keep the form usable on iPhone and iPad.
 
 #### Scenario: Choose and enter
-- **WHEN** the person opens Add with history and starts quick entry
+- **WHEN** the person opens Add with history and starts entry by hand
 - **THEN** the methods precede history and the person can choose a category and date without opening extra details
 
 #### Scenario: Start with the amount
-- **WHEN** a person opens a blank quick entry
+- **WHEN** a person opens a blank entry form
 - **THEN** the amount has focus and the person can enter it before choosing the account
 
 #### Scenario: Catalog access

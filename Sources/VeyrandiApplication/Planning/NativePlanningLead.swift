@@ -7,6 +7,7 @@ public struct NativePlanningLead: Hashable, Sendable {
     public let through: FinancialDate
     public let daysLeft: Int
     public let remaining: NativeBudgetFigure?
+    public let perDay: NativeBudgetFigure?
     public let pace: NativeBudgetPace
 
     public static func make(
@@ -27,9 +28,23 @@ public struct NativePlanningLead: Hashable, Sendable {
         }
         guard pace.state == .ready, pace.period.contains(today), let spent = pace.spent, let limit = pace.limit
         else { return nil }
+        let remaining = pace.isOver ? nil : pace.remaining
         return .init(
             budgetID: plan.budget.id, spent: spent, limit: limit, through: today,
-            daysLeft: today.days(to: pace.period.end), remaining: pace.isOver ? nil : pace.remaining,
-            pace: pace)
+            daysLeft: today.days(to: pace.period.end), remaining: remaining,
+            perDay: perDay(remaining, today: today, period: pace.period), pace: pace)
+    }
+
+    static func perDay(
+        _ remaining: NativeBudgetFigure?, today: FinancialDate, period: FinancialDateRange
+    ) -> NativeBudgetFigure? {
+        guard let remaining else { return nil }
+        do {
+            let result = try DailyAllowance.evaluate(capacity: remaining.exact, today: today, period: period)
+            return NativeBudgetFigure(result.allowance, converted: remaining.isEstimated)
+        } catch {
+            NativeFailureLog.record("planning lead per day", error)
+            return nil
+        }
     }
 }

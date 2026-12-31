@@ -151,17 +151,12 @@ extension NativeEntryTests {
         XCTAssertEqual(drafts.count, 0)
         app.buttons["shell.sheet.close"].tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("reviews", in: app)
-        XCTAssertTrue(
-            app.staticTexts[russian ? "Незавершённых изменений нет" : "No unfinished changes"].waitForExistence(
-                timeout: shellTimeout))
-        app.navigationBars[russian ? "Незавершённые изменения" : "Unfinished changes"].coordinate(
-            withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)
-        )
-        .press(
-            forDuration: 0.1,
-            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
-        XCTAssertTrue(app.shellElement("native.reviews").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.navigationBars[russian ? "Настройки" : "Settings"].waitForExistence(timeout: shellTimeout))
+        let catalog = app.buttons["native.settings.catalog"]
+        showCoreControl(catalog, in: app)
+        XCTAssertTrue(catalog.exists)
+        XCTAssertFalse(
+            app.buttons["native.settings.reviews"].exists, "A discarded draft leaves no unfinished change.")
         let settingsClose = app.buttons["shell.sheet.close"]
         let closeReady = await waitForNativeAction(settingsClose, in: app)
         XCTAssertTrue(closeReady); guard closeReady else { return }; settingsClose.tap()

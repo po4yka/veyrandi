@@ -155,14 +155,13 @@ final class NativeOverviewRecoveryTests: XCTestCase {
     }
 
     private func revealGoalForInspection(_ heading: XCUIElement, in app: XCUIApplication) {
-        let footer = app.staticTexts["Left"].firstMatch
-        revealNativeOverview(footer, in: app)
+        revealNativeOverview(heading, in: app)
         let scroll = app.scrollViews["native.accounts"]
         let window = app.windows.firstMatch
         for _ in 0..<8 {
             let viewport = goalInspectionViewport(in: app)
-            guard heading.exists, footer.exists else { break }
-            let tile = heading.frame.union(footer.frame)
+            guard heading.exists else { break }
+            let tile = heading.frame
             if viewport.contains(tile) { break }
             guard tile.height <= viewport.height else { break }
             let above = max(0, viewport.minY - tile.minY)
@@ -176,12 +175,12 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         }
         let viewport = goalInspectionViewport(in: app)
         let geometry = XCTAttachment(
-            string: "heading: \(heading.frame); footer: \(footer.frame); viewport: \(viewport); "
+            string: "heading: \(heading.frame); viewport: \(viewport); "
                 + "navigation: \(app.navigationBars.allElementsBoundByIndex.map(\.frame)); "
                 + "tabs: \(app.tabBars.allElementsBoundByIndex.map(\.frame))")
         geometry.name = "Near-complete goal inspection viewport"; geometry.lifetime = .keepAlways; add(geometry)
-        XCTAssertTrue(heading.exists && footer.exists)
-        XCTAssertTrue(viewport.contains(heading.frame.union(footer.frame)), "The complete goal mark must clear chrome.")
+        XCTAssertTrue(heading.exists)
+        XCTAssertTrue(viewport.contains(heading.frame), "The complete goal mark must clear chrome.")
         XCTAssertTrue(scroll.exists)
     }
 

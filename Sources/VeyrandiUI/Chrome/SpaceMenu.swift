@@ -76,7 +76,7 @@
                     if !textSize.isAccessibilitySize {
                         SpaceMonogram(space: state.space, fill: .neutral)
                     }
-                    Text(verbatim: state.space.name).foregroundStyle(.primary)
+                    SidebarWords(verbatim: state.space.name).foregroundStyle(.primary)
                     Image(systemName: "chevron.up.chevron.down").font(Font.allo(.footnote)).foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                 }
@@ -87,24 +87,61 @@
     }
 
     struct SidebarSettingsButton: View {
+        private static let wordInset: CGFloat = 30
         @Environment(ShellState.self) private var state
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             Button {
                 state.present(.settings, from: "shell.sidebar.settings")
             } label: {
                 Label {
-                    Text.shell("Settings")
+                    SidebarWords(key: "Settings")
                 } icon: {
-                    Image(systemName: "gearshape")
+                    if !textSize.isAccessibilitySize { Image(systemName: "gearshape") }
                 }
             }
-            .labelReservedIconWidth(Lumen.SidebarRow.symbolWidth)
-            .labelIconToTitleSpacing(Lumen.SidebarRow.symbolGap)
-            .padding(.leading, Lumen.SidebarRow.inset)
+            .labelReservedIconWidth(textSize.isAccessibilitySize ? 0 : Lumen.SidebarRow.symbolWidth)
+            .labelIconToTitleSpacing(textSize.isAccessibilitySize ? 0 : Lumen.SidebarRow.symbolGap)
+            .padding(.leading, textSize.isAccessibilitySize ? Self.wordInset : Lumen.SidebarRow.inset)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("shell.sidebar.settings")
             .returnSheetFocus(destination: state.selection, origin: "shell.sidebar.settings")
+        }
+    }
+
+    struct SidebarWords: View {
+        private let text: String
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        init(key: String) { text = Bundle.veyrandiUI.localizedString(forKey: key, value: nil, table: nil) }
+        init(verbatim: String) { text = verbatim }
+
+        var body: some View {
+            let shown = textSize.isAccessibilitySize ? Self.hyphenated(text) : text
+            let breaks = shown.filter { $0 == "\u{00AD}" || $0.isWhitespace }.count
+            Text(verbatim: shown)
+                .multilineTextAlignment(.leading)
+                .lineLimit(min(2, breaks + 1))
+                .minimumScaleFactor(0.7)
+                .accessibilityLabel(Text(verbatim: text))
+        }
+
+        static func hyphenated(_ text: String) -> String {
+            let language = Bundle.main.preferredLocalizations.first ?? "en"
+            let locale = Locale(identifier: language) as CFLocale
+            guard CFStringIsHyphenationAvailableForLocale(locale) else { return text }
+            let string = NSMutableString(string: text)
+            let whole = CFRange(location: 0, length: string.length)
+            var index = string.length
+            while index > 0 {
+                let point = CFStringGetHyphenationLocationBeforeIndex(string, index, whole, 0, locale, nil)
+                guard point != kCFNotFound, point > 0, point < index else { break }
+                string.insert("\u{00AD}", at: point)
+                index = point
+            }
+            return string as String
         }
     }
 #endif

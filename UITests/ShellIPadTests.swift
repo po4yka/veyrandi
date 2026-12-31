@@ -21,6 +21,25 @@ final class ShellIPadTests: XCTestCase {
                 await assertOpenNativeSidebar(in: app, landscape: landscape)
             }
         }
+        rotate(app, landscape: false)
+        app.terminate()
+        for (name, launch, addLabel) in [
+            ("Arabic", ShellLaunch.arabic, "إضافة"),
+            ("Largest Arabic", ShellLaunch.arabic + ShellLaunch.largestText, "إضافة"),
+            ("Russian", ShellLaunch.russian, "Добавить"),
+        ] {
+            let translated = await launchAcceptedShell(launch)
+            for root in ShellRoot.allCases {
+                selectShellRoot(root, in: translated)
+                attach(name: "\(name) \(root) portrait")
+                assertRootToolbar(root, addLabel: addLabel, in: translated)
+            }
+            translated.terminate()
+        }
+        let indonesian = await launchAcceptedShell(
+            ["-AppleLanguages", "(id)", "-AppleLocale", "id"] + ShellLaunch.largestText)
+        attach(name: "Largest Indonesian overview portrait")
+        assertRootToolbar(.overview, addLabel: "Tambah", in: indonesian)
     }
 
     func testRootsKeepOneMarginAtEachSideInPortrait() {
@@ -104,7 +123,7 @@ final class ShellIPadTests: XCTestCase {
         app.openEntryMethods()
         let message = app.buttons["native.entry.manual"]
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(message.label, "Полная форма")
+        XCTAssertEqual(message.label, "Вручную")
         XCTAssertTrue(message.isHittable)
         XCTAssertTrue(app.windows.firstMatch.frame.contains(message.frame), "The complete Manual control must fit.")
         attach(name: "Largest Russian Manual chooser")
@@ -180,18 +199,7 @@ final class ShellIPadTests: XCTestCase {
             }
         }
         guard assertNativeAvatarOpensSettings(root, russian: addLabel != "Add", in: app) else { return }
-        for identifier in ["shell.toolbar.avatar", root.contextIdentifier, "shell.toolbar.more", "shell.toolbar.add"] {
-            let control = app.shellElement(identifier)
-            XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must remain on \(root).")
-            XCTAssertTrue(control.isHittable, "\(identifier) must be reachable without system overflow on \(root).")
-            XCTAssertTrue(app.windows.firstMatch.frame.contains(control.frame), "\(identifier) must fit the window.")
-        }
-        XCTAssertEqual(app.navigationBars.buttons.matching(identifier: "shell.toolbar.add").count, 1)
-        XCTAssertEqual(app.shellElement("shell.toolbar.add").label, addLabel)
-        XCTAssertFalse(
-            app.toolbarOverflow.exists,
-            "Every root action must fit without a native toolbar overflow button."
-        )
+        assertRootToolbar(root, addLabel: addLabel, in: app)
         if root == .transactions {
             assertNativeSelectionActions(russian: addLabel != "Add", in: app)
             let searchLabel = addLabel == "Add" ? "Search" : "Поиск"
@@ -228,6 +236,21 @@ final class ShellIPadTests: XCTestCase {
             captureNativeHeader(result, root: root, in: app, name: "Original empty Transactions after native Close")
             _ = assertNativeAvatarOpensSettings(root, russian: addLabel != "Add", in: app)
         }
+    }
+
+    private func assertRootToolbar(_ root: ShellRoot, addLabel: String, in app: XCUIApplication) {
+        for identifier in ["shell.toolbar.avatar", root.contextIdentifier, "shell.toolbar.more", "shell.toolbar.add"] {
+            let control = app.shellElement(identifier)
+            XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must remain on \(root).")
+            XCTAssertTrue(control.isHittable, "\(identifier) must be reachable without system overflow on \(root).")
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(control.frame), "\(identifier) must fit the window.")
+        }
+        XCTAssertEqual(app.navigationBars.buttons.matching(identifier: "shell.toolbar.add").count, 1)
+        XCTAssertEqual(app.shellElement("shell.toolbar.add").label, addLabel)
+        XCTAssertFalse(
+            app.toolbarOverflow.exists,
+            "Every root action must fit without a native toolbar overflow button."
+        )
     }
 
     private func attach(name: String) {

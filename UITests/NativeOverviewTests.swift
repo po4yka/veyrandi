@@ -106,7 +106,7 @@ final class NativeOverviewTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         amount.tap(); amount.typeText("12.50")
         app.buttons["native.entry.inputDone"].tap()
-        let detailsGroup = app.shellElement("native.entry.details")
+        let detailsGroup = app.shellElement("native.entry.moreDetails")
         showCoreControl(detailsGroup, in: app); detailsGroup.tap()
         let note = app.textFields["native.entry.note"]
         showCoreControl(note, in: app, completeFrame: true)
@@ -157,6 +157,7 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertFalse(difference.label.contains("Incomplete"))
         XCTAssertFalse(
             app.shellElement("native.overview.month.change").exists, "The previous month has no expense to compare.")
+        XCTAssertFalse(app.shellElement("native.overview.month.shadow").exists)
     }
 
     func testPopulatedDemoSourcesTilesAndContextRoutes() {
@@ -167,9 +168,7 @@ final class NativeOverviewTests: XCTestCase {
         capture(app, name: "Overview loaded English")
         XCTAssertEqual(app.buttons["summary.difference"].value as? String, "Day 24 of 30")
         XCTAssertTrue(app.buttons["native.overview.left"].exists)
-        let change = app.shellElement("native.overview.month.change")
-        XCTAssertTrue(change.waitForExistence(timeout: shellTimeout), "The example compares with August.")
-        XCTAssertTrue(change.label.contains("424.26"), change.label)
+        checkLeftForEachDayAndMonthShadow(app, comparing: "424.26")
         let slider = app.sliders["native.overview.daySelection"]
         reveal(slider, in: app)
         slider.adjust(toNormalizedSliderPosition: 1)
@@ -451,7 +450,7 @@ extension NativeOverviewTests {
     private func replaceInitialExampleBook(in app: XCUIApplication) async -> Bool {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let deletion = app.buttons["native.data.delete.open"]
-        showCoreControl(deletion, in: app)
+        showCoreControl(deletion, in: app, completeFrame: true)
         guard await waitForNativeAction(deletion, in: app) else {
             XCTFail("Deletion route must be ready"); return false
         }
@@ -586,7 +585,7 @@ private extension NativeOverviewTests {
         let form = app.shellElement(editor)
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
         func viewport() -> CGRect {
-            var frame = form.frame.intersection(app.windows.firstMatch.frame)
+            var frame = app.belowSheetTitle(form.frame.intersection(app.windows.firstMatch.frame))
             let keyboard = app.keyboards.firstMatch
             if keyboard.exists, keyboard.frame.intersects(frame) {
                 frame.size.height = max(0, keyboard.frame.minY - frame.minY)
@@ -599,13 +598,11 @@ private extension NativeOverviewTests {
             if element.exists {
                 let target = element.frame
                 if element.isHittable && visible.contains(target) { return }
-                if target.minY < visible.minY {
-                    form.swipeDown()
-                } else if target.maxY > visible.maxY {
-                    form.swipeUp()
-                } else {
-                    break
-                }
+                let shift =
+                    target.minY < visible.minY
+                    ? visible.minY - target.minY + 12 : target.maxY > visible.maxY ? visible.maxY - target.maxY - 12 : 0
+                guard shift != 0 else { break }
+                app.drag(in: visible, by: max(-visible.height * 0.6, min(visible.height * 0.6, shift)))
             } else {
                 form.swipeUp()
             }

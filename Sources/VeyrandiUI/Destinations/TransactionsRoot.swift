@@ -96,8 +96,16 @@
                 }
             }
             .accessibilityIdentifier("native.transactions.results")
+            .accessibilityRotor(Text.shell("Days")) {
+                ForEach((shownResults ?? pendingResults)?.days ?? []) { day in
+                    AccessibilityRotorEntry(
+                        Text(verbatim: NativeTransactionDayText(locale: locale).label(day.date, today: today)),
+                        id: day.id)
+                }
+            }
             .rootChrome(for: .transactions, search: $shell.transactions.isSearchPresented)
             .environment(\.transactionsMenu, menu)
+            .modifier(NativeSavedRecordScroll(shows: shows))
         }
 
         var body: some View {
@@ -245,6 +253,10 @@
         }
 
         var refreshing: Bool { memo?.key.query == resultsKey?.query }
+
+        private func shows(_ record: EntityID<LedgerEvent>) -> Bool {
+            shownResults?.days.contains { $0.records.contains { $0.id == record } } == true
+        }
 
         var shownResults: NativeTransactionResults? {
             guard let memo, memo.key == resultsKey else { return nil }

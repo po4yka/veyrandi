@@ -5,6 +5,20 @@
 
     extension TransactionsRoot {
         @ViewBuilder func results(_ book: LedgerBook) -> some View {
+            if searchesNoRecord(in: book) {
+                veil { if query == NativeTransactionQuery() { draftsBlock } }
+                Group { noResults }.lumenOpenRows()
+            } else {
+                foundResults(book)
+            }
+        }
+
+        private func searchesNoRecord(in book: LedgerBook) -> Bool {
+            isSearchPresented && query.state != .planned && query.state != .draft
+                && !book.events.contains { $0.metadata.state.isActive }
+        }
+
+        @ViewBuilder private func foundResults(_ book: LedgerBook) -> some View {
             if let results = shownResults ?? pendingResults {
                 let waiting = memo?.key != resultsKey && !refreshing
                 switch query.state {
@@ -111,53 +125,63 @@
         }
 
         func recordRow(_ event: LedgerEvent, book: LedgerBook, place: LumenRowPlace) -> some View {
-            Button {
+            recordRowAction(event, book: book)
+                .modifier(NativeSavedRowMark(record: event.id))
+                .tag(event.id)
+                .modifier(
+                    NativeTransactionSelectionValue(
+                        selecting: selecting, selected: selected.contains(event.id),
+                        open: besideRecordPane && shell.shownRecordID == event.id.rawValue)
+                )
+                .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
+                .lumenSwipeRow(
+                    selecting || !(besideRecordPane && shell.shownRecordID == event.id.rawValue) ? place : nil,
+                    separate: besideRecordPane
+                ) {
+                    if writable, !selecting {
+                        if NativeRecordActions.canEdit(event) { editAction(event) }
+                        selectAction(event)
+                    }
+                } trailing: {
+                    if writable, !selecting { trashAction(event) }
+                }
+                .contextMenu {
+                    if writable, !selecting {
+                        if NativeRecordActions.canEdit(event) {
+                            editAction(event)
+                            duplicateAction(event)
+                        }
+                        selectAction(event)
+                        trashAction(event)
+                    }
+                }
+        }
+
+        @ViewBuilder private func recordRowAction(_ event: LedgerEvent, book: LedgerBook) -> some View {
+            let label = HStack {
                 if selecting {
-                    if !shell.transactions.selected.insert(event.id).inserted {
-                        shell.transactions.selected.remove(event.id)
-                    }
-                } else {
-                    shell.openRecord(spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
+                    Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
+                        .accessibilityHidden(true)
                 }
-            } label: {
-                HStack {
+                NativeTransactionRow(event: event, showsDate: false)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            if besideRecordPane && !selecting {
+                label.accessibilityAddTraits(.isButton)
+            } else {
+                Button {
                     if selecting {
-                        Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
-                            .accessibilityHidden(true)
+                        if !shell.transactions.selected.insert(event.id).inserted {
+                            shell.transactions.selected.remove(event.id)
+                        }
+                    } else {
+                        shell.openRecord(spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
                     }
-                    NativeTransactionRow(event: event, showsDate: false)
+                } label: {
+                    label
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .tag(event.id)
-            .modifier(
-                NativeTransactionSelectionValue(
-                    selecting: selecting, selected: selected.contains(event.id),
-                    open: besideRecordPane && shell.shownRecordID == event.id.rawValue)
-            )
-            .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
-            .lumenSwipeRow(
-                selecting || !(besideRecordPane && shell.shownRecordID == event.id.rawValue) ? place : nil,
-                separate: besideRecordPane
-            ) {
-                if writable, !selecting {
-                    if NativeRecordActions.canEdit(event) { editAction(event) }
-                    selectAction(event)
-                }
-            } trailing: {
-                if writable, !selecting { trashAction(event) }
-            }
-            .contextMenu {
-                if writable, !selecting {
-                    if NativeRecordActions.canEdit(event) {
-                        editAction(event)
-                        duplicateAction(event)
-                    }
-                    selectAction(event)
-                    trashAction(event)
-                }
+                .buttonStyle(.plain)
             }
         }
 

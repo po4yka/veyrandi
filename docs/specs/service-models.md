@@ -937,6 +937,10 @@ On a fresh installation the app SHALL first show one welcome screen with two cho
 - **WHEN** the welcome shows at the largest accessibility text size in Russian
 - **THEN** the name, the sentence, and both choices are complete, and the user can reach each choice
 
+#### Scenario: Leave the example at the largest size
+- **WHEN** Overview shows the example in Russian at the largest accessibility text size and the user opens Example data
+- **THEN** its menu shows Start with my data, and the user can choose it
+
 #### Scenario: Leave an empty replacement example book
 - **WHEN** a user replaces the example book and reaches first-account setup before adding an account
 - **THEN** Example data and Start with my data remain available, and that action opens personal setup and preserves the personal choice after relaunch
@@ -1130,7 +1134,7 @@ not a sample fact.
 
 ### Requirement: Overview answers how much is left and how the month differs
 
-The Cash flow lead of Overview SHALL show, below its hero, in the current month the amount Left of the first active expense-limit budget, and after it the change of Spent from the previous month. When the previous period has no expense and no refund, and neither period is incomplete, Overview SHALL show no comparison. An incomplete comparison SHALL stay visible. The comparison SHALL use equal days: the selected month from its first day to today, or to its last day when it ended, against the same count of first days of the previous month, cut at the end of that month. The comparison SHALL name the category with the largest change. When an income, expense, or refund of either period cannot be counted, the comparison SHALL say that it is incomplete, name each currency with no rate, and show no amount. With no budget, the place of Left SHALL offer Set a budget with no amount; in a space that the person cannot change, it SHALL say No budget. With an active budget that is not an expense limit, Overview SHALL show no Left. Hidden amounts SHALL remove the comparison, and the Left row SHALL then show only the budget name, with no Left or Over word.
+The Cash flow lead of Overview SHALL show, below its hero, in the current month the amount Left of the first active expense-limit budget, the amount for each day, the reserve threads of that budget, and after it the change of Spent from the previous month. The amount for each day SHALL be the amount Left divided by the days from today to the last day of the period, today included, rounded half-even to the minor unit of the currency; an overspent budget SHALL show no amount for each day. The amount for each day SHALL show ≈ when the amount Left is converted or the division is rounded. A finger on the threads SHALL show the amount Left or Over after that day, as the Planning lead does. When the Over time chart of the Cash flow lead shows, a tap on the comparison SHALL put the spending of each day of the previous month as a shadow behind the columns of the same day numbers, scroll the chart into view when the chart is not wholly visible, and a second tap SHALL remove it; the line of the largest change SHALL then open the comparison route. Days of the previous month with no day of the same number in the selected month SHALL show no shadow. The comparison sentence states equal days only, so it SHALL NOT mention these days. A record of the previous month with no rate SHALL remove the shadow, and so SHALL a work-hours chart with no time rate yet. When the previous period has no expense and no refund, and neither period is incomplete, Overview SHALL show no comparison. An incomplete comparison SHALL stay visible. The comparison SHALL use equal days: the selected month from its first day to today, or to its last day when it ended, against the same count of first days of the previous month, cut at the end of that month. The comparison SHALL name the category with the largest change. When an income, expense, or refund of either period cannot be counted, the comparison SHALL say that it is incomplete, name each currency with no rate, and show no amount. With no budget, the place of Left SHALL offer Set a budget with no amount; in a space that the person cannot change, it SHALL say No budget. With an active budget that is not an expense limit, Overview SHALL show no Left. Hidden amounts SHALL remove the comparison and the shadow, and the Left row SHALL then show only the budget name, with no Left or Over word, no amount, and no threads.
 
 #### Scenario: Equal days of two months
 - **WHEN** today is 24 September, the person spent 30 on 24 September and 20 on 24 August
@@ -1154,8 +1158,16 @@ The Cash flow lead of Overview SHALL show, below its hero, in the current month 
 - **AND** the row is above the comparison, and the words of an overspent budget have the primary text color
 
 #### Scenario: Comparison detail
-- **WHEN** the person opens the comparison line
+- **WHEN** the person opens the comparison line, or the line of the largest change when the Over time chart shows
 - **THEN** Overview pushes the comparison route, which shows both totals for the same days and the change of each category
+#### Scenario: Amount for each day
+- **WHEN** 331.70 is left in a budget that ends on 30 September and today is 24 September
+- **THEN** Overview shows ≈ 47.39 a day, and a finger on the threads at 20 September shows the amount Left after that day
+- Test: `NativePlanningLeadTests.theLeadSharesWhatIsLeftAmongTheDaysFromTodayToTheEnd`, `NativeOverviewLeftTests.testLeftShowsEachDayReadsAnotherDayAndOpensTheSameAmount`
+#### Scenario: Last month as a shadow
+- **WHEN** the Over time chart shows and the person taps the comparison
+- **THEN** Overview scrolls the chart into view, the columns of August stand as a shadow behind the columns of September, the comparison reads On to VoiceOver, and a second tap removes the shadow
+- Test: `NativeOverviewMonthChangeTests.monthCarriesEachDayOfTheWholePreviousMonthForItsShadow`, `NativeOverviewMonthChangeTests.aRecordWithNoRateAfterTheComparedDaysRemovesTheShadow`, `NativeOverviewTests.testPopulatedDemoSourcesTilesAndContextRoutes`
 
 ### Requirement: The month comparison shows each changed category from one zero line
 

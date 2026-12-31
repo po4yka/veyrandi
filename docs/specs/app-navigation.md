@@ -38,7 +38,7 @@ The Add sheet SHALL show the entry form as its first content, with the title of 
 - **AND** the navigation bar has no Back button
 
 #### Scenario: Entry method and return
-- **WHEN** the person taps Entry method in a clean form, and then taps Full form
+- **WHEN** the person taps Entry method in a clean form, and then taps By hand
 - **THEN** the page of entry methods shows, and the form opens on it
 
 #### Scenario: Drafts are not readable
@@ -53,13 +53,23 @@ The Add sheet SHALL show the entry form as its first content, with the title of 
 - **WHEN** the person opens Add from a trip that has a travel account
 - **THEN** the form uses the travel account, also after the defaults arrive
 
+### Requirement: A new record and Edit use one form
+The page of entry methods SHALL have one way to type a record, By hand. Edit, Repeat recent, Duplicate, a template and a resumed draft SHALL open the same entry form as Add: the order of the rows, the expense and income switch, the large amount, the payee under the amount, and More details. The differences SHALL be only the title, Save changes, no Entry method, no Save as template and no "Saves to" line, a previous value under each changed field, no keyboard at the start when the amount has a value, and More details open when the record has a note, tags, a place, or the report exclusion.
+
+#### Scenario: Edit an expense
+- **WHEN** the person taps Edit on an expense
+- **THEN** the form shows the expense and income switch, the amount above Payee, and More details
+- **AND** it shows no Entry method, no "Saves to" line and no keyboard
+
 ### Requirement: Save closes the entry form
 After a confirmed save, the entry form SHALL close with no Saved page and no Done button, also when a purchase decision opened it. The undo banner SHALL show the new record. Only three records SHALL show the Saved page with Done, because the form has more work after the save: a record of a trip, a record of a plan payment, and a record from a capture that has other drafts. A failed save SHALL keep the form open with the input.
 
 #### Scenario: Save a new record from Add
 - **WHEN** the person opens Add, enters an amount, and taps Save
 - **THEN** the form closes and the undo banner shows the record
+- **AND** no Saved page shows while the form closes, and the form keeps its layout during the save
 - Test: `NativeEntryTests.testManualExpenseReachesSavedAndAddAnother`
+- Test: `NativeRecordLandingTests.testARecordSavedTodaySettlesWithoutMovingTheList`
 
 #### Scenario: Save the record of a purchase decision
 - **WHEN** the person selects Buy now, then Add new, and taps Save in the filled form

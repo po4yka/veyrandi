@@ -153,10 +153,7 @@ extension MacLedgerWindowTests {
         let app = launchBook()
         let window = app.windows.firstMatch
         createAccount(in: window)
-        window.staticTexts["Planning"].firstMatch.click()
-        let purchases = window.buttons["purchaseDecisions"]
-        XCTAssertTrue(purchases.waitForExistence(timeout: 8))
-        purchases.click()
+        openPlanning("Purchase decisions", in: window)
         let name = app.textFields["checkName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
         name.click()
@@ -175,12 +172,17 @@ extension MacLedgerWindowTests {
         interest.click()
         interest.typeText("3")
         XCTAssertTrue(check.isEnabled)
+        reveal(check, in: window.scrollViews.containing(.button, identifier: "purchaseCheck").firstMatch)
         check.click()
         let save = app.buttons["Save installment plan"]
+        reveal(
+            save,
+            in: window.scrollViews.containing(
+                NSPredicate(format: "label == %@", "Save installment plan")
+            ).firstMatch)
         XCTAssertTrue(save.waitForExistence(timeout: 8))
         save.click()
         XCTAssertTrue(app.staticTexts["Installment plan saved"].waitForExistence(timeout: 8))
-        app.sheets.buttons["Done"].firstMatch.click()
         window.staticTexts["Overview"].firstMatch.click()
         let balance = window.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
@@ -293,8 +295,12 @@ extension MacLedgerWindowTests {
         let balance = window.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         window.buttons["trips"].click()
-        let add = app.buttons["newTrip"]
+        XCTAssertTrue(window.staticTexts["No trips or events yet"].firstMatch.waitForExistence(timeout: 6))
+        XCTAssertFalse(app.sheets.firstMatch.exists)
+        let add = window.buttons["newTrip"]
         XCTAssertTrue(add.waitForExistence(timeout: 6))
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: add)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 6), .completed)
         add.click()
         let name = app.textFields["tripName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -305,21 +311,23 @@ extension MacLedgerWindowTests {
         budget.typeText("50")
         app.buttons["tripSave"].click()
         XCTAssertTrue(name.waitForNonExistence(timeout: 6))
-        XCTAssertTrue(app.sheets.staticTexts["902"].firstMatch.waitForExistence(timeout: 6))
-        app.sheets.buttons["Done"].firstMatch.click()
-        XCTAssertTrue(add.waitForNonExistence(timeout: 6))
-        window.staticTexts["Planning"].firstMatch.click()
-        let purchase = window.buttons["purchaseDecisions"]
-        XCTAssertTrue(purchase.waitForExistence(timeout: 6))
-        purchase.click()
+        XCTAssertTrue(window.staticTexts["902"].firstMatch.waitForExistence(timeout: 6))
+        capture(window, named: "Mac trips in Planning")
+        window.staticTexts["Overview"].firstMatch.click()
+        app.menuBars.menuBarItems["Tools"].click()
+        app.menuItems["Purchase decisions"].click()
         let price = app.textFields["checkPrice"]
         XCTAssertTrue(price.waitForExistence(timeout: 6))
+        XCTAssertFalse(app.sheets.firstMatch.exists)
         price.click()
         price.typeText("35")
         app.buttons["purchaseCheck"].click()
         XCTAssertTrue(app.buttons["Add to waiting list"].waitForExistence(timeout: 8))
-        app.sheets.buttons["Done"].firstMatch.click()
-        XCTAssertTrue(price.waitForNonExistence(timeout: 6))
+        let answer = window.staticTexts["purchaseAnswer"]
+        XCTAssertTrue(answer.waitForExistence(timeout: 6))
+        XCTAssertTrue(answer.valueDescription.contains("No budget yet"), answer.valueDescription)
+        window.buttons["purchaseSetBudget"].click()
+        XCTAssertTrue(window.buttons["newPlan"].waitForExistence(timeout: 6))
         window.staticTexts["Overview"].firstMatch.click()
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("100.00"))

@@ -184,6 +184,11 @@ Mac runner. Give each run a new results folder. The
 [window tests](../MacUITests/MacLedgerWindowTests.swift) use isolated books. They check
 expense entry, invalid amounts, two windows, the privacy cover, a draft after window
 closure and relaunch, and account setup after the sync panel closes.
+A Debug build with a test book opens its first window at 1180 × 760 points, or at the
+size in `VEYRANDI_MAC_TEST_WINDOW_SIZE` (for example `760x600`), because macOS keeps
+the last window frame across launches. Use it to test a narrow window, because a drag from a UI test
+does not resize the window. For dark mode, set Dark in the Appearance setting of the
+test book; the `-AppleInterfaceStyle` launch argument has no effect.
 
 ```sh
 build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac \

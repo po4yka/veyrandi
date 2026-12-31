@@ -28,6 +28,10 @@ paths:
   - Sources/VeyrandiUI/Destinations/NativeEmptyMonth.swift
   - Sources/VeyrandiUI/Destinations/NativeMonthThreads.swift
   - Sources/VeyrandiUI/Destinations/NativeFirstMarkMotion.swift
+  - Sources/VeyrandiUI/RecordUndo/NativeSavedRowMark.swift
+  - Sources/VeyrandiUI/RecordUndo/NativeSavedRecordScroll.swift
+  - Sources/VeyrandiUI/Records/NativeTransactionDayHeader.swift
+  - Sources/VeyrandiUI/CashFlowCharts/NativeOverviewDailyChart.swift
   - Sources/VeyrandiUI/Shaders
   - Sources/VeyrandiUI/DesignSystem/LumenEffects.metal
   - Sources/VeyrandiPresentation/Optics/LumenLight.metal
@@ -117,6 +121,14 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **THEN** the cut, dot and readout follow each day directly
 - **AND** release or cancellation clears the temporary selection without opening detail
 - **AND** the budget name still opens the budget
+- **AND** the threads of the Left row on Overview follow the finger in the same way
+
+#### Scenario: Show the previous month as a shadow
+
+- **WHEN** a person taps the month comparison on Overview
+- **THEN** the shadow columns come in with the settle motion, and a second tap during the motion reverses it from its current state
+- **AND** Overview scrolls the chart into view with the same motion
+- **AND** with Reduce Motion the shadow comes and goes at once, and the scroll jumps
 
 #### Scenario: Change the Overview month
 
@@ -136,6 +148,21 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **AND** in each fan label the amount and percentage fit on the same line without truncation
 - **AND** the ranked list replaces labels and amounts together without sliding rows over one another
 - **AND** on failure the error replaces the placeholder
+
+### Requirement: A saved record settles in its place
+
+After Save, the new record SHALL settle in its day of the list with a thin mark at its leading edge. The mark SHALL stay for 6 seconds, or until Undo, or until the undo banner closes, whichever is first. Only the changed digits of the day sums and of the total SHALL move, and on Overview the column of the day SHALL grow. When the record is in an earlier day out of view, the list SHALL scroll it into view, but not when the row is already visible, when the person scrolled the list after Save, or when a filter or search hides the record; then only the banner shows it. Reduce Motion SHALL show the final state at once and scroll with no animation. Hidden amounts SHALL show and speak no digits. VoiceOver SHALL hear one "Saved" announcement, and the scroll SHALL NOT move its focus. Owner decision 2026-12-30, variant A.
+
+#### Scenario: Save a record to an earlier day
+- **WHEN** the person saves a record on the first day of the month while today's records fill the list
+- **THEN** the list scrolls the new record into view in its day and the undo banner shows
+- Test: `NativeRecordLandingTests.testARecordSavedToAnEarlierDayScrollsIntoView`
+
+#### Scenario: Save a record today
+- **WHEN** the person saves a record while today's records are in view
+- **THEN** the form closes with no Saved page and keeps its layout until it is gone
+- **AND** the new row shows in its day with the mark and the list does not move
+- Test: `NativeRecordLandingTests.testARecordSavedTodaySettlesWithoutMovingTheList`
 
 ### Requirement: Waits keep the layout
 

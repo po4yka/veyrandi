@@ -36,6 +36,7 @@
         @State var parkedCapture: NativeCaptureSession?
         @State var form = false
         @State private var askClose = false
+        @State private var closesOnSave = false
         @State var askDiscardCapture = false
         @State var returningToChooser = false
         @State var appliedOpeningDefault = false
@@ -43,6 +44,7 @@
         @State var formIsRoot = true
         @State var contextLinkFailed = false
         @State var explained: NativeCaptureExplainedMethod?
+        @State var droppedFile: URL?
 
         var body: some View {
             NavigationStack {
@@ -108,10 +110,13 @@
                     })
             )
             .onAppear(perform: openAtOnce)
-            .onDisappear { overview?.clearPendingEntry() }
+            .onDisappear {
+                overview?.clearPendingEntry(); removeDroppedFile()
+            }
             .onChange(of: shell.reviewDraftID) { Task { _ = await openReviewDraft() } }
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger, attachments: attachmentStore) }
+                if await openDroppedReceipt() { return }
                 if form { await finishOpeningAtOnce(); return }
                 await entry?.loadDrafts()
                 if await openReviewDraft() { finishOpening(); return }
@@ -138,17 +143,10 @@
 
         private func manualMethods(_ entry: NativeEntrySession) -> some View {
             Section {
-                NativeEntryMethodPair {
-                    NativeManualMethod(mode: .amountFirst) {
-                        startManual(entry, mode: .amountFirst)
-                    }
-                    .accessibilityIdentifier("native.entry.amountFirst")
-                    NativeManualMethod(mode: .fullForm) {
-                        startManual(entry)
-                    }
-                    .accessibilityIdentifier("native.entry.manual")
+                NativeManualMethod {
+                    startManual(entry)
                 }
-                .id(dynamicTypeSize.isAccessibilitySize)
+                .accessibilityIdentifier("native.entry.manual")
                 .disabled(entry.busy || entry.draftReadState != .ready)
                 .listRowInsets(EdgeInsets())
                 .lumenOpenRows()
@@ -199,7 +197,8 @@
             .toolbar {
                 if !form {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { leave() }.accessibilityIdentifier("shell.sheet.close")
+                        Button(role: .close) { leave() }.keyboardShortcut(.cancelAction)
+                            .accessibilityIdentifier("shell.sheet.close")
                     }
                 }
             }
@@ -222,16 +221,20 @@
 
         private func entryPage(_ entry: NativeEntrySession) -> some View {
             Group {
-                if entry.saved {
+                if entry.saved && !closesOnSave {
                     saved(entry)
                 } else {
                     NativeEntryForm(entry: entry) {
                         Task { if await entry.discard() { await finishClose() } }
                     }
+                    .disabled(entry.saved)
                 }
             }
             .nativeResultHaptic(.success, when: entry.saved)
             .onChange(of: entry.saved) { _, saved in if saved { finishSaved(entry) } }
+            .onChange(of: entry.busy) { _, busy in
+                if busy && !entry.saved { closesOnSave = closesAfterSave(entry) }
+            }
             .navigationBarBackButtonHidden()
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -241,10 +244,14 @@
             }
         }
 
+        private func closesAfterSave(_ entry: NativeEntrySession) -> Bool {
+            guard let draft = entry.draft else { return false }
+            return draft.overviewTripID == nil && draft.planPayment == nil && parkedCapture == nil
+                && recordNotice != nil
+        }
+
         private func finishSaved(_ entry: NativeEntrySession) {
-            guard let draft = entry.draft, draft.overviewTripID == nil, draft.planPayment == nil,
-                parkedCapture == nil, let recordNotice
-            else { return }
+            guard closesOnSave, let draft = entry.draft, let recordNotice else { return }
             if let prior = draft.original {
                 recordNotice.postEdit(prior: prior, ledger: ledger)
             } else {

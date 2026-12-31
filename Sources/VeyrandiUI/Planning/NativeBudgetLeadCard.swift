@@ -96,6 +96,8 @@
     struct NativeBudgetLeadFigure: View {
         let lead: NativePlanningLead
         var day: NativeBudgetPace.Day?
+        var size: LumenMoneyText.Size = .hero
+        var labeled = true
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -123,7 +125,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 2) {
-                if !hidden {
+                if !hidden, labeled {
                     HStack(spacing: 4) {
                         if isOver {
                             Image(systemName: "exclamationmark.circle")
@@ -139,8 +141,11 @@
                     .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 }
                 if let figure {
-                    LumenMoneyText(money: figure.money, size: .hero, estimated: figure.isEstimated, time: time)
-                        .accessibilityIdentifier("native.planning.lead.remaining")
+                    LumenMoneyText(
+                        money: figure.money, size: size, estimated: figure.isEstimated, time: time,
+                        ink: !labeled && isOver ? OverviewColors(palette: palette).negative : .primary
+                    )
+                    .accessibilityIdentifier("native.planning.lead.remaining")
                 }
             }
             .accessibilityElement(children: .combine)

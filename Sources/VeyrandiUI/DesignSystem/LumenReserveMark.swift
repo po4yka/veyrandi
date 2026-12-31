@@ -95,6 +95,7 @@
                 )
                 .offset(x: zone.minX, y: zone.minY)
             }
+            .environment(\.layoutDirection, .leftToRight)
             .allowsHitTesting(false)
         }
     }

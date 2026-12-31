@@ -23,7 +23,7 @@ final class NativeLockTests: XCTestCase {
         guard doneReady else { return }
         inputDone.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        let detailsGroup = app.shellElement("native.entry.details")
+        let detailsGroup = app.shellElement("native.entry.moreDetails")
         showCoreControl(detailsGroup, in: app)
         detailsGroup.tap()
         let note = app.textFields["native.entry.note"]

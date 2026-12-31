@@ -87,7 +87,6 @@ struct MacLifeEdit: Identifiable {
 struct MacLifeTools: View {
     let ledger: MacLedger
     let request: MacReport.Request
-    @Environment(\.dismiss) private var dismiss
     @State private var kind = MacLifeKind.shopping
     @State private var selection: UUID?
     @State private var editing: MacLifeEdit?
@@ -95,14 +94,20 @@ struct MacLifeTools: View {
     @State private var failed = false
     @State private var search = ""
 
+    private var kinds: some View {
+        Picker("Life tools", selection: $kind) {
+            ForEach(MacLifeKind.allCases, id: \.self) { Text($0.title).tag($0) }
+        }.labelsHidden()
+    }
+
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Picker("Life tools", selection: $kind) {
-                    ForEach(MacLifeKind.allCases, id: \.self) { Text($0.title).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden()
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                ViewThatFits(in: .horizontal) {
+                    kinds.pickerStyle(.segmented).fixedSize()
+                    kinds.pickerStyle(.menu).fixedSize()
+                }
+                Spacer(minLength: 0)
             }
             if ledger.lifeFailed {
                 Button("Retry") { Task { await ledger.loadLife() } }
@@ -117,8 +122,7 @@ struct MacLifeTools: View {
         .onChange(of: kind) {
             selection = nil; search = ""
         }
-        .frame(minWidth: 740, idealWidth: 900, minHeight: 480, idealHeight: 600)
-        .padding().task { await ledger.loadLife() }
+        .task { await ledger.loadLife() }
         .sheet(item: $editing) { edit in
             MacLifeEditor(ledger: ledger, edit: edit, request: request) { selection = $0 }
                 .modifier(MacSheetPrivacy())

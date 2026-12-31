@@ -74,7 +74,7 @@
         ) -> some View {
             NativeAccountUnitPicker(
                 title: title, placeholder: "Choose account", selection: binding(selection, fallback: nil),
-                units: choices(selection), unitLabel: accountUnitLabel, inline: entry.inputMode == .amountFirst
+                units: choices(selection), unitLabel: accountUnitLabel, inline: true
             )
             .accessibilityIdentifier(identifier)
             .modifier(tracking(identifier))
@@ -93,7 +93,7 @@
         private func formattedInput(_ raw: String, currency: Currency?, identifier: String) -> String? {
             guard !hidden, focusedField != identifier, let currency else { return nil }
             let label = LocalizedMoneyInput.grouped(raw, currency: currency, locale: inputLocale)
-            if entry.inputMode == .amountFirst && identifier == "native.entry.amount" { return label }
+            if identifier == "native.entry.amount" { return label }
             return label == raw && raw.count < 9 ? nil : label
         }
 
@@ -122,7 +122,7 @@
         }
 
         private func styledAmount(_ display: String, identifier: String) -> Text {
-            guard entry.inputMode == .amountFirst, identifier == "native.entry.amount",
+            guard identifier == "native.entry.amount",
                 !textSize.isAccessibilitySize,
                 let fraction = display.range(of: inputLocale.decimalSeparator ?? ".")
             else { return Text(verbatim: display) }
@@ -197,7 +197,7 @@
             let masked = hidden && !raw.isEmpty && input.wrappedValue.isEmpty
             let currency = fieldCurrency(keyPath)
             let display = masked ? "••••" : formattedInput(raw, currency: currency, identifier: identifier)
-            let large = keyPath == \.amountText && entry.inputMode == .amountFirst
+            let large = keyPath == \.amountText
             let wideValue = !masked && focusedField != identifier && raw.count > 9
             let stacked =
                 verticalSizeClass != .compact
@@ -240,7 +240,7 @@
                     if !stacked { currencyLabel(currency, keyPath: keyPath) }
                 }
             }
-            if keyPath == \.amountText { belowAmount(large: large) }
+            if keyPath == \.amountText { amountError }
         }
 
         private func withBudgetLine(_ amount: some View) -> some View {
@@ -249,11 +249,6 @@
                 budgetLine
             }
             .listRowInsets(.vertical, quickRowInset)
-        }
-
-        @ViewBuilder private func belowAmount(large: Bool) -> some View {
-            if !large { budgetLine }
-            amountError
         }
 
         @ViewBuilder private var budgetLine: some View {

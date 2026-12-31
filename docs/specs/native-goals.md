@@ -33,9 +33,14 @@ From Planning, a person SHALL set money aside for a goal with four taps and the 
 - Test: `NativePlanningFirstTests.testBudgetsComeFirstAndAGoalTakesFourTapsToSetMoneyAside`
 
 ### Requirement: Money set aside can be taken back
-Each contribution that still has money SHALL open a menu with Free up and Reverse when the person taps its row. The goal and Set aside forms SHALL close at Cancel with no question when nothing changed. The draft command SHALL be "Save draft" and SHALL stand on the leading side, away from Save.
+Each contribution that still has money SHALL open a menu with Free up and Reverse when the person taps its row. At an accessibility text size, the row SHALL put the amount below the date, with all lines on the leading side, and SHALL keep each amount whole on one line. The goal and Set aside forms SHALL close at Cancel with no question when nothing changed. The draft command SHALL be "Save draft" and SHALL stand on the leading side, away from Save.
 
 #### Scenario: Cancel with no change
 - **WHEN** the person opens Edit goal and chooses Cancel with no change
 - **THEN** the form closes and asks nothing
 - Test: `NativePlanningFirstTests.testUnchangedGoalEditClosesAtCancelWithNoQuestion`
+
+#### Scenario: A contribution at the largest text size
+- **WHEN** the person opens a goal with 3,000.00 set aside at the largest text size
+- **THEN** the contribution row shows "€3,000.00" whole on one line
+- Test: `NativeGoalTests.testSetAsideAmountStaysOnOneLineAtTheLargestTextSize`

@@ -21,6 +21,7 @@
                                 Image(systemName: "xmark")
                             }
                         }
+                        .keyboardShortcut(.cancelAction)
                         .accessibilityIdentifier("native.entry.cancel")
                     }
                 }
@@ -33,10 +34,12 @@
         }
 
         func openAtOnce() {
-            guard initial == nil, shell.reviewDraftID == nil, entry == nil, let date = today else { return }
+            guard initial == nil, shell.reviewDraftID == nil, shell.droppedReceipt == nil, entry == nil,
+                let date = today
+            else { return }
             let session = NativeEntrySession(ledger: ledger, attachments: attachmentStore)
             session.startAtOnce(
-                date: date, locale: locale, mode: .amountFirst, tripID: overview?.pendingTripID, travel: travel)
+                date: date, locale: locale, tripID: overview?.pendingTripID, travel: travel)
             entry = session
             openForm()
         }
@@ -50,6 +53,46 @@
                 form = false
             }
             finishOpening()
+        }
+
+        func openDroppedReceipt() async -> Bool {
+            guard initial == nil, let dropped = shell.takeDroppedReceipt() else { return false }
+            await entry?.loadDrafts()
+            await openDropped(dropped)
+            return true
+        }
+
+        private func openDropped(_ receipt: ShellDroppedReceipt) async {
+            finishOpening()
+            guard let date = today else { return }
+            switch receipt {
+            case .image(let data):
+                startCapture(.receipt)
+                await capture?.loadDefaults()
+                capture?.readImage(data, crop: .full, today: date, locale: locale)
+            case .pdf(let data, let name):
+                startCapture(.document)
+                let file: URL
+                do {
+                    file = try NativeDroppedFile.write(data, name: name)
+                } catch {
+                    NativeFailureLog.record("write dropped receipt", error)
+                    capture?.fail(.unreadable)
+                    return
+                }
+                droppedFile = file
+                await capture?.loadDefaults()
+                capture?.readFile(file, today: date, locale: locale)
+            case .failed(let reason):
+                startCapture(.receipt)
+                capture?.fail(reason)
+            }
+        }
+
+        func removeDroppedFile() {
+            guard droppedFile != nil else { return }
+            droppedFile = nil
+            NativeDroppedFile.clearFolder()
         }
 
         func finishOpening() {

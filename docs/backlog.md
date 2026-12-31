@@ -124,6 +124,10 @@ Each visible string and each accessibility name of the Mac app SHALL have Englis
 - Check the menu, keyboard shortcuts and disabled commands with a read-only space and two book windows.
 - Review each Mac screen in the running app in light and dark appearance, with Reduce Transparency, Increase Contrast, and Reduce Motion, in English and Russian, and with the keyboard only.
 - Check the Mac string catalog for a missing Russian string and for a name that differs from the iOS name.
+- Give the focus back to the button that opened a Capital sheet. On 2026-12-30 the focus went to the top of the page after the debt sheet closed; the trip sheet gives it back.
+- Remove the Tab stop without a visible focus between the Capital table and the first inspector button (2026-12-30).
+- Listen to the main tasks with VoiceOver on. On 2026-12-30 only the accessibility tree was read: screenshots do not show the VoiceOver caption panel.
+- Give the Return key to the main button of the plan confirmation (MacPlanConfirmation) and of the goal set-aside form (MacGoalContributions), after a check that Return does not press another default button of the window.
 
 ## Build the Mac Overview page
 
@@ -197,6 +201,13 @@ The Mac can capture images, PDFs and text. The menu bar, widgets, Shortcuts and 
 - Check file drop, the menu bar summary, amount masking and the app cover on a Mac desktop.
 - Verify all six widget families, Shortcuts, app links, and removal from Spotlight in a build with the app group. Check that a change of book or access removes stale information.
 - Check usage descriptions, entitlements and PrivacyInfo.xcprivacy for each new route.
+
+## Keep the Amount caption in view at the largest text size
+
+At the largest Russian text size, when the entry form was scrolled before the person focuses the amount, the field moves to the top edge and its "Сумма" caption stays under the navigation bar. The Add form had this behavior before the one form for a new record and Edit; `NativeEntryTests.testRussianLargestFocusedEntryActionsAcrossRotation` fails for this reason. A scroll to the amount row after the focus change did not move the list.
+
+### Open tasks
+- Find why the list keeps the focused amount field at the top edge, and keep its caption in the clear viewport in portrait and landscape; the rotation test then passes with its assertion unchanged.
 
 ## Verify the Planning reserve on the Simulator
 
@@ -1356,23 +1367,6 @@ Planning SHALL show an overspent budget first, then the next planned payment. Wi
 
 - **WHEN** no budget is over its limit and a payment is due tomorrow
 - **THEN** Planning shows the payment first
-
-### Requirement: One Planning page in the Mac app
-
-Target spec: mac-interface
-
-Spending plans and Purchase decisions SHALL be sections of the Planning page. They SHALL NOT open in a window or a sheet of their own. Life tools SHALL be a section of the same page. This changes the requirement that the Tools menu opens them.
-
-#### Scenario: Find a spending plan
-
-- **WHEN** the person opens Planning in the Mac app
-- **THEN** the page has a section for spending plans and a section for purchase decisions
-- **AND** a selected plan shows its detail in the inspector
-
-#### Scenario: Tools menu
-
-- **WHEN** the person opens the Tools menu
-- **THEN** it has no command that opens Spending plans, Purchase decisions, or Life tools in a separate window
 
 ### Open tasks
 - Decide whether the "Saved" page stays for a trip record, a plan payment, and a save with more captured records. The app-shell spec keeps it for these cases; the decision of 2026-12-16 names no exception.

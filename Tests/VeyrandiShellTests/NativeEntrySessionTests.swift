@@ -610,8 +610,7 @@ extension NativeEntrySessionTests {
         let (entry, repository, _) = try await harness()
         let date = try #require(entry.draft?.date)
         #expect(await entry.discard())
-        await entry.start(date: date, locale: .init(identifier: "en_US"), mode: .amountFirst)
-        #expect(entry.inputMode == .amountFirst)
+        await entry.start(date: date, locale: .init(identifier: "en_US"))
         #expect(entry.draft?.source != nil)
         #expect(entry.draft?.amountText.isEmpty == true)
         #expect(await repository.commands.isEmpty)
@@ -779,8 +778,7 @@ actor EntryReadFailureStore: NativeEntryDraftStore {
 }
 
 extension NativeEntrySessionTests {
-    @Test(arguments: [NativeEntryMode.amountFirst, .fullForm])
-    func failedDraftReadBlocksEveryNewEntryModeUntilSuccessfulRetry(mode: NativeEntryMode) async throws {
+    @Test func failedDraftReadBlocksANewEntryUntilSuccessfulRetry() async throws {
         let (entry, repository, drafts) = try await harness(useReadFailureStore: true)
         let date = try #require(entry.draft?.date)
         #expect(await entry.discard())
@@ -789,7 +787,7 @@ extension NativeEntrySessionTests {
         await storage.failReads(true)
         await entry.loadDrafts()
         #expect(entry.failure == .draftStorage)
-        await entry.start(date: date, locale: .init(identifier: "en_US"), mode: mode)
+        await entry.start(date: date, locale: .init(identifier: "en_US"))
         #expect(entry.draft == nil)
         #expect(entry.failure == .draftStorage)
         #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
@@ -797,9 +795,8 @@ extension NativeEntrySessionTests {
         #expect(await repository.commands.isEmpty)
         await storage.failReads(false)
         await entry.loadDrafts()
-        await entry.start(date: date, locale: .init(identifier: "en_US"), mode: mode)
+        await entry.start(date: date, locale: .init(identifier: "en_US"))
         #expect(entry.draft?.amountText.isEmpty == true)
-        #expect(entry.inputMode == mode)
         #expect(entry.failure == nil)
         #expect(await drafts.read(spaceID: entry.ledger.spaceID).count == 1)
     }

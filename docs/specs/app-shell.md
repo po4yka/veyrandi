@@ -137,6 +137,14 @@ The tab bar on iPhone and the sidebar on iPad SHALL come from one native contain
 - **THEN** a native sidebar lists the same five destinations in the same order
 - **AND** selecting a destination shows its root
 
+#### Scenario: Sidebar at the largest text size
+
+- **WHEN** the sidebar is shown at an accessibility text size in English, German or Russian
+- **THEN** the destination names, the space name and Settings grow with the text size and show no symbol
+- **AND** Settings starts at the same edge as the destination names
+- **AND** a name breaks between words, or inside a word only at a hyphenation point of the app language, where it shows a hyphen; a part that still does not fit in the width of the system sidebar becomes smaller, to 0.7 of its size at most
+- **AND** VoiceOver reads each name with no hyphen
+
 #### Scenario: Width change keeps the state
 
 - **WHEN** a page is open in Analytics and the window changes between compact and regular width
@@ -218,7 +226,7 @@ A system surface link with a month SHALL select Overview, clear its stack, and s
 
 ### Requirement: Root toolbar
 
-Every root SHALL show a system large title, except Transactions during a search ([Clear native search navigation](#requirement-clear-native-search-navigation)). Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
+Every root SHALL show a system large title, except Transactions during a search ([Clear native search navigation](#requirement-clear-native-search-navigation)). Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At regular width and regular height, the avatar SHALL keep its size for the default text at each text size, because the top tab bar leaves no room for a larger one. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
 
 #### Scenario: Toolbar on every root
 
@@ -227,10 +235,24 @@ Every root SHALL show a system large title, except Transactions during a search 
 
 #### Scenario: Toolbar on an iPad
 
-- **WHEN** each root is shown on an 11-inch iPad or iPad mini in portrait with the top tab bar, at default or largest Russian text size
+- **WHEN** each root is shown on an 11-inch iPad or iPad mini in portrait with the top tab bar, at the default or the largest text size, in each interface language
 - **THEN** the navigation bar shows the avatar, the context item, the More menu, and the Add button, and Add may show its symbol only
 - **AND** its accessibility label is the localized Add label ("Add" in English or "Добавить" in Russian)
 - **AND** the system overflow button does not replace Add
+
+#### Scenario: Toolbar in a narrow iPad window
+
+- **WHEN** a root is shown at the top of its content in a compact iPad window, beside the window controls, in English or Russian
+- **THEN** Add keeps its text label only when the label fits beside the window controls, the avatar, the context item, and the More menu
+- **AND** otherwise Add shows its symbol only, and the system overflow button does not replace Add
+
+#### Scenario: Transactions with record panes
+
+- **WHEN** Transactions shows the list and the record pane on an iPad
+- **THEN** the list column shows the avatar and the More menu
+- **AND** the context item and Add are at the trailing top of the record pane, next to the actions of the record
+- **AND** during a search the record pane shows neither of them
+- **AND** while the record pane shows a page opened from the record, the context item and Add are in the list column
 
 #### Scenario: Avatar hit area
 
@@ -282,6 +304,16 @@ The context item SHALL be Hide amounts or Show amounts on Overview, Planning, an
 - **WHEN** Analytics is shown
 - **THEN** the context item is Ask AI
 
+#### Scenario: Ask AI mark
+
+- **WHEN** Analytics is shown at compact width or compact height, as on an iPhone in portrait
+- **THEN** the Ask AI item shows the Thinking Orb beside the short word for AI
+
+#### Scenario: Ask AI mark next to the top tab bar
+
+- **WHEN** Analytics is shown at regular width and regular height, as on an iPad with the top tab bar
+- **THEN** the Ask AI item shows the Thinking Orb above the short word for AI, so that Ask AI and Add fit next to the top tab bar
+
 ### Requirement: Hide amounts controls show the next action
 
 The toolbar item and the More menu item for Hide amounts SHALL change their label and symbol with the state. They SHALL read "Hide amounts" while amounts are shown and "Show amounts" while amounts are hidden. Their symbol SHALL show the state: an open eye while amounts are shown and a crossed-out eye while they are hidden. The Settings switch for Hide amounts SHALL be on while amounts are hidden.
@@ -291,6 +323,12 @@ The toolbar item and the More menu item for Hide amounts SHALL change their labe
 - **WHEN** the user activates the Hide amounts item on Overview
 - **THEN** the item reads "Show amounts"
 - **AND** its symbol changes from the open eye to the crossed-out eye
+
+#### Scenario: Transactions and Analytics keep the eye in the More menu
+
+- **WHEN** Transactions or Analytics is shown on iPhone or iPad
+- **THEN** Hide amounts is the first item of the More menu and the toolbar shows no Hide amounts item
+- **AND** Add keeps its word on iPhone
 
 #### Scenario: Russian labels
 
@@ -412,9 +450,15 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 
 ### Requirement: Search on Transactions
 
-The Search item on Transactions SHALL activate the native search field. The field MAY show under the title at rest. While a search is active, the results area SHALL state that there are no transactions to search yet. This state is a refusal only and provides no search result. While Search is active, exactly one native cancellation Button SHALL be available with its system localized label. The shell SHALL provide its native Close action only when the horizontal size class is regular and the device interface idiom is iPad. That action SHALL have identifier `shell.search.close` and call the native dismissSearch action. At compact width on an iPad and on every iPhone, active Search SHALL have empty app toolbar content and rely on the sole native field cancellation control. The shell SHALL retain avoidHidingContent so the regular-iPad Close remains available. Cancellation at compact and regular width SHALL dismiss the native search interface, clear the query, and return to the root. The active search toolbar SHALL not offer the root sheet actions. A new search after cancellation SHALL start with an empty query. No other destination SHALL offer Search.
+The Search item on Transactions SHALL activate the native search field. The field MAY show under the title at rest. While a search is active in a book with no record, the results area SHALL show "No matching records", also while the person types. This state is a refusal only and provides no search result. While Search is active, exactly one native cancellation Button SHALL be available with its system localized label. The shell SHALL provide its native Close action only when the horizontal size class is regular and the device interface idiom is iPad. That action SHALL have identifier `shell.search.close` and call the native dismissSearch action. At compact width on an iPad and on every iPhone, active Search SHALL have empty app toolbar content and rely on the sole native field cancellation control. The shell SHALL retain avoidHidingContent so the regular-iPad Close remains available. Cancellation at compact and regular width SHALL dismiss the native search interface, clear the query, and return to the root. The active search toolbar SHALL not offer the root sheet actions. A new search after cancellation SHALL start with an empty query. No other destination SHALL offer Search.
 
 While Search is active, the first result rows SHALL come before the summary of the results, so that they show above the software keyboard. The summary SHALL follow the last result row. A row of filter tokens SHALL show only when a filter other than the search text is set; the search field clears its own text.
+
+#### Scenario: Type in a book with no record
+
+- **WHEN** Search is active in a book with no record and the person types
+- **THEN** "No matching records" stays in the results area after each character
+- Test: `ShellSearchTests.testSearchActivatesTheFieldClearsOnCloseAndClearsExplicitly`
 
 #### Scenario: Results above the keyboard
 
@@ -709,7 +753,7 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 Empty-root content SHALL use native vertical scrolling when its title, symbol and description exceed the unobscured content viewport. Content that fits SHALL remain centered. The complete title and the complete description SHALL each be reachable for reading inside that viewport, without navigation, search or tab chrome covering their pixels. Scrolling SHALL preserve the selected root, navigation state, native toolbar and current appearance. The correction SHALL NOT reduce text size, cap Dynamic Type, replace text, or introduce truncation. An AX frame MAY include blank leading outside the viewport only when the entire canonical phrase is proved in its actual visible pixels. No missing glyph, line or ellipsis is accepted. This scroll contract applies to empty roots; the separate Add-sheet contract is unchanged.
 
-At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form. At an accessibility text size or in a compact height, the sheet that names a space SHALL put its action in the top bar beside Cancel, and its hint below the field, above the explanation, so that no control covers a text of the form.
+At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls, and text that scrolls below a title on its own row is not readable through that row. A long hint of a price field wraps and does not end with an ellipsis. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form. At an accessibility text size or in a compact height, the sheet that names a space SHALL put its action in the top bar beside Cancel, and its hint below the field, above the explanation, so that no control covers a text of the form.
 
 #### Scenario: Largest text size
 
@@ -721,12 +765,18 @@ At every text size, a sheet title that does not fit between the bar buttons SHAL
 - **WHEN** the New shopping list sheet opens in Russian at the default text size
 - **THEN** its complete title is below Cancel and Save
 
+#### Scenario: Long price hint at the default size
+
+- **WHEN** Add item of a shopping list opens in Russian at the default text size
+- **THEN** the complete hint of the price field is readable
+
 #### Scenario: Form controls at the largest size
 
 - **WHEN** a Life tools form is shown in Russian at the largest accessibility text size
 - **THEN** its complete title is below Cancel and Save
 - **AND** each option of the habit result takes its own row
 - **AND** the category picker shows its complete value
+- **AND** the rows that scroll below the title are not readable through it
 
 #### Scenario: Name of a new space at the largest size
 
@@ -875,7 +925,9 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 - **AND** the effective target of the selected period is at least 44 by 44 points and does not cover the large title
 - **AND** ordinary activation of the selected period opens the period menu
 - **AND** in an iPad window each part of the selected period responds to a tap, in portrait and in landscape
-- **AND** in an iPad window the content of Planning, Capital and Analytics is one column in the middle of the space beside the sidebar, also in a right-to-left language
+- **AND** in an iPad window where two columns of 380 points fit beside the margins (456 points at xxL and larger), Planning, Capital and Analytics show their content in two lists side by side: the first starts at the edge of the large title, the second ends at the trailing margin, also in a right-to-left language
+- **AND** in a narrower window and at accessibility text sizes the content of these roots is one column in the middle of the space beside the sidebar
+- **AND** a change between one and two columns keeps the scroll place of the first list
 
 #### Scenario: Example roots keep their exit
 
@@ -1135,6 +1187,56 @@ After a sheet closes, accessibility focus SHALL return to the control that prese
 
 - **WHEN** a sheet is presented from a pushed page, the page is popped programmatically, and the sheet closes
 - **THEN** no control receives a focus request
+
+### Requirement: Keyboard on iPad
+
+A person SHALL record, edit, and move a record to Trash with a hardware keyboard only. Command-N SHALL open Add. Escape SHALL close each page of Add: the method list, the form, the capture pages, and the Saved page. When the form has text that is not saved, Escape SHALL ask the same question as the Cancel button before the text goes. Command-Return SHALL save the form when Save is available. On Transactions with the record panes, the Up and Down arrows SHALL move the selection of the list, and the record pane SHALL show the selected record. While a record is open, the Actions menu SHALL have Edit (Command-E) and Move to Trash (Command-Delete). These commands SHALL do the same as the Edit button and the Move to Trash button of the record. They SHALL be unavailable while a sheet is open, while the book is read-only, and while the app is locked.
+
+#### Scenario: Record with the keyboard
+
+- **WHEN** the person types Command-N, types an amount, and types Command-Return
+- **THEN** the record is saved and Add closes
+
+#### Scenario: Escape with text that is not saved
+
+- **WHEN** the form has an amount that is not saved and the person types Escape
+- **THEN** the app asks whether to keep the draft
+- **AND** Keep editing keeps the form open with its text
+
+#### Scenario: Arrows in the list
+
+- **WHEN** a record is open in the record pane and the person types Down arrow
+- **THEN** the next row of the list is selected and the record pane shows its record
+
+#### Scenario: Edit and Trash with the keyboard
+
+- **WHEN** a record is open and the person types Command-E, changes the amount, and types Command-Return
+- **THEN** the record shows the new amount
+- **AND** Command-Delete moves the open record to Trash with Undo
+
+### Requirement: Days rotor on Transactions
+
+The list of Transactions SHALL give VoiceOver a rotor with the name "Days". Each entry SHALL be one day of the list, with the label of its day header. The rotor SHALL include the days whose rows are not loaded yet, and it SHALL scroll to the day that the person selects.
+
+#### Scenario: Move by day
+
+- **WHEN** VoiceOver is on and the person selects the Days rotor on Transactions
+- **THEN** each flick moves to the header of the next or the previous day of the list
+
+### Requirement: Dropped receipt
+
+When a person drops an image or a PDF on the app window, the app SHALL open Add with the review of the capture: an image goes to the Receipt method, and a PDF goes to the File method. The app SHALL save nothing before the person accepts a draft in the review. When the dropped item is not an image or a PDF, the app SHALL show the alert "This file cannot be added" with the message "Drop an image or a PDF of a receipt." and SHALL open nothing. The window SHALL take no drop while a sheet is open, while the book is read-only, or while the app is locked. The app SHALL keep a copy of a dropped PDF, with its original name, only in its own temporary folder. The app SHALL remove that folder when Add closes, before it writes the next copy, and when the app starts.
+
+#### Scenario: Drop an image
+
+- **WHEN** the person drops a photo of a receipt on the window
+- **THEN** Add opens the Receipt method, reads the photo on the device, and shows the drafts for review
+- **AND** no record is saved until the person saves a draft
+
+#### Scenario: Drop a file of another type
+
+- **WHEN** the person drops a text file on the window
+- **THEN** the app shows "This file cannot be added" and Add does not open
 
 ### Requirement: Destination presentation state survives a container rebuild
 
@@ -2873,7 +2975,7 @@ When amount hiding or a lock requires the privacy cover, the coordinator SHALL e
 - **AND** explicitly pausing, showing amounts, and reopening the draft reveals exactly `12.`
 
 ### Requirement: Adaptive Settings viewport
-Settings SHALL use one native full-screen cover on iPhone and iPad with its own navigation stack and usable scrollable content at supported text sizes. Its presentation SHALL preserve Close, the current root and stack, privacy state and existing commands without hiding accessibility content or replacing the native host.
+Settings SHALL use one native full-screen cover on iPhone and iPad with a native split view and usable scrollable content at supported text sizes. In a regular-width window the list of Settings SHALL be the sidebar column and the chosen page SHALL show beside it, with one Close action at the trailing top of the page column; before a choice the page column SHALL say "Choose a setting". In a compact-width window the split view SHALL collapse to one stack that pushes each page, as on iPhone. Its presentation SHALL preserve Close, the current root and stack, privacy state and existing commands without hiding accessibility content or replacing the native host.
 
 #### Scenario: Largest localized Settings
 - **WHEN** Settings opens at the largest supported text size in English or Russian on iPad

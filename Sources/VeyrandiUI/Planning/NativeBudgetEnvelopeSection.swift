@@ -12,7 +12,7 @@
         var reasons: [EntityID<BudgetRule>: String] = [:]
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
-        @State private var choosing = false
+        @Binding var choosing: Bool
         @State private var removing: NativeBudgetEnvelopeInput?
         @AccessibilityFocusState private var spoken: String?
 
@@ -36,13 +36,6 @@
                 }
                 .accessibilityFocused($spoken, equals: "native.budget.envelope.add")
                 .accessibilityIdentifier("native.budget.envelope.add").nativeWriteControl()
-                .sheet(isPresented: $choosing) {
-                    NativeBudgetEnvelopeCategoryPicker(options: available, taken: takenNames) {
-                        add($0)
-                    } create: {
-                        addTyped($0)
-                    }
-                }
             } header: {
                 Text.shell("Envelopes")
             }
@@ -99,34 +92,11 @@
             }
         }
 
-        private var available: [NativeBudgetEnvelopeCategories.Option] {
-            guard let read = ledger.financialRead else { return [] }
-            return NativeBudgetEnvelopeCategories.available(read: read, excluding: Set(envelopes.map(\.categoryID)))
-        }
-
-        private var takenNames: Set<String> {
-            let saved = ledger.book?.catalog.categories.filter { $0.metadata.state.isActive }.map(\.name) ?? []
-            return Set((saved + envelopes.compactMap(\.newCategoryName)).map { $0.caseKey })
-        }
-
         private func name(_ category: EntityID<VeyrandiCore.Category>) -> String {
             let name =
                 ledger.book?.catalog.categories.first { $0.id == category }?.name
                 ?? envelopes.first { $0.categoryID == category }?.newCategoryName ?? ""
             return NativeNameMask.name(name, hidden: hidden)
-        }
-
-        private func addTyped(_ name: String) {
-            let envelope = NativeBudgetEnvelopeInput(categoryID: .init(), newCategoryName: name)
-            envelopes.append(envelope); texts[envelope.ruleID] = ""
-            focused.wrappedValue = Self.fieldID(envelope.categoryID)
-        }
-
-        private func add(_ category: EntityID<VeyrandiCore.Category>) {
-            guard !envelopes.contains(where: { $0.categoryID == category }) else { return }
-            let envelope = NativeBudgetEnvelopeInput(categoryID: category)
-            envelopes.append(envelope); texts[envelope.ruleID] = ""
-            focused.wrappedValue = Self.fieldID(category)
         }
 
         private func remove(_ envelope: NativeBudgetEnvelopeInput) {
@@ -137,6 +107,48 @@
             let next = index < envelopes.count ? envelopes[index] : envelopes.last
             spoken = next.map { Self.rowID($0.categoryID) } ?? "native.budget.envelope.add"
         }
+    }
+
+    struct NativeBudgetEnvelopeChooser: ViewModifier {
+        @Binding var choosing: Bool
+        @Binding var envelopes: [NativeBudgetEnvelopeInput]
+        @Binding var texts: [EntityID<BudgetRule>: String]
+        var focused: FocusState<String?>.Binding
+        @Environment(NativeLedgerSession.self) private var ledger
+
+        func body(content: Content) -> some View {
+            content.sheet(isPresented: $choosing) {
+                NativeBudgetEnvelopeCategoryPicker(options: available, taken: takenNames) {
+                    add($0)
+                } create: {
+                    addTyped($0)
+                }
+            }
+        }
+
+        private var available: [NativeBudgetEnvelopeCategories.Option] {
+            guard let read = ledger.financialRead else { return [] }
+            return NativeBudgetEnvelopeCategories.available(read: read, excluding: Set(envelopes.map(\.categoryID)))
+        }
+
+        private var takenNames: Set<String> {
+            let saved = ledger.book?.catalog.categories.filter { $0.metadata.state.isActive }.map(\.name) ?? []
+            return Set((saved + envelopes.compactMap(\.newCategoryName)).map { $0.caseKey })
+        }
+
+        private func addTyped(_ name: String) {
+            let envelope = NativeBudgetEnvelopeInput(categoryID: .init(), newCategoryName: name)
+            envelopes.append(envelope); texts[envelope.ruleID] = ""
+            focused.wrappedValue = NativeBudgetEnvelopeSection.fieldID(envelope.categoryID)
+        }
+
+        private func add(_ category: EntityID<VeyrandiCore.Category>) {
+            guard !envelopes.contains(where: { $0.categoryID == category }) else { return }
+            let envelope = NativeBudgetEnvelopeInput(categoryID: category)
+            envelopes.append(envelope); texts[envelope.ruleID] = ""
+            focused.wrappedValue = NativeBudgetEnvelopeSection.fieldID(category)
+        }
+
     }
 
     struct NativeBudgetEnvelopeCategoryPicker: View {

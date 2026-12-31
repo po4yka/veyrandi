@@ -137,7 +137,31 @@ struct MacDebtForm: View {
         } catch { review.invalid = true }
     }
 
+    private func issue(_ entered: NativeDebtInput) -> Text? {
+        if let name = MacFormIssue.name(entered.name) { return name }
+        if !entered.isSettled && entered.direction == nil { return Text("Choose a direction in Direction.") }
+        guard let currency = entered.currency else { return Text("Choose a currency in Currency.") }
+        if let amount = MacFormIssue.amount(principal, in: Text("Debt amount"), currency: currency, locale: locale) {
+            return amount
+        }
+        if let terms = termsIssue(entered, currency: currency) { return terms }
+        if Int(priority.trimmingCharacters(in: .whitespaces)) == nil {
+            return Text("Enter a whole number in Priority.")
+        }
+        if paused, let start = MacFinancialDateText.localDay(pauseFrom),
+            let end = MacFinancialDateText.localDay(pauseThrough)
+        {
+            return MacFormIssue.dates(start: start, end: end)
+        }
+        return nil
+    }
+
     private func prepare(_ entered: NativeDebtInput) {
+        if let found = issue(entered) {
+            review.issue = found
+            review.invalid = true
+            return
+        }
         review.prepare { device, now in
             guard let currency = entered.currency, let day = MacFinancialDateText.localDay(opened),
                 let order = Int(priority.trimmingCharacters(in: .whitespaces))
@@ -171,5 +195,27 @@ struct MacDebtForm: View {
             let end = MacFinancialDateText.localDay(pauseThrough)
         else { throw DomainValidationError.invalidValue("pause") }
         return try .init(start: start, end: end)
+    }
+}
+
+extension MacDebtForm {
+    private func termsIssue(_ entered: NativeDebtInput, currency: Currency) -> Text? {
+        if interest && !entered.isSettled && !entered.hasRateHistory {
+            do {
+                _ = try NativeDebtRateInput.parse(rate, localeIdentifier: locale.identifier)
+            } catch DomainValidationError.outOfRange {
+                return Text("Enter a rate of zero or more in Annual rate (%).")
+            } catch {
+                return Text("Enter a number in Annual rate (%).")
+            }
+        }
+        var optional: [(String, LocalizedStringKey)] = [(minimum, "Minimum payment")]
+        if interest { optional.insert((fees, "Opening fees"), at: 0) }
+        for (text, field) in optional where !text.isEmpty {
+            let found = MacFormIssue.amount(
+                text, in: Text(field), currency: currency, locale: locale, allowsZero: true)
+            if let found { return found }
+        }
+        return nil
     }
 }

@@ -76,7 +76,7 @@ final class ShellSheetTests: XCTestCase {
             let message = app.buttons["native.entry.manual"]
             XCTAssertTrue(
                 message.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show on \(root).")
-            XCTAssertEqual(message.label, "Full form")
+            XCTAssertEqual(message.label, "By hand")
             XCTAssertFalse(app.buttons["Save"].exists, "The Add sheet must offer no Save on \(root).")
 
             closeShellSheet(in: app)
@@ -125,14 +125,12 @@ final class ShellSheetTests: XCTestCase {
         app.openEntryMethods()
         let manual = app.buttons["native.entry.manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show.")
-        XCTAssertEqual(manual.label, "Полная форма")
+        XCTAssertEqual(manual.label, "Вручную")
         let space = app.shellElement("native.entry.chooser").staticTexts["Сохранится в «Личное»"].firstMatch
         XCTAssertTrue(space.waitForExistence(timeout: shellTimeout), "The chooser must show the accepted space.")
         XCTAssertEqual(space.label, "Сохранится в «Личное»")
-        let quick = app.buttons["native.entry.amountFirst"]
-        XCTAssertEqual(quick.label, "Быстрый ввод")
-        XCTAssertTrue(quick.isHittable && manual.isHittable)
-        XCTAssertLessThanOrEqual(quick.frame.maxX, manual.frame.minX)
+        XCTAssertTrue(manual.isHittable)
+        XCTAssertFalse(app.buttons["native.entry.amountFirst"].exists)
         XCTAssertTrue(app.staticTexts["Автозаполнение"].exists)
         XCTAssertFalse(app.staticTexts["С помощью ИИ"].exists)
         XCTAssertFalse(app.buttons["Save"].exists)
@@ -149,14 +147,14 @@ final class ShellSheetTests: XCTestCase {
     func testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.english + ShellLaunch.largestText,
-            title: "Full form", detail: "Type and account", spaceName: "Saves to Personal",
+            title: "By hand", spaceName: "Saves to Personal",
             language: "en-US")
     }
 
     func testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.russian + ShellLaunch.largestText,
-            title: "Полная форма", detail: "Тип и счёт", spaceName: "Сохранится в «Личное»",
+            title: "Вручную", spaceName: "Сохранится в «Личное»",
             language: "ru-RU")
     }
 
@@ -218,7 +216,7 @@ final class ShellSheetTests: XCTestCase {
     }
 
     private func assertAddFits(
-        _ arguments: [String], title: String, detail: String, spaceName: String, language: String
+        _ arguments: [String], title: String, spaceName: String, language: String
     ) async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer {
@@ -257,7 +255,7 @@ final class ShellSheetTests: XCTestCase {
                 XCTAssertTrue(window.contains(renderedTitle.frame), "The complete card must fit in the window.")
                 attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
                 try assertRenderedShellText(
-                    renderedTitle, iconFrame: nil, equals: "\(title) \(detail)", language: language,
+                    renderedTitle, iconFrame: nil, equals: title, language: language,
                     appearance: appearance)
                 let space = chooser.staticTexts[spaceName].firstMatch
                 XCTAssertTrue(space.waitForExistence(timeout: shellTimeout))

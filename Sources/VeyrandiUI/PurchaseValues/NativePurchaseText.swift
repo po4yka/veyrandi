@@ -23,6 +23,38 @@
             return hidden ? localizer("Amounts are hidden") : localizer.spokenMoney(value)
         }
 
+        func money(_ value: Money, estimated: Bool) -> String {
+            (estimated && !hidden ? "≈\u{00A0}" : "") + money(value)
+        }
+
+        func spokenMoney(_ value: Money, estimated: Bool, phrase: Bool) -> String {
+            hidden
+                ? spokenMoney(value)
+                : Localizer(locale: locale).spokenMoney(value, estimated: estimated, phrase: phrase)
+        }
+
+        func envelope(_ value: NativeEnvelopeAfter, confirmed: Bool = false) -> (shown: String, spoken: String) {
+            let localizer = Localizer(locale: locale)
+            let amount = value.isOver ? value.after.negated() : value.after
+            let shown = money(amount, estimated: value.isEstimated)
+            let spoken = { (phrase: Bool) in spokenMoney(amount, estimated: value.isEstimated, phrase: phrase) }
+            let name = value.envelope.name
+            return switch (value.isOver, confirmed) {
+            case (true, false): (localizer("Over by \(shown)"), localizer("Over by \(spoken(true))"))
+            case (true, true):
+                (
+                    localizer("Over \(name) by \(shown) if confirmed"),
+                    localizer("Over \(name) by \(spoken(true)) if confirmed")
+                )
+            case (false, false): (localizer("\(shown) left in \(name)"), localizer("\(spoken(false)) left in \(name)"))
+            case (false, true):
+                (
+                    localizer("\(shown) left in \(name) if confirmed"),
+                    localizer("\(spoken(false)) left in \(name) if confirmed")
+                )
+            }
+        }
+
         func amount(_ value: Money, on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .cost) -> (
             shown: String, spoken: String
         ) {

@@ -121,7 +121,10 @@ records can fill, and it never shows Personal data. A record of a shared space n
 who added it. Customize applies to Personal until a layout persists per space.
 
 **Design default:** Settings uses one native full-screen cover with its own
-navigation stack on iPhone and iPad (owner decision, 2026-10-29). Connection pages stay in that stack; Back
+navigation on iPhone and iPad (owner decision, 2026-10-29). In a regular-width
+window the cover is a split view: the Settings list is the sidebar and the
+chosen page shows beside it (UX audit of 2026-12-16, IP-08). In a compact-width
+window it is one stack. Connection pages stay in that navigation; Back
 returns to the previous Settings level. Close returns to the invoking root and
 control.
 

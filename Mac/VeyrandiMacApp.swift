@@ -46,6 +46,18 @@ struct VeyrandiMacApp: App {
         return key
     }
 
+    static var testWindowSize: CGSize? {
+        #if DEBUG
+            let parts = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_WINDOW_SIZE"]?
+                .split(separator: "x").compactMap { Double($0) }
+            if let parts, parts.count == 2 { return CGSize(width: parts[0], height: parts[1]) }
+            if ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] != nil {
+                return CGSize(width: 1180, height: 760)
+            }
+        #endif
+        return nil
+    }
+
     var body: some Scene {
         WindowGroup("Veyrandi", id: "book") {
             MacLedgerWindow(ledger: ledger, hidden: $hidden, mask: $amountsHidden)
@@ -55,6 +67,12 @@ struct VeyrandiMacApp: App {
                 .modifier(MacDisplayStyle(display: ledger.display))
                 .font(Font.allo(.body))
                 .frame(minWidth: 720, minHeight: 510)
+                .onAppear {
+                    guard let size = Self.testWindowSize else { return }
+                    for window in NSApp.windows where window.isVisible && window.canBecomeMain {
+                        window.setContentSize(size)
+                    }
+                }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                     Task { await ledger.refreshRates() }
                 }
@@ -103,8 +121,7 @@ struct MacBookCommands: Commands {
     @FocusedValue(\.macBankImport) private var bankImport
     @FocusedValue(\.macPDF) private var pdf
     @FocusedValue(\.macExport) private var exportAction
-    @FocusedValue(\.macPlanningTool) private var planning
-    @FocusedValue(\.macTrips) private var trips
+    @FocusedValue(\.macPlanSection) private var planning
     @FocusedValue(\.macConverter) private var converter
     @FocusedValue(\.macSearch) private var search
 
@@ -136,9 +153,9 @@ struct MacBookCommands: Commands {
         }
         CommandMenu(title("Tools")) {
             Button(title("Currency converter")) { converter?.wrappedValue = true }.disabled(converter == nil)
-            Button(title("Trips")) { trips?.wrappedValue = true }.disabled(trips == nil)
             Divider()
             Group {
+                Button(title("Trips and events")) { planning?.wrappedValue = .trip }
                 Button(title("Spending plans")) { planning?.wrappedValue = .spending }
                 Button(title("Purchase decisions")) { planning?.wrappedValue = .purchases }
                 Button(title("Life tools")) { planning?.wrappedValue = .life }
@@ -167,8 +184,7 @@ struct MacBookCommands: Commands {
 }
 
 extension FocusedValues {
-    @Entry var macPlanningTool: Binding<MacPlanningTool?>?
-    @Entry var macTrips: Binding<Bool>?
+    @Entry var macPlanSection: Binding<MacPlanKind>?
     @Entry var macConverter: Binding<Bool>?
     @Entry var macCatalog: Binding<Bool>?
     @Entry var macCapture: Binding<MacCaptureStart?>?

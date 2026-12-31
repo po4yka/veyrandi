@@ -7,12 +7,12 @@
 
     struct NativeTripCategoryPlanSection: View {
         let trip: NativeOverviewTrip
+        @Binding var editing: Bool
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @State private var editing = false
         @Figures private var figures
 
         var body: some View {
@@ -56,7 +56,6 @@
             } header: {
                 Text.shell("Budget by category").foregroundStyle(Lumen.secondaryInk)
             }
-            .sheet(isPresented: $editing) { NativeTripCategoryPlanEditor(trip: trip) }
         }
 
         private var spending: NativeTripCategorySpending? {

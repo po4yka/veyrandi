@@ -40,7 +40,8 @@
                     .accessibilityIdentifier("native.life.item.quantity")
                 TextField(text: $unit) { Text.shell("Unit").foregroundStyle(Lumen.secondaryInk) }
                 NativeLifeAmountField(
-                    title: "Estimated unit price \u{00B7} optional", text: $price, identifier: "native.life.item.price")
+                    title: "Estimated unit price \u{00B7} optional", text: $price, identifier: "native.life.item.price",
+                    wrapsHint: true)
                 LabeledContent {
                     Text(verbatim: list.currency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {

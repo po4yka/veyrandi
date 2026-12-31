@@ -123,4 +123,31 @@ struct LumenClothTests {
         #expect(pose.lead(last) == 0)
         #expect(pose.levels(0, height: 176).isEmpty)
     }
+
+    @Test("The cloth keeps at most five bands and knows when it has an earlier line")
+    func bandsAndEarlier() {
+        let many = LumenCloth(bands: (1...7).map { [Double($0)] })
+        #expect(many.count == LumenCloth.slots)
+        #expect(!many.hasEarlier)
+        #expect(cloth.count == 2 && cloth.hasEarlier)
+    }
+
+    @Test("Only a focused band glows, and only when the others are dark")
+    func glow() {
+        let whole = cloth.pose()
+        #expect((0..<LumenCloth.slots).allSatisfy { whole.glow($0) == 0 })
+        let focused = cloth.pose(focus: 1)
+        #expect(same(focused.glow(1), 1))
+        #expect(focused.glow(0) == 0)
+    }
+
+    @Test("A band holds evenly spaced levels across its height")
+    func levels() throws {
+        let levels = cloth.pose().levels(0, height: 100)
+        #expect(levels.count == 12)
+        #expect(same(try #require(levels.first), 0.045))
+        #expect(same(try #require(levels.last), 0.595))
+        #expect(zip(levels, levels.dropFirst()).allSatisfy { same($1 - $0, LumenCloth.pitch / 100) })
+        #expect(LumenCloth(bands: [[0, 0]]).pose().levels(0, height: 100).isEmpty)
+    }
 }

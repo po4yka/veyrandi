@@ -18,6 +18,7 @@
         @State private var assignment: GoalAssignmentRoute?
         @State private var before: ExactDecimal?
         @State private var pending = false
+        @State private var release: NativeGoalReleaseRoute?
         @Figures private var figures
         private var source: NativeGoalSource? {
             guard let goal = ledger.book?.planning.goals.first(where: { $0.id == goalID }),
@@ -49,7 +50,7 @@
                         }
                         progress(times)
                         if open {
-                            NativeGoalContributionSection(source: source) { amount, month in
+                            NativeGoalContributionSection(source: source, release: $release) { amount, month in
                                 self.open(source, amount: amount, month: month)
                             }
                         }
@@ -84,6 +85,7 @@
                     }
                 }
             }
+            .sheet(item: $release) { route in NativeGoalReleaseForm(route: route) }
             .sheet(item: $editor) { route in
                 NativeGoalForm(input: route.input, locale: locale, draft: nil, now: ledger.now())
             }

@@ -108,7 +108,7 @@ This is the one source of the money words of the Finnish interface. The ideas ar
 | Review (periodic) | Katsaus |
 | Snapshot | Tilannekuva |
 | Price | Hinta |
-| AI; AI route / run | Tekoäly; Reitti / Ajo |
+| AI; AI route / run | Tekoäly (short: AI only for the Ask AI label in the toolbar, where Tekoäly does not fit); Reitti / Ajo |
 | AI provider | Tekoälypalvelu |
 | Access token (of the personal data API) | Käyttöavain; AI tokens: tokenit |
 | Fee; cost | Palvelumaksu; kulu |

@@ -11,8 +11,9 @@ struct MacBudgetForm: View {
     @Environment(\.locale) private var locale
     @Environment(\.amountsHidden) private var hidden
     @Bindable var draft: MacPlanDraft
-    @State private var review: LedgerCommand?
     @State private var issue: Text?
+    @State private var saving = false
+    @FocusState private var naming: Bool
 
     struct Fields {
         var name = ""
@@ -39,6 +40,15 @@ struct MacBudgetForm: View {
     }
 
     var body: some View {
+        form
+            .macFormBar { actions }
+            .onAppear {
+                if !draft.budget.loaded { load(); draft.budget.loaded = true }
+                naming = true
+            }
+    }
+
+    private var form: some View {
         Form {
             if hidden {
                 Text("Show amounts to edit this record.")
@@ -47,7 +57,7 @@ struct MacBudgetForm: View {
             } else {
                 Group {
                     Section("Budgets") {
-                        TextField("Name", text: $draft.budget.name).accessibilityIdentifier("planName")
+                        TextField("Name", text: $draft.budget.name).focused($naming).accessibilityIdentifier("planName")
                         Picker("Budget type", selection: $draft.budget.cash) {
                             Text("Spending limit").tag(false)
                             Text("Set aside money").tag(true)
@@ -64,30 +74,41 @@ struct MacBudgetForm: View {
                     } else {
                         MacLimitFields(read: read, currency: draft.budget.currency, limits: $draft.budget.limits)
                     }
-                }.disabled(review != nil)
-                if let issue { issue }
+                }.disabled(saving)
                 if read.basis != ledger.read?.basis { Text("The book changed. Reopen the editor.") }
             }
         }
         .formStyle(.grouped).scrollContentBackground(.hidden)
-        .onAppear { if !draft.budget.loaded { load(); draft.budget.loaded = true } }
-        .macFormBar { actions }
     }
 
-    @ViewBuilder private var actions: some View {
-        if !hidden, let review {
-            MacPlanConfirmation(
-                ledger: ledger, read: read, command: review,
-                back: { self.review = nil }, finish: { finish(true) })
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let issue, !hidden { issue.accessibilityIdentifier("budgetIssue") }
+            buttons
+        }
+    }
+
+    private var buttons: some View {
+        HStack {
+            Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction).disabled(saving)
+            Spacer()
+            Button("Save") { Task { await save() } }.keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent).accessibilityIdentifier("budgetSave")
+                .disabled(
+                    hidden || saving || draft.budget.unsupported || draft.budget.name.isEmpty || !ledger.canSave
+                        || ledger.read?.basis != read.basis)
+        }
+    }
+
+    private func save() async {
+        guard let command = prepare() else { return }
+        saving = true
+        defer { saving = false }
+        let saved = await ledger.apply(in: read) { _, _ in command }
+        if saved {
+            finish(true)
         } else {
-            HStack {
-                Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
-                Spacer()
-                Button("Review changes") { prepare() }.keyboardShortcut(.defaultAction)
-                    .disabled(
-                        hidden || draft.budget.unsupported || draft.budget.name.isEmpty || !ledger.canSave
-                            || ledger.read?.basis != read.basis)
-            }
+            issue = Text("Could not save. Check the book and try again.")
         }
     }
 
@@ -109,8 +130,10 @@ struct MacBudgetForm: View {
             }
         }
     }
+}
 
-    private func cycle(_ first: FinancialDate, _ last: FinancialDate) -> BudgetCycle {
+extension MacBudgetForm {
+    fileprivate func cycle(_ first: FinancialDate, _ last: FinancialDate) -> BudgetCycle {
         switch draft.budget.frequency {
         case .single: .days(max(1, first.days(to: last) + 1))
         case .days: .days(draft.budget.interval)
@@ -120,7 +143,7 @@ struct MacBudgetForm: View {
         }
     }
 
-    private func load() {
+    fileprivate func load() {
         guard let plan else {
             draft.budget.currency =
                 ledger.currencies?.reportingCurrency ?? read.ledger.units.first?.currency ?? draft.budget.currency
@@ -159,14 +182,14 @@ struct MacBudgetForm: View {
         }
     }
 
-    private func prepare() {
+    fileprivate func prepare() -> LedgerCommand? {
         guard let session = ledger.session, session.financialRead?.basis == read.basis else {
-            issue = Text("The book changed. Reopen the editor."); return
+            issue = Text("The book changed. Reopen the editor."); return nil
         }
         guard let first = MacFinancialDateText.localDay(draft.budget.start),
             let last = MacFinancialDateText.localDay(draft.budget.end)
         else {
-            issue = Text("Choose a start date and an end date."); return
+            issue = Text("Choose a start date and an end date."); return nil
         }
         let currency = draft.budget.currency
         if let found = MacFormIssue.name(draft.budget.name) ?? MacFormIssue.dates(start: first, end: last)
@@ -174,8 +197,9 @@ struct MacBudgetForm: View {
                 ? draft.budget.reservation.issue(currency: currency, locale: locale)
                 : draft.budget.limits.issue(currency: currency, locale: locale, book: read.ledger))
         {
-            issue = found; return
+            issue = found; return nil
         }
+        issue = nil
         do {
             if draft.budget.cash {
                 var input = NativeCashBudgetInput(spaceID: read.ledger.spaceID, anchor: first, horizonEnd: last)
@@ -186,7 +210,7 @@ struct MacBudgetForm: View {
                 input.horizonEnd = last
                 input.cycle = cycle(first, last)
                 try draft.budget.reservation.apply(to: &input, book: read.ledger, locale: locale)
-                review = try NativeCashBudgetPreparation.prepare(
+                return try NativeCashBudgetPreparation.prepare(
                     input, read: read, deviceID: session.deviceID, at: Date()
                 ).command
             } else {
@@ -198,11 +222,13 @@ struct MacBudgetForm: View {
                 input.horizonEnd = last
                 input.cycle = cycle(first, last)
                 let amounts = try draft.budget.limits.apply(to: &input, locale: locale)
-                review = try NativeBudgetPreparation.prepare(
+                return try NativeBudgetPreparation.prepare(
                     input, amounts: amounts, read: read, deviceID: session.deviceID, at: Date()
                 ).command
             }
-            issue = nil
-        } catch { issue = MacFormIssue.failure(error) }
+        } catch {
+            issue = MacFormIssue.failure(error)
+            return nil
+        }
     }
 }

@@ -27,6 +27,30 @@ struct NativeNetWorthHistoryTests {
         #expect(abs(try #require(history.rows[5].plotted) - 8983.22) < 1e-9)
     }
 
+    @Test func thePageShowsOnlyAnEarlierCalculatedMonthEnd() throws {
+        let fixture = try NativeNetWorthHistoryFixture.make()
+        var rows = NativeNetWorthHistory(points: try fixture.points(), today: fixture.today).rows
+        rows[2].isSaved = true
+        let history = NativeNetWorthHistory(rows: rows)
+        #expect(history.pageDate(for: rows[1].date) == rows[1].date)
+        #expect(history.pageDate(for: rows[2].date) == nil)
+        #expect(history.pageDate(for: fixture.today) == nil)
+        #expect(history.pageDate(for: nil) == nil)
+        #expect(history.pageDate(for: try fixture.day(1, 15)) == nil)
+    }
+
+    @Test func onlyAHoldOrTheShownDateKeepsThePageInThePast() throws {
+        let fixture = try NativeNetWorthHistoryFixture.make()
+        let history = NativeNetWorthHistory(points: try fixture.points(), today: fixture.today)
+        let july = history.rows[4].date
+        let august = history.rows[5].date
+        #expect(history.pageDate(after: august, held: true, shown: july) == august)
+        #expect(history.pageDate(after: july, held: false, shown: july) == july)
+        #expect(history.pageDate(after: august, held: false, shown: july) == nil)
+        #expect(history.pageDate(after: nil, held: false, shown: july) == nil)
+        #expect(history.pageDate(after: fixture.today, held: true, shown: july) == nil)
+    }
+
     @Test func theChangeOverARangeIsTheLastValueLessTheFirstWithTheirDates() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
         let history = NativeNetWorthHistory(points: try fixture.points(), today: fixture.today)

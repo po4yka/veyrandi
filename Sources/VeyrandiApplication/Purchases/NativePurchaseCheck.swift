@@ -34,12 +34,15 @@ public struct NativeEnvelope: Hashable, Sendable {
     public let period: FinancialDateRange
     public let remaining: Money
     public let exactRemaining: ExactQuantity
+    public var isEstimated = false
 }
 
 public struct NativeEnvelopeAfter: Hashable, Sendable {
     public let envelope: NativeEnvelope
     public let after: Money
     public let exactAfter: ExactQuantity
+    public var isEstimated = false
+    public var isOver: Bool { exactAfter.value.isNegative }
 }
 
 public struct NativeAllowanceAfter: Hashable, Sendable {
@@ -157,7 +160,7 @@ public enum NativePurchaseAnswer: Hashable, Sendable {
 extension NativePurchaseCheck {
     public var answer: NativePurchaseAnswer {
         switch (envelope, allowance) {
-        case (.value(let value), _): if value.after.isNegative { .over(value) } else { .fits(value) }
+        case (.value(let value), _): if value.isOver { .over(value) } else { .fits(value) }
         case (_, .value(let value)): .allowance(value)
         case (.unavailable(let gap), _): .gap(gap)
         }

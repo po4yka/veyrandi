@@ -14,7 +14,6 @@ public final class NativeEntrySession {
     public private(set) var draftReadState: DraftReadState = .notLoaded
     public private(set) var defaults: NativeEntryDefaults?
     public private(set) var defaultsUnavailable = false
-    public package(set) var inputMode: NativeEntryMode = .fullForm
     public package(set) var defaultSelection: NativeEntryDefaultSelection = .unassigned
     package var initialDraft: NativeEntryDraft?
     public package(set) var draft: NativeEntryDraft?
@@ -58,13 +57,12 @@ public final class NativeEntrySession {
 
     public func start(
         date: FinancialDate, kind: NativeEntryKind = .expense, locale: Locale = .current,
-        mode: NativeEntryMode = .fullForm, followsDateMode: Bool = false
+        followsDateMode: Bool = false
     ) async {
         guard draftReadState == .ready, !busy, draft == nil || saved else { return }
         busy = true
         defer { busy = false }
         _ = await loadDefaults()
-        inputMode = mode
         await beginCleanDraft(startValue(date: date, kind: kind, locale: locale, followsDateMode: followsDateMode))
     }
 
@@ -74,7 +72,7 @@ public final class NativeEntrySession {
         else { return }
         busy = true
         defer { busy = false }
-        inputMode = .fullForm; defaultSelection = .unassigned
+        defaultSelection = .unassigned
         var value = value
         if let book { value.checkDestination(in: book) }
         draft = value; saved = false
@@ -86,7 +84,7 @@ public final class NativeEntrySession {
         initialDraft = nil
         var value = value
         if let book { value.checkDestination(in: book) }
-        draft = value; saved = false; inputMode = .fullForm
+        draft = value; saved = false
         if let prepared = value.prepared {
             await ledger.load()
             if ledger.failure == nil, let read = ledger.financialRead {
@@ -296,11 +294,11 @@ extension NativeEntrySession {
 extension NativeEntrySession {
     public func deleteRetained(_ value: NativeEntryDraft) async -> Bool {
         guard draft == nil || saved else { return false }
-        let prior = (draft: draft, saved: saved, mode: inputMode)
+        let prior = (draft: draft, saved: saved)
         await resume(value)
         guard draft?.id == value.id else { return false }
         let removed = await discard()
-        if !removed { draft = prior.draft; saved = prior.saved; inputMode = prior.mode }
+        if !removed { draft = prior.draft; saved = prior.saved }
         await loadDrafts()
         return removed
     }
