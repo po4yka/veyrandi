@@ -85,6 +85,8 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 plot
+                    .animation(
+                        ledger.justSaved && !reduceMotion && !hidden ? Motion.settle() : nil, value: snapshot.days)
                 if !hidden {
                     NativeOverviewDayScrubber(
                         days: snapshot.days.filter(\.canSelect), selection: $selection, parts: parts,

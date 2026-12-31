@@ -67,7 +67,9 @@ After a confirmed save, the entry form SHALL close with no Saved page and no Don
 #### Scenario: Save a new record from Add
 - **WHEN** the person opens Add, enters an amount, and taps Save
 - **THEN** the form closes and the undo banner shows the record
+- **AND** no Saved page shows while the form closes, and the form keeps its layout during the save
 - Test: `NativeEntryTests.testManualExpenseReachesSavedAndAddAnother`
+- Test: `NativeRecordLandingTests.testARecordSavedTodaySettlesWithoutMovingTheList`
 
 #### Scenario: Save the record of a purchase decision
 - **WHEN** the person selects Buy now, then Add new, and taps Save in the filled form
