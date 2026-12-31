@@ -1,5 +1,5 @@
 public import Foundation
-public import VeyrandiApplication
+import VeyrandiApplication
 public import VeyrandiCore
 
 extension NativeEntrySession {
