@@ -99,10 +99,10 @@ Apple CI uses read-only permissions and discards checkout credentials. It uses a
 | `actions/cache/restore` | v6.1.0 | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` |
 | `actions/cache/save` | v6.1.0 | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` |
 | `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
-| `jdx/mise-action` | v5.5.0 | `7e2b3c3d1450331892809a84e22e30e3f52c1e92` |
+| `jdx/mise-action` | v5.6.2 | `409a78585f16b1cb5a75497118d8054c35839b01` |
 | `actions/upload-artifact` | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 
-Pins were checked against upstream Git tag refs. Review source and inputs before updating them. [Checkout](https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1), [Mise](https://github.com/jdx/mise-action/tree/7e2b3c3d1450331892809a84e22e30e3f52c1e92), [Upload artifact](https://github.com/actions/upload-artifact/tree/cf430e030ddbb5b0abf93d22962f4752f3646cd9).
+Pins were checked against upstream Git tag refs. Review source and inputs before updating them. [Checkout](https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1), [Mise](https://github.com/jdx/mise-action/tree/409a78585f16b1cb5a75497118d8054c35839b01), [Upload artifact](https://github.com/actions/upload-artifact/tree/cf430e030ddbb5b0abf93d22962f4752f3646cd9).
 
 CI success must be observed at the intended revision. Local source validation alone does not prove execution on a hosted runner. Refresh profiles and review references when Xcode, its SDK, runtime build, device type, or architecture changes.
 
